@@ -41,8 +41,8 @@ function scene(place: string): string {
   return `Inside a small, clean, modest neighborhood ${place} in the State of Mexico. ${PHOTO_RULES}`;
 }
 
-function product(item: string): string {
-  return `Close-up product photo of ${item}, on a simple wooden or tiled counter of a small Mexican neighborhood shop. ${PHOTO_RULES}`;
+function product(item: string, setting = "on a simple wooden or tiled counter of a small Mexican neighborhood shop"): string {
+  return `Close-up product photo of ${item}, ${setting}. ${PHOTO_RULES}`;
 }
 
 /** Keys match growth giros (DENUE), like GIRO_COPY. Prices are examples the owner corrects. */
@@ -155,7 +155,8 @@ export const GIRO_AD_COPY: Record<string, GiroAdCopy> = {
     question: "¿A cómo da el lavado?",
     slowIdea: "Pruebe vender 4 lavados al mes por adelantado y cuente cuántos clientes regresan.",
     scenePrompt: scene("car wash bay: soap foam, a pressure washer and microfiber cloths, wet floor"),
-    productPrompt: product("a shiny clean car door with water drops and soap foam, no logo visible"),
+    // A car on a shop counter looks absurd: this one is shot where it is washed.
+    productPrompt: product("the shiny freshly washed side of a parked car with water drops and a little soap foam, no logo visible", "inside a modest neighborhood car wash bay with a wet concrete floor"),
   },
 };
 

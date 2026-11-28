@@ -8,14 +8,15 @@ import { Notification } from "@/components/ui/Notification";
 
 import { AD_KIND_LABEL, AD_KINDS } from "@/features/growth/constants/prospectAds";
 
-import type { AdKind } from "@/features/growth/interfaces/prospectAds";
+import type { AdImagesStripProps } from "@/features/growth/interfaces/prospectAds";
 
 /**
  * The prospect's four gift ads next to its message. WhatsApp can't attach images from a link,
  * so the operator opens the chat first and then shares the images to it.
  */
-export function AdImagesStrip({ urlFor, onNext }: { urlFor: (kind: AdKind, version: number) => string; onNext?: () => Promise<unknown> }) {
+export function AdImagesStrip({ urlFor, onNext, shareLater = false }: AdImagesStripProps) {
   const images = useAdImages(urlFor, onNext);
+  const pair = Boolean(onNext) && !shareLater;
   return (
     <div className="grid gap-2">
       <ul className="grid grid-cols-4 gap-1.5">
@@ -26,19 +27,25 @@ export function AdImagesStrip({ urlFor, onNext }: { urlFor: (kind: AdKind, versi
           </li>
         ))}
       </ul>
-      <div className={onNext ? actionPair : "grid"}>
+      <div className={pair ? actionPair : "grid"}>
         {onNext ? (
           <button type="button" disabled={Boolean(images.busy)} onClick={() => void images.next()} className={adminActionButtonSecondary}>
             <Shuffle className="h-4 w-4" aria-hidden />
             {images.busy === "next" ? "Cambiando…" : "Otro"}
           </button>
         ) : null}
-        <button type="button" disabled={Boolean(images.busy)} onClick={() => void images.share()} className={adminActionButtonSecondary}>
-          <Images className="h-4 w-4" aria-hidden />
-          {images.busy === "share" ? "Preparando…" : "Imágenes"}
-        </button>
+        {shareLater ? null : (
+          <button type="button" disabled={Boolean(images.busy)} onClick={() => void images.share()} className={adminActionButtonSecondary}>
+            <Images className="h-4 w-4" aria-hidden />
+            {images.busy === "share" ? "Preparando…" : "Imágenes"}
+          </button>
+        )}
       </div>
-      <p className="text-xs text-muted-foreground">Primero manda el mensaje; luego toca Imágenes y elige su chat, que sale primero.</p>
+      <p className="text-xs text-muted-foreground">
+        {shareLater
+          ? "Van después del mensaje: al volver de WhatsApp toca Imágenes y elige su chat."
+          : "Primero manda el mensaje; luego toca Imágenes y elige su chat, que sale primero."}
+      </p>
       {images.notice ? <Notification tone={images.notice.tone} message={images.notice.message} onDismiss={images.clearNotice} /> : null}
     </div>
   );

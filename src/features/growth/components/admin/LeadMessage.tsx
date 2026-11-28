@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MessageCircle, Pencil, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
 
-import { useGrowthMe } from "@/features/growth/hooks/useGrowthMe";
+import { useGiftAdsVisible } from "@/features/growth/hooks/useGiftAdsVisible";
 import { useWhatsappDraft } from "@/features/growth/hooks/useWhatsappDraft";
 import { adminActionButtonAi, adminActionButtonPrimary, adminActionButtonText } from "@/components/admin/actionButtonClasses";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
@@ -13,7 +13,7 @@ import { LeadActionBar } from "@/features/growth/components/admin/LeadActionBar"
 import { AdImagesStrip } from "@/features/growth/components/ads/AdImagesStrip";
 
 import { sameTabOnPhones } from "@/features/growth/helpers/openWhatsapp";
-import { AD_STEPS, TEMPLATE_STEPS, WHATSAPP_MAX_CHARS } from "@/features/growth/constants/templateVariables";
+import { TEMPLATE_STEPS, WHATSAPP_MAX_CHARS } from "@/features/growth/constants/templateVariables";
 import { leadAdImageUrl, nextLeadAdBackground } from "@/features/growth/services/adsClient";
 
 import type { LeadMessageProps } from "@/features/growth/interfaces/leadActions";
@@ -26,10 +26,8 @@ const fieldClass = "input-form w-full rounded-xl border border-border bg-surface
 /** The suggested WhatsApp, folded and editable; sending opens WhatsApp and counts it as sent right away. */
 export function LeadMessage({ leadId, busy, followUp, shortcuts, onOpenActions, onOutcome }: LeadMessageProps) {
   const composer = useWhatsappDraft(leadId);
-  const { actor } = useGrowthMe();
   const { draft } = composer;
-  // Gift ads are Tlaco's prospecting; a business prospecting with its own offer sends its page.
-  const showAds = Boolean(actor && !actor.tenantId && draft && AD_STEPS.includes(draft.step));
+  const showAds = useGiftAdsVisible(draft?.step);
   const [editing, setEditing] = useState(false);
   const writing = composer.aiBusy && !composer.aiWritten;
   const variants = draft?.variants ?? [];

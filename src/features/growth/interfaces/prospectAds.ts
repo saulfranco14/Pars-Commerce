@@ -1,6 +1,13 @@
 import type { AD_ICON_NODES } from "@/features/growth/constants/adIcons";
 
 export type AdKind = "giro" | "name" | "promo" | "prod";
+
+export interface AdImagesStripProps {
+  urlFor: (kind: AdKind, version: number) => string;
+  onNext?: () => Promise<unknown>;
+  /** The sweep moves on when WhatsApp opens, so sharing waits for the «Enviado» banner. */
+  shareLater?: boolean;
+}
 export type AdIconKey = keyof typeof AD_ICON_NODES;
 export type AdBackgroundKind = "giro" | "producto";
 export type AdField = "text" | "price" | "place";

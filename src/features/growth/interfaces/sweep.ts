@@ -38,13 +38,15 @@ export interface SweepLastAction {
 export interface LastSent {
   leadId: string;
   name: string;
+  /** The message promised gift ads, so the banner offers to share them. */
+  withAds?: boolean;
 }
 
 export interface SweepCardProps {
   lead: SweepLead;
   next: SweepLead | null;
   /** Tapping «Enviar por WhatsApp» counts as sent (it almost always is) and moves on. */
-  onSend: (sent?: SentWhatsapp) => void;
+  onSend: (sent?: SentWhatsapp, withAds?: boolean) => void;
   onSkip: () => void;
   onPhoneChanged: (lead: SweepLead) => void;
 }
