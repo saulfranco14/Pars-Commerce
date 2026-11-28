@@ -162,6 +162,30 @@
   .ai-busy::after, .ai-line { animation: none; }
 }
 
+/* Studio: a moving glow over the photo while Gemini works, then the new image comes into focus. */
+@keyframes studio-glow {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+@keyframes studio-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.15); opacity: .75; }
+}
+@keyframes studio-reveal {
+  from { filter: blur(16px) saturate(.5); opacity: .5; transform: scale(1.03); }
+  to { filter: none; opacity: 1; transform: none; }
+}
+.studio-generating {
+  background: linear-gradient(115deg, rgb(52 131 250 / .55), rgb(139 92 246 / .5), rgb(236 72 153 / .42), rgb(250 204 21 / .35), rgb(52 131 250 / .55));
+  background-size: 200% 200%;
+  animation: studio-glow 2.8s linear infinite;
+}
+.studio-pulse { animation: studio-pulse 1.6s ease-in-out infinite; }
+.studio-reveal { animation: studio-reveal .9s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-generating, .studio-pulse, .studio-reveal { animation: none; }
+}
+
 /* Tlaco IA's coin blinks now and then, and looks up with raised brows while it thinks. */
 @keyframes tlaco-mascot-blink {
   0%, 94%, 100% { transform: scaleY(1); }
@@ -1060,4 +1084,63 @@ body {
   .animate-demo-order-in {
     animation: none;
   }
+}
+
+/* Studio: a bar that shimmers while a step runs. */
+@keyframes studio-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+.studio-shimmer {
+  background: linear-gradient(90deg, rgb(52 131 250 / .15), rgb(52 131 250 / .45), rgb(52 131 250 / .15));
+  background-size: 200% 100%;
+  animation: studio-shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-shimmer { animation: none; }
+}
+
+/* Studio: the veil over each design while the AI makes the image. */
+.studio-generating-veil {
+  background:
+    linear-gradient(115deg, transparent 20%, rgb(120 170 255 / .38) 40%, rgb(200 140 255 / .38) 55%, transparent 75%) 0 0 / 260% 100%,
+    rgb(10 16 32 / .38);
+  animation: studio-shimmer 2.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-generating-veil { animation: none; }
+}
+
+/* Studio: the line that says what the AI is doing shimmers like the cards. */
+.studio-ai-text {
+  background: linear-gradient(90deg, #9fb6ff, #d6b8ff, #9fe0f0, #9fb6ff) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: studio-shimmer 3s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-ai-text { animation: none; }
+}
+
+/* Studio: the share image coming into focus while it is made. */
+.studio-reveal {
+  filter: blur(5px) saturate(0.75);
+  transform: scale(1.06);
+}
+.studio-reveal-light {
+  background: linear-gradient(115deg, transparent 20%, rgb(120 170 255 / .5) 40%, rgb(200 140 255 / .5) 55%, transparent 75%) 0 0 / 260% 100%;
+  animation: studio-shimmer 2.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-reveal-light { animation: none; }
+}
+
+/* Studio: the empty ad while it is being prepared, on the dark screen. */
+.studio-skeleton-dark {
+  background: linear-gradient(115deg, #1a2540 20%, #2a3a60 45%, #1a2540 70%) 0 0 / 260% 100%;
+  animation: studio-shimmer 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-skeleton-dark { animation: none; }
 }

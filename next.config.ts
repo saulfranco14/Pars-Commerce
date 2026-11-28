@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 import withSerwistInit from "@serwist/next";
 
+import { studioBuildEnv } from "./src/features/studio/constants/qaEnvironment";
+
 const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
   swDest: "public/sw.js",
@@ -12,12 +14,37 @@ const withSerwist = withSerwistInit({
 });
 
 const nextConfig: NextConfig = {
+  env: studioBuildEnv(
+    process.env.VERCEL_GIT_COMMIT_REF,
+    process.env.VERCEL_ENV,
+  ),
+  // The ad renderer reads its typeface from disk, and tracing does not follow process.cwd() paths.
+  outputFileTracingIncludes: {
+    "/para/**": ["./src/features/growth/assets/fonts/**"],
+    "/api/**": ["./src/features/growth/assets/fonts/**"],
+  },
   async redirects() {
     return [
-      { source: "/dashboard/plataforma/prospectos", destination: "/dashboard/prospeccion", permanent: true },
-      { source: "/dashboard/plataforma/prospectos/:path*", destination: "/dashboard/prospeccion/:path*", permanent: true },
-      { source: "/dashboard/plataforma/motor/:path*", destination: "/dashboard/prospeccion/motor/:path*", permanent: true },
-      { source: "/dashboard/plataforma/embudo", destination: "/dashboard/prospeccion/embudo", permanent: true },
+      {
+        source: "/dashboard/plataforma/prospectos",
+        destination: "/dashboard/prospeccion",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/plataforma/prospectos/:path*",
+        destination: "/dashboard/prospeccion/:path*",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/plataforma/motor/:path*",
+        destination: "/dashboard/prospeccion/motor/:path*",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/plataforma/embudo",
+        destination: "/dashboard/prospeccion/embudo",
+        permanent: true,
+      },
       { source: "/demo", destination: "/soluciones/tienda", permanent: true },
       {
         source: "/demo/abarrotes",

@@ -3,15 +3,18 @@
 import { useState } from "react";
 import { MessageCircle, Pencil, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
 
+import { useGiftAdsVisible } from "@/features/growth/hooks/useGiftAdsVisible";
 import { useWhatsappDraft } from "@/features/growth/hooks/useWhatsappDraft";
 import { adminActionButtonAi, adminActionButtonPrimary, adminActionButtonText } from "@/components/admin/actionButtonClasses";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { Notification } from "@/components/ui/Notification";
 import { AiWritingState } from "@/features/growth/components/admin/AiWritingState";
 import { LeadActionBar } from "@/features/growth/components/admin/LeadActionBar";
+import { AdImagesStrip } from "@/features/growth/components/ads/AdImagesStrip";
 
 import { sameTabOnPhones } from "@/features/growth/helpers/openWhatsapp";
 import { TEMPLATE_STEPS, WHATSAPP_MAX_CHARS } from "@/features/growth/constants/templateVariables";
+import { leadAdImageUrl, nextLeadAdBackground } from "@/features/growth/services/adsClient";
 
 import type { LeadMessageProps } from "@/features/growth/interfaces/leadActions";
 import type { WhatsappStep } from "@/features/growth/interfaces/whatsapp";
@@ -24,6 +27,7 @@ const fieldClass = "input-form w-full rounded-xl border border-border bg-surface
 export function LeadMessage({ leadId, busy, followUp, shortcuts, onOpenActions, onOutcome }: LeadMessageProps) {
   const composer = useWhatsappDraft(leadId);
   const { draft } = composer;
+  const showAds = useGiftAdsVisible(draft?.step);
   const [editing, setEditing] = useState(false);
   const writing = composer.aiBusy && !composer.aiWritten;
   const variants = draft?.variants ?? [];
@@ -118,6 +122,8 @@ export function LeadMessage({ leadId, busy, followUp, shortcuts, onOpenActions, 
           ) : null}
         </div>
       ) : null}
+
+      {draft && showAds ? <AdImagesStrip urlFor={(kind, version) => leadAdImageUrl(leadId, kind, version)} onNext={() => nextLeadAdBackground(leadId)} /> : null}
 
       <div className="hidden md:grid">{sendLink("min-h-13 w-full text-base")}</div>
       {shortcuts}

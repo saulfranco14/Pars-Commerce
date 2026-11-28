@@ -18,11 +18,12 @@ import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { btnPrimary } from "@/components/ui/buttonClasses";
 import { isFocusRoute } from "@/lib/focusRoutes";
 import { isPlatformRoute, isProspectingRoute } from "@/lib/platformRoutes";
-import { useIsPlatformAdmin } from "@/features/settlement/hooks/useIsPlatformAdmin";
+import { usePlatformAdminStatus } from "@/features/settlement/hooks/useIsPlatformAdmin";
 import { useGrowthMe } from "@/features/growth/hooks/useGrowthMe";
 import { GrowthWorkspaceSync } from "@/features/growth/components/admin/GrowthWorkspaceSync";
 import { PROSPECTING_PATH } from "@/features/growth/constants/routes";
 import { LegalDeferredNotice } from "@/features/legal/components/LegalDeferredNotice";
+import { StudioAutoRefresh } from "@/features/studio/components/StudioAutoRefresh";
 
 export default function DashboardLayout({
   children,
@@ -32,7 +33,7 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const isPlatformAdmin = useIsPlatformAdmin();
+  const { isPlatformAdmin, isLoading: platformAdminLoading } = usePlatformAdminStatus();
   const { actor: growthActor } = useGrowthMe();
   useAuthInitializer();
   useAuthProfileAndTenants();
@@ -44,6 +45,8 @@ export default function DashboardLayout({
   const activeTenant = useActiveTenant();
   const isPreparingBusiness = pathname === "/dashboard/preparar-negocio";
   const onPlatform = isPlatformRoute(pathname) || isProspectingRoute(pathname);
+  // Studio never takes orders, so the legal-data notice for orders stays out of it.
+  const onStudio = /^\/dashboard\/[^/]+\/studio(\/|$)/.test(pathname);
 
   const pathParts = pathname.split("/").filter(Boolean);
   const tenantSlug =
@@ -105,6 +108,14 @@ export default function DashboardLayout({
     );
   }
 
+  if (pathname === "/dashboard" && platformAdminLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <LoadingBlock message="Preparando tu panel…" />
+      </div>
+    );
+  }
+
   if (isPreparingBusiness || pathname === "/dashboard/legal") {
     return <div className="min-h-screen bg-white">{children}</div>;
   }
@@ -112,6 +123,7 @@ export default function DashboardLayout({
   return (
     <div className="dashboard-root no-print flex min-h-screen bg-background">
       <Suspense fallback={null}><GrowthWorkspaceSync /></Suspense>
+      {activeTenantId && <StudioAutoRefresh tenantId={activeTenantId} />}
       <div className="no-print md:fixed md:left-0 md:top-0 md:z-20 md:h-screen md:w-64">
         <Sidebar
           tenantSlug={tenantSlug}
@@ -147,7 +159,7 @@ export default function DashboardLayout({
             isFocusRoute(pathname) ? "pb-6" : "pb-24"
           }`}
         >
-          {!onPlatform && <Suspense fallback={null}><LegalDeferredNotice /></Suspense>}
+          {!onPlatform && !onStudio && <Suspense fallback={null}><LegalDeferredNotice /></Suspense>}
           {pathname === "/dashboard/crear-negocio" ||
           pathname === "/dashboard/perfil" ||
           pathname === "/dashboard/legal" ||

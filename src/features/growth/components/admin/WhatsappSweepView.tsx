@@ -13,6 +13,7 @@ import { FilterTabs } from "@/components/ui/FilterTabs";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { Notification } from "@/components/ui/Notification";
 import { SweepCard } from "@/features/growth/components/admin/SweepCard";
+import { SentAdsShare } from "@/features/growth/components/ads/SentAdsShare";
 
 import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName";
 import { GIRO_COPY, GIRO_KEYS, giroCopy } from "@/features/growth/constants/giroCopy";
@@ -80,19 +81,22 @@ export function WhatsappSweepView() {
 
       {sweep.actionError ? <Notification tone="error" message={sweep.actionError} onDismiss={sweep.clearActionError} /> : null}
       {lastSent ? (
-        <Notification
-          tone="success"
-          onDismiss={sweep.dismissLastSent}
-          message={
-            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span>Enviado a <Link href={leadPath(lastSent.leadId)} className="font-semibold underline-offset-2 hover:underline">{lastSent.name}</Link>. ¿No se envió?</span>
-              <span className="flex flex-wrap gap-1">
-                <button type="button" onClick={() => void sweep.correctLast("no_whatsapp")} className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 font-semibold hover:bg-emerald-100"><PhoneOff className="h-4 w-4" aria-hidden />No tiene WhatsApp</button>
-                <button type="button" onClick={() => void sweep.correctLast("wrong_number")} className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 font-semibold hover:bg-emerald-100"><XCircle className="h-4 w-4" aria-hidden />Número equivocado</button>
+        <div className="grid gap-2">
+          <Notification
+            tone="success"
+            onDismiss={sweep.dismissLastSent}
+            message={
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>Enviado a <Link href={leadPath(lastSent.leadId)} className="font-semibold underline-offset-2 hover:underline">{lastSent.name}</Link>. ¿No se envió?</span>
+                <span className="flex flex-wrap gap-1">
+                  <button type="button" onClick={() => void sweep.correctLast("no_whatsapp")} className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 font-semibold hover:bg-emerald-100"><PhoneOff className="h-4 w-4" aria-hidden />No tiene WhatsApp</button>
+                  <button type="button" onClick={() => void sweep.correctLast("wrong_number")} className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 font-semibold hover:bg-emerald-100"><XCircle className="h-4 w-4" aria-hidden />Número equivocado</button>
+                </span>
               </span>
-            </span>
-          }
-        />
+            }
+          />
+          {lastSent.withAds ? <SentAdsShare key={lastSent.leadId} leadId={lastSent.leadId} /> : null}
+        </div>
       ) : last ? (
         <p className="inline-flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />

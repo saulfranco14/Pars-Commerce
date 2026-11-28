@@ -15,7 +15,7 @@ export function rememberLastSent(sent: LastSent): void {
 export function readLastSent(): LastSent | null {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as (LastSent & { at?: number }) | null;
-    return saved?.leadId && Date.now() - (saved.at ?? 0) < TTL_MS ? { leadId: saved.leadId, name: saved.name } : null;
+    return saved?.leadId && Date.now() - (saved.at ?? 0) < TTL_MS ? { leadId: saved.leadId, name: saved.name, withAds: saved.withAds } : null;
   } catch {
     return null;
   }

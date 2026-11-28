@@ -5,9 +5,16 @@ export function isFocusRoute(pathname: string): boolean {
   const third = segments[2];
   const fourth = segments[3];
 
-  if (second === "crear-negocio" || second === "preparar-negocio" || second === "perfil") return true;
+  if (
+    second === "crear-negocio" ||
+    second === "preparar-negocio" ||
+    second === "perfil"
+  )
+    return true;
   if (!second || !third) return false;
 
+  // Studio keeps its own bottom action bar on every screen.
+  if (third === "studio") return true;
   if (third === "ordenes") {
     if (fourth === "nueva") return true;
     return fourth !== undefined && fourth !== "";

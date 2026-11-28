@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, MapPin, MessageCircle, Pencil, Phone, RefreshCw, SkipForward, Sparkles } from "lucide-react";
 
+import { useGiftAdsVisible } from "@/features/growth/hooks/useGiftAdsVisible";
 import { useWhatsappDraft } from "@/features/growth/hooks/useWhatsappDraft";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { adminActionButtonAi, adminActionButtonPrimary, adminActionButtonText } from "@/components/admin/actionButtonClasses";
@@ -11,6 +12,7 @@ import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { Notification } from "@/components/ui/Notification";
 import { AiWritingState } from "@/features/growth/components/admin/AiWritingState";
 import { LeadPhoneSheet } from "@/features/growth/components/admin/LeadPhoneSheet";
+import { AdImagesStrip } from "@/features/growth/components/ads/AdImagesStrip";
 
 import { buildMapsSearchLink } from "@/features/growth/helpers/buildWaLink";
 import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName";
@@ -18,6 +20,7 @@ import { sameTabOnPhones } from "@/features/growth/helpers/openWhatsapp";
 import { giroCopy } from "@/features/growth/constants/giroCopy";
 import { zoneByMunicipio } from "@/features/growth/constants/zoneCopy";
 import { prefetchWhatsappDraft } from "@/features/growth/services/draftPrefetch";
+import { leadAdImageUrl, nextLeadAdBackground } from "@/features/growth/services/adsClient";
 import { patchLead } from "@/features/growth/services/growthClient";
 import { formatMexicanPhoneInput } from "@/lib/phone";
 import { leadPath } from "@/features/growth/constants/routes";
@@ -32,6 +35,7 @@ function typingTarget(target: EventTarget | null): boolean {
 export function SweepCard({ lead, next, onSend, onSkip, onPhoneChanged }: SweepCardProps) {
   const composer = useWhatsappDraft(lead.id);
   const { draft } = composer;
+  const showAds = useGiftAdsVisible(draft?.step);
   const [editing, setEditing] = useState(false);
   const [editingPhone, setEditingPhone] = useState(false);
   const [phoneBusy, setPhoneBusy] = useState(false);
@@ -46,7 +50,7 @@ export function SweepCard({ lead, next, onSend, onSkip, onPhoneChanged }: SweepC
   }, [next]);
 
   function send() {
-    onSend(composer.sent());
+    onSend(composer.sent(), showAds);
   }
 
   useEffect(() => {
@@ -55,14 +59,14 @@ export function SweepCard({ lead, next, onSend, onSkip, onPhoneChanged }: SweepC
       const key = event.key.toLowerCase();
       if (key === "w" && composer.waLink) {
         window.open(composer.waLink, "_blank", "noopener,noreferrer");
-        onSend(composer.sent());
+        onSend(composer.sent(), showAds);
       } else if (key === "s") onSkip();
       else return;
       event.preventDefault();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [composer, editingPhone, onSend, onSkip]);
+  }, [composer, editingPhone, onSend, onSkip, showAds]);
 
   async function savePhone(phone: string): Promise<boolean> {
     setPhoneBusy(true);
@@ -141,6 +145,8 @@ export function SweepCard({ lead, next, onSend, onSkip, onPhoneChanged }: SweepC
           {composer.aiWritten ? <span className="text-xs text-muted-foreground">Escrito con IA: revísalo antes de enviar.</span> : composer.edited ? <span className="text-xs text-muted-foreground">Se enviará tal como lo editaste.</span> : null}
         </div>
       ) : null}
+
+      {draft && showAds ? <AdImagesStrip urlFor={(kind, version) => leadAdImageUrl(lead.id, kind, version)} onNext={() => nextLeadAdBackground(lead.id)} shareLater /> : null}
 
       <div className="sticky bottom-0 -mx-4 grid gap-1 border-t border-border-soft bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:border-0 sm:p-0">
         {composer.waLink ? (

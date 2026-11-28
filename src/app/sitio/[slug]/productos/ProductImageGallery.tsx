@@ -6,17 +6,24 @@ import { Package, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface ProductImageGalleryProps {
   imageUrls: string[];
+  /** The Studio ad, shown first and edge to edge; it is served by our own route. */
+  adUrl?: string | null;
+  /** A wide ad from before: shown whole over a blurred copy of itself. */
+  adWide?: boolean;
   productName: string;
   accentColor: string;
 }
 
 export default function ProductImageGallery({
   imageUrls,
+  adUrl = null,
+  adWide = false,
   productName,
   accentColor,
 }: ProductImageGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const mainUrl = imageUrls[selectedIndex] ?? imageUrls[0];
+  const mainUrl = imageUrls[selectedIndex] ?? imageUrls[0],
+    mainIsAd = mainUrl === adUrl;
 
   if (imageUrls.length === 0) {
     return (
@@ -26,21 +33,35 @@ export default function ProductImageGallery({
     );
   }
 
-  const goPrev = () => setSelectedIndex((i) => (i > 0 ? i - 1 : imageUrls.length - 1));
-  const goNext = () => setSelectedIndex((i) => (i < imageUrls.length - 1 ? i + 1 : 0));
+  const goPrev = () =>
+    setSelectedIndex((i) => (i > 0 ? i - 1 : imageUrls.length - 1));
+  const goNext = () =>
+    setSelectedIndex((i) => (i < imageUrls.length - 1 ? i + 1 : 0));
 
   return (
     <div className="space-y-3">
       <div className="group relative aspect-square w-full overflow-hidden rounded-[22px] bg-white shadow-[0_16px_44px_-34px_rgba(15,23,42,0.55)]">
+        {mainIsAd && adWide && (
+          <Image
+            src={mainUrl}
+            alt=""
+            fill
+            sizes="(max-width: 768px) 100vw, 620px"
+            className="scale-110 object-cover blur-xl brightness-75"
+            unoptimized
+            aria-hidden
+          />
+        )}
         <Image
           key={mainUrl}
           src={mainUrl}
-          alt={productName}
+          alt={mainIsAd ? `Anuncio de ${productName}` : productName}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 52vw, 620px"
-          className="object-contain p-2 transition-transform duration-500 sm:p-3"
+          className={`transition-transform duration-500 ${mainIsAd ? (adWide ? "object-contain" : "object-cover") : "object-contain p-2 sm:p-3"}`}
           priority
           quality={80}
+          unoptimized={mainIsAd}
         />
         {imageUrls.length > 1 && (
           <>
@@ -97,9 +118,14 @@ export default function ProductImageGallery({
                 alt={`${productName} ${i + 1}`}
                 fill
                 sizes="64px"
-                className="object-contain p-0.5"
+                className={
+                  url === adUrl && !adWide
+                    ? "object-cover"
+                    : "object-contain p-0.5"
+                }
                 loading="lazy"
                 quality={60}
+                unoptimized={url === adUrl}
               />
             </button>
           ))}

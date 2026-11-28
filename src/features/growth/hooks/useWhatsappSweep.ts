@@ -108,10 +108,10 @@ export function useWhatsappSweep() {
   }
 
   /** Opening WhatsApp counts as sent: 9 of 10 are, and «¿No se envió?» fixes the rest. */
-  function send(sent?: SentWhatsapp) {
+  function send(sent?: SentWhatsapp, withAds?: boolean) {
     const lead = queue[0];
     if (!lead) return;
-    const marked = { leadId: lead.id, name: formatBusinessName(lead.business_name) };
+    const marked: LastSent = { leadId: lead.id, name: formatBusinessName(lead.business_name), withAds };
     setToday((value) => ({ ...value, sent: value.sent + 1 }));
     rememberLastSent(marked);
     setLastSent(marked);
