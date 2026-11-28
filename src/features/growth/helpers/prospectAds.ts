@@ -8,11 +8,28 @@ import type { AdContent, AdEdit, AdEdits, AdKind, LeadAdsSource } from "@/featur
 const NAMELESS = /\b(sin\s+nombre|s\/n)\b/i;
 const LEGAL_SUFFIX = /[\s,]+s\.?\s*a\.?(\s+de\s+c\.?\s*v\.?)?\.?$/i;
 const CONTROL = /\p{Cc}/gu;
+// DENUE adds a school's work-center key and shifts to the name: «… Cct 15dcb002s Turno Matutino».
+const SCHOOL_KEY = /\bc\.?\s?c\.?\s?t\.?\s*[a-z0-9-]*\d[a-z0-9-]*/gi;
+const SHIFTS = /\b(y\s+)?turnos?\s+(matutino|vespertino|nocturno|mixto|discontinuo|continuo)\b/gi;
+// Two lines of the headline; longer names are cut at a whole word.
+const AD_NAME_MAX = 32;
+const DANGLING = new Set(["y", "e", "o", "u", "de", "del", "la", "las", "el", "los", "en", "con", "para", "por", "a", "al", "sin"]);
+
+function shortenName(name: string): string {
+  const words = name.replace(SCHOOL_KEY, " ").replace(SHIFTS, " ").split(/\s+/).filter(Boolean);
+  const kept: string[] = [];
+  for (const word of words) {
+    if (kept.length && [...kept, word].join(" ").length > AD_NAME_MAX) break;
+    kept.push(word);
+  }
+  while (kept.length > 1 && DANGLING.has(kept[kept.length - 1].toLocaleLowerCase("es-MX"))) kept.pop();
+  return kept.join(" ");
+}
 
 /** The name to print, or null when DENUE has none worth showing (the ad then says «Este es mi negocio»). */
 export function adBusinessName(raw: string, giro: string): string | null {
   if (!raw?.trim() || NAMELESS.test(raw) || isGenericBusinessName(raw)) return null;
-  const name = formatBusinessName(raw.replace(LEGAL_SUFFIX, ""));
+  const name = shortenName(formatBusinessName(raw.replace(LEGAL_SUFFIX, "")));
   if (!name || name.toLocaleLowerCase("es-MX") === giroCopy(giro).label.toLocaleLowerCase("es-MX")) return null;
   return name;
 }
