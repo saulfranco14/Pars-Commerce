@@ -10,6 +10,14 @@ describe("adBusinessName", () => {
     expect(adBusinessName("ABARROTES LUPITA SA DE CV", "tienda")).toBe("Abarrotes Lupita");
   });
 
+  it("drops school keys and shifts and cuts long names at a whole word", () => {
+    expect(adBusinessName("Cafeteria Colegio de Bachilleres Plantel 12 Nezahualcoyotl Cct 15dcb002s Turno Matutino y Turno Vespertino", "cafeteria")).toBe("Cafeteria Colegio de Bachilleres");
+    expect(adBusinessName("CONSUMO ESCOLAR SECUNDARIA BENJAMIN HERNANDEZ TURNO MATUTINO", "cafeteria")).toBe("Consumo Escolar Secundaria");
+    expect(adBusinessName("TAQUERIA LOS PRIMOS DE LA COLONIA", "taqueria")).toBe("Taqueria Los Primos");
+    expect(adBusinessName("TAQUERIA LOS PRIMOS DE NEZA", "taqueria")).toBe("Taqueria Los Primos de Neza");
+    expect(adBusinessName("ABARROTES Y SEMILLAS DON PEPE DE LA ESQUINA", "tienda")).toBe("Abarrotes y Semillas Don Pepe");
+  });
+
   it("has no name when DENUE has none worth printing", () => {
     expect(adBusinessName("TIENDA DE ABARROTES", "tienda")).toBeNull();
     expect(adBusinessName("Jugos y Licuados sin Nombre", "cafeteria")).toBeNull();
