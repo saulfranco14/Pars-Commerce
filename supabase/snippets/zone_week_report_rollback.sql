@@ -1,0 +1,23 @@
+-- Reverts 20261129000001_zone_data_week_report.sql. Deploy the code without the Monday report first.
+-- Unschedule the job before running this: select cron.unschedule('week-report');
+BEGIN;
+DROP FUNCTION IF EXISTS public.week_report_cron_tick();
+DROP TABLE IF EXISTS public.ai_usage_events;
+DROP TABLE IF EXISTS public.user_notice_dismissals;
+DROP TABLE IF EXISTS public.tenant_zone_watch;
+DROP TABLE IF EXISTS public.tenant_expenses;
+DROP FUNCTION IF EXISTS public.week_report_claim(uuid, date, boolean, uuid);
+DROP TABLE IF EXISTS public.tenant_week_reports;
+DROP FUNCTION IF EXISTS public.geo_zone_points(double precision, double precision, integer[], integer);
+DROP FUNCTION IF EXISTS public.geo_zone_summary(double precision, double precision, integer[]);
+DROP TABLE IF EXISTS public.geo_economic_census;
+DROP TABLE IF EXISTS public.geo_municipios;
+DROP TABLE IF EXISTS public.geo_agebs;
+DROP TABLE IF EXISTS public.geo_attractors;
+DROP TABLE IF EXISTS public.geo_businesses;
+DROP TABLE IF EXISTS public.geo_datasets;
+DROP FUNCTION IF EXISTS public.geo_overlap_share(double precision, double precision, double precision);
+DROP FUNCTION IF EXISTS public.geo_distance_m(double precision, double precision, double precision, double precision);
+DROP FUNCTION IF EXISTS public.geo_cells(double precision, double precision, integer);
+DROP FUNCTION IF EXISTS public.geo_cell(double precision, double precision);
+COMMIT;

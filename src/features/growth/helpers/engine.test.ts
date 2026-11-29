@@ -3,9 +3,10 @@ import { describe, expect, it } from "vitest";
 import { buildMapsLink, buildMapsSearchLink, buildWaLink } from "@/features/growth/helpers/buildWaLink";
 import { classifyReply, stripQuoted } from "@/features/growth/helpers/classifyReply";
 import { emailFooter, replySubject } from "@/features/growth/helpers/emailFooter";
-import { normalizeLead, parseCsvLine } from "@/features/growth/helpers/normalizeLead";
+import { normalizeLead } from "@/features/growth/helpers/normalizeLead";
+import { parseCsvLine } from "@/lib/csvLine";
 import { decodeCallback, encodeCallback, parseTelegramUpdate } from "@/features/growth/helpers/parseTelegramUpdate";
-import { safeEqual } from "@/features/growth/helpers/safeEqual";
+import { safeEqual } from "@/lib/crypto/safeEqual";
 import { isWithinSendWindow, localClock } from "@/features/growth/helpers/sendWindow";
 import { warmupCap } from "@/features/growth/helpers/warmupCap";
 

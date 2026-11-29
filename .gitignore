@@ -55,6 +55,11 @@ CLAUDE.md
 
 # Growth prospect data (phones and emails, never committed)
 /data/growth/
+# INEGI DENUE bulk files (public, but hundreds of MB)
+/data/denue/
+/data/censo2020/
+/data/ce2024/
+/data/sesnsp/
 
 # Studio QA artifacts can contain private business designs and session cookies.
 /artifacts/studio-qa/

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Minus, Plus } from "lucide-react";
 
-import { formatPeso } from "@/features/solutions/helpers/solutionFormat";
+import { formatPeso } from "@/lib/formatPeso";
 
 import type { CatalogItemDefinition } from "@/features/catalog/catalogDefinitions";
 

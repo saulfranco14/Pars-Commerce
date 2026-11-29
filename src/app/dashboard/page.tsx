@@ -3,6 +3,10 @@ import {
   StudioHomeBanner,
   StudioHomeLink,
 } from "@/features/studio/components/StudioHomeBanner";
+import {
+  WeekReportHomeBanner,
+  WeekReportHomeLink,
+} from "@/features/ventas/components/weekReport/WeekReportHomeBanner";
 import { ProspectWelcomeCard } from "@/features/growth/components/welcome/ProspectWelcomeCard";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -752,9 +756,11 @@ export default function DashboardPage() {
       <div className="space-y-5 pb-8 sm:pb-10">
         <ProspectWelcomeCard />
         <StudioHomeBanner />
+        <WeekReportHomeBanner />
         <div className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
           <PageHeader title={activeTenant.name} description={periodLabel} />
           <StudioHomeLink />
+          <WeekReportHomeLink />
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <PeriodSelector

@@ -10,11 +10,13 @@ const MIN_COMPARABLE = 100;
 /**
  * Last 7 days against the 7 before, day by day against the same weekday.
  * `totals` maps a Mexico City date (YYYY-MM-DD) to what was sold that day.
+ * `openDay` is still selling, so it is never called low (today on a refresh, none on Monday's report).
  */
 export function buildWeekReport(
   totals: Record<string, number>,
   today: string,
   context: { giroLabel: string; place: string | null },
+  openDay: string | null = today,
 ): WeekReport {
   const days: WeekDay[] = Array.from({ length: 14 }, (_, index) => {
     const date = addDays(today, index - 13);
@@ -24,8 +26,7 @@ export function buildWeekReport(
   const total = week.reduce((sum, day) => sum + day.total, 0);
   const previousTotal = days.slice(0, 7).reduce((sum, day) => sum + day.total, 0);
   const lowDays: LowDay[] = week
-    // Today is still open, so it is never called low.
-    .filter((day) => day.date !== today && day.previous >= MIN_COMPARABLE && day.total < day.previous * LOW_SHARE)
+    .filter((day) => day.date !== openDay && day.previous >= MIN_COMPARABLE && day.total < day.previous * LOW_SHARE)
     .map((day) => ({ ...day, coincides: datesOn(day.date) }));
   return {
     days,

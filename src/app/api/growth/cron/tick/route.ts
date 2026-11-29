@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import { safeEqual } from "@/features/growth/helpers/safeEqual";
+import { safeEqual } from "@/lib/crypto/safeEqual";
 import { growthDb, isGrowthEnabled } from "@/features/growth/services/growthDb";
 import { runTick } from "@/features/growth/services/tickService";
 
