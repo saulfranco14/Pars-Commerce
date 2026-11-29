@@ -46,6 +46,7 @@ export function useStudioHomeInvite(): StudioHomeInvite {
   };
   return {
     show: visible && !closed && Boolean(summary.data),
+    loading: visible && !closed && !summary.data && !summary.error,
     first: summary.data?.counts.designs === 0,
     tlacos: summary.data?.balance.available ?? STUDIO_GIFT_TLACOS,
     href: tenant ? `/dashboard/${tenant.slug}/studio` : "",

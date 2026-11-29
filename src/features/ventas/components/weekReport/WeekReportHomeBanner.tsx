@@ -7,6 +7,7 @@ import { ArrowRight, CalendarCheck, FileBarChart, X } from "lucide-react";
 import { useAccountNotice } from "@/features/ventas/hooks/useAccountNotice";
 import { useActiveTenant, usePermission } from "@/stores/useTenantStore";
 import { pageSecondaryAction } from "@/components/admin/actionButtonClasses";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 import { REPORT_OPENED_KEY, WEEK_REPORT_NOTICE } from "@/features/ventas/constants/weekReportLabels";
 import { weekdayOf } from "@/features/ventas/helpers/commercialCalendar";
@@ -26,7 +27,7 @@ function readMondayUnseen(): boolean {
 }
 
 function reportHref(slug: string): string {
-  return `/dashboard/${encodeURIComponent(slug)}/ventas#reporte`;
+  return `/dashboard/${encodeURIComponent(slug)}/reporte`;
 }
 
 function useReportInvite() {
@@ -40,6 +41,7 @@ function useReportInvite() {
 /** Business home, under the Studio invitation: the Monday report, until it is closed for good. */
 export function WeekReportHomeBanner() {
   const { tenant, notice } = useReportInvite();
+  if (notice.loading) return <Skeleton className="h-64 rounded-3xl sm:h-44" />;
   if (!notice.show || !tenant) return null;
   return (
     <section aria-labelledby="week-report-banner" className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-accent to-blue-800 p-5 text-white shadow-lg sm:p-6">
@@ -68,7 +70,7 @@ export function WeekReportHomeBanner() {
 export function WeekReportHomeLink() {
   const { tenant, allowed, notice } = useReportInvite();
   const fresh = useSyncExternalStore(noSubscription, readMondayUnseen, () => false);
-  if (!tenant || !allowed || !notice.ready || notice.show) return null;
+  if (!tenant || !allowed || notice.loading || notice.show) return null;
   return (
     <Link href={reportHref(tenant.slug)} className={pageSecondaryAction}>
       <FileBarChart className="h-4 w-4" aria-hidden />

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { BookOpen, FileBarChart, History, RefreshCw } from "lucide-react";
 
 import { useWeekReport } from "@/features/ventas/hooks/useWeekReport";
+import { markReportSeen } from "@/features/ventas/hooks/useReportSeen";
 import { usePermission } from "@/stores/useTenantStore";
 import { actionPair, adminActionButtonPrimary, adminActionButtonSecondary } from "@/components/admin/actionButtonClasses";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -52,6 +53,8 @@ export function WeekReportPanel({ tenantId, tenantSlug }: { tenantId: string; te
   const [toast, setToast] = useState<string | null>(null);
   const current = report.report;
 
+  useEffect(markReportSeen, []);
+
   useEffect(() => {
     if (!current || report.showingOlder) return;
     setMode(readSeen() === current.id ? "full" : "guide");
@@ -78,6 +81,7 @@ export function WeekReportPanel({ tenantId, tenantSlug }: { tenantId: string; te
       <div className="grid gap-3" aria-busy="true" aria-label="Cargando su reporte">
         <Skeleton className="h-24 rounded-3xl" />
         <Skeleton className="h-64 rounded-3xl" />
+        <p className="text-center text-sm text-muted-foreground">Si es su primer reporte, lo estamos armando con sus ventas, su zona y Google Maps. Tarda menos de un minuto.</p>
       </div>
     );
   }

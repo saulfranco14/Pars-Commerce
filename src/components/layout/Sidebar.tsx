@@ -27,6 +27,7 @@ import {
 import { isPlatformRoute, isProspectingRoute } from "@/lib/platformRoutes";
 import { studioBusinessVisible } from "@/features/studio/helpers/visibility";
 import { useStudioSeen } from "@/features/studio/hooks/useStudioSeen";
+import { useReportSeen } from "@/features/ventas/hooks/useReportSeen";
 import {
   X,
   Download,
@@ -155,6 +156,7 @@ function SidebarContent(props: SidebarContentProps) {
   // Owners pass every permission; a custom role needs one of the prospecting ones.
   const canProspect = can("prospects.work") || can("prospects.manage");
   const studioSeen = useStudioSeen();
+  const reportSeen = useReportSeen();
   // The business arranges its menu; each role still only sees what it can open.
   const activeTenant = useActiveTenant();
   const menuGroups = resolveMenu(
@@ -548,7 +550,7 @@ function SidebarContent(props: SidebarContentProps) {
                     onNavigate={onNavigate}
                   >
                     {item.label}
-                    {item.path === "studio" && !studioSeen && (
+                    {((item.path === "studio" && !studioSeen) || (item.path === "reporte" && !reportSeen)) && (
                       <span className="ml-auto rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
                         Nuevo
                       </span>
