@@ -8,6 +8,7 @@ import { GIRO_KEYS } from "@/features/growth/constants/giroCopy";
 import { internalError } from "@/features/growth/services/growthDb";
 import { adBackgroundUrl } from "@/features/growth/services/prospectAdsService";
 import { generateStudioGeminiImage, studioModelFor } from "@/features/studio/services/studioGeminiImage";
+import { recordAiUsage, withinAiBudget } from "@/lib/ai/usage";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { GrowthDb } from "@/features/growth/services/growthDb";
@@ -55,12 +56,15 @@ export async function generateAdBackgrounds(
 ): Promise<ServiceResult<{ created: number; failed: number }>> {
   const model = studioModelFor("STUDIO_GEMINI_IMAGE_MODEL");
   if (!model) return { ok: false, error: { code: "validation", message: "Falta configurar el modelo de imágenes de Studio." } };
+  if (!(await withinAiBudget(admin))) return { ok: false, error: { code: "conflict", message: "Se llegó al límite de gasto de IA de hoy. Mañana se pueden hacer más fondos." } };
   const copy = giroAdCopy(giro);
   const prompt = kind === "giro" ? copy.scenePrompt : copy.productPrompt;
 
   const results = await Promise.allSettled(
     Array.from({ length: AD_BACKGROUND_BATCH }, async () => {
       const image = await generateStudioGeminiImage({ model, prompt, images: [], aspectRatio: "4:5" });
+      // Google bills the image even if the upload below fails, so it is recorded right away.
+      await recordAiUsage(admin, { tenantId: null, operation: "growth.ad_background", provider: "gemini_image" });
       const path = `${giro}/${kind}/${randomUUID()}.jpg`;
       const upload = await admin.storage.from(AD_BACKGROUND_BUCKET).upload(path, await toAdJpeg(image.bytes), { contentType: "image/jpeg", upsert: false });
       if (upload.error) throw new Error(upload.error.message);

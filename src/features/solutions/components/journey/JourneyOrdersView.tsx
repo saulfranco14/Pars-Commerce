@@ -1,6 +1,7 @@
 import { ArrowRight, BellRing } from "lucide-react";
 
-import { catalogItemKey, formatPeso } from "@/features/solutions/helpers/solutionFormat";
+import { catalogItemKey } from "@/features/solutions/helpers/solutionFormat";
+import { formatPeso } from "@/lib/formatPeso";
 
 import type { CartLine, OrderStage } from "@/features/solutions/interfaces/solutionExperience";
 

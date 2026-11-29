@@ -3,7 +3,8 @@ import { ArrowRight, Search, ShoppingBag } from "lucide-react";
 
 import { ProductCard } from "@/features/solutions/components/journey/ProductCard";
 
-import { catalogItemKey, formatPeso } from "@/features/solutions/helpers/solutionFormat";
+import { catalogItemKey } from "@/features/solutions/helpers/solutionFormat";
+import { formatPeso } from "@/lib/formatPeso";
 
 import type { CatalogItemDefinition } from "@/features/catalog/catalogDefinitions";
 import type { CartLine } from "@/features/solutions/interfaces/solutionExperience";
