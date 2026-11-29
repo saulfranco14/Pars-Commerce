@@ -11,7 +11,9 @@ import type { DailyMinimum, SalesNumbers } from "@/features/ventas/interfaces/we
 import type { ZonePoint, ZoneSnapshot } from "@/features/zona/interfaces/zone";
 
 const MAP_RADIUS_M = 1000;
-const number = (value: number) => value.toLocaleString("es-MX");
+/** A count that may be missing; a missing one reads «—», never zero. */
+const number = (value: number | null | undefined) => (value == null ? "—" : value.toLocaleString("es-MX"));
+const approx = (value: number | null | undefined) => (value == null ? "—" : `~${number(value)}`);
 
 /** Same-giro businesses within 1 km around the business, drawn to scale. */
 function ZoneMap({ points }: { points: ZonePoint[] }) {
@@ -69,7 +71,7 @@ export function WeekReportZone({ zone, located, tenantSlug, sales, minimum }: We
   }
   const summary = zone.summary;
   const salesNeeded = minimum && sales.ticket ? Math.ceil(minimum.dailyMinimum / sales.ticket) : null;
-  const share = summary && salesNeeded ? oneInEvery(summary.people500, salesNeeded) : null;
+  const share = summary && salesNeeded ? oneInEvery(summary.people500 ?? 0, salesNeeded) : null;
 
   return (
     <section className="grid gap-4 rounded-3xl border border-border bg-surface p-4 sm:p-6">
@@ -109,10 +111,10 @@ export function WeekReportZone({ zone, located, tenantSlug, sales, minimum }: We
         <div className="grid gap-3 rounded-2xl bg-accent/5 p-4">
           <p className="inline-flex items-center gap-2 text-sm font-bold text-foreground"><Users className="h-4 w-4 text-accent" aria-hidden />Gente que puede llegar</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Fact value={`~${number(summary.people500)}`} label="viven a 500 m" />
-            <Fact value={`~${number(summary.people1000)}`} label="viven a 1 km" />
-            <Fact value={`~${number(summary.workers500)}`} label="trabajan a 500 m" />
-            <Fact value={`~${number(summary.kids500)}`} label="niños de 0 a 14 años a 500 m" />
+            <Fact value={approx(summary.people500)} label="viven a 500 m" />
+            <Fact value={approx(summary.people1000)} label="viven a 1 km" />
+            <Fact value={approx(summary.workers500)} label="trabajan a 500 m" />
+            <Fact value={approx(summary.kids500)} label="niños de 0 a 14 años a 500 m" />
           </div>
           {share ? (
             <p className="text-sm text-foreground">Para cubrir sus gastos necesita unas {salesNeeded} ventas al día: <b>1 de cada {number(share)}</b> personas que viven a 500 m.</p>

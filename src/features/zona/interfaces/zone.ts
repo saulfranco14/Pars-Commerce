@@ -16,13 +16,14 @@ export interface ZoneSummaryRow {
   nearestM: number | null;
   businesses500: number;
   workers500: number;
-  people500: number;
-  people1000: number;
-  kids500: number;
-  youth500: number;
-  seniors500: number;
-  women500: number;
-  homes500: number;
+  /** Null when no census area lies near the point (or the census was not loaded when it was built). */
+  people500: number | null;
+  people1000: number | null;
+  kids500: number | null;
+  youth500: number | null;
+  seniors500: number | null;
+  women500: number | null;
+  homes500: number | null;
   attractors: ZoneAttractor[];
 }
 
