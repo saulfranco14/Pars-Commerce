@@ -117,8 +117,10 @@ export async function buildZoneSnapshot(admin: SupabaseClient, input: { tenantId
   const scian = scianForGiro(giro);
   const failures: string[] = [];
 
+  // Without the INEGI load the counts would read as zero businesses and zero people, which is false.
+  const { data: loaded } = await admin.from("geo_datasets").select("name").eq("name", "denue").maybeSingle();
   const [summaryResult, pointsResult, municipio] = await Promise.all([
-    admin.rpc("geo_zone_summary", { p_lat: point.lat, p_lng: point.lng, p_scian: scian }),
+    loaded ? admin.rpc("geo_zone_summary", { p_lat: point.lat, p_lng: point.lng, p_scian: scian }) : Promise.resolve({ data: null, error: { message: "geo data not loaded" } }),
     scian.length ? admin.rpc("geo_zone_points", { p_lat: point.lat, p_lng: point.lng, p_scian: scian, p_radius_m: NEARBY_RADIUS_M }) : Promise.resolve({ data: [], error: null }),
     municipioAt(admin, point),
   ]);
