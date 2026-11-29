@@ -3,10 +3,12 @@ import Link from "next/link";
 import { ArrowRight, Coins, Package, WandSparkles, X } from "lucide-react";
 import { useStudioHomeInvite } from "../hooks/useStudioHomeInvite";
 import { StudioActionLink } from "./StudioActionLink";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 /** Business home, above everything: the invitation to Studio until it is closed. */
 export function StudioHomeBanner() {
-  const { show, first, tlacos, href, close } = useStudioHomeInvite();
+  const { show, loading, first, tlacos, href, close } = useStudioHomeInvite();
+  if (loading) return <Skeleton className="h-64 rounded-3xl sm:h-44" />;
   if (!show) return null;
   return (
     <section
@@ -89,8 +91,8 @@ export function StudioHomeBanner() {
 
 /** In the home header, the usual way into Studio once the banner is gone. */
 export function StudioHomeLink() {
-  const { show } = useStudioHomeInvite();
-  return show ? null : (
+  const { show, loading } = useStudioHomeInvite();
+  return show || loading ? null : (
     <StudioActionLink label="Crear publicidad con Studio" wide />
   );
 }

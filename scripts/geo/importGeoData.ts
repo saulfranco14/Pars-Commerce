@@ -1,9 +1,10 @@
 /**
  * Loads the public INEGI files for CDMX (09) and Estado de México (15) into the geo_* tables.
  * Files live in data/ (git-ignored): DENUE bulk CSVs, Censo 2020 RESAGEBURB and Censos Económicos 2024.
- * Idempotent: rows are upserted by their public id and rows from older DENUE editions are removed.
+ * Idempotent: rows are upserted by their public id; a new DENUE edition prints the SQL to prune the old rows.
  *   npx tsx --env-file=.env.local scripts/geo/importGeoData.ts --dry-run
  *   npx tsx --env-file=.env.local scripts/geo/importGeoData.ts --prod   (any non-local URL needs --prod)
+ *   ... --prod --only=denue --skip-businesses   (places, census and edition only; the businesses are already there)
  */
 import { createReadStream, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,6 +19,8 @@ const STATES = ["09", "15"];
 const BATCH = 2000;
 const PARALLEL = 4;
 const dryRun = process.argv.includes("--dry-run");
+/** Re-reads the DENUE files for places and census locations without sending the 1.28M businesses again. */
+const skipBusinesses = process.argv.includes("--skip-businesses");
 
 interface Business { denue_id: number; name: string; scian: number; workers: number; cve_mun: number; lat: number; lng: number; edition: number }
 interface Attractor { id: number; kind: string; name: string; size: number; lat: number; lng: number; edition: number }
@@ -114,7 +117,7 @@ async function loadDenue(db: SupabaseClient) {
         const workers = workersFromBand(row.PER_OCU);
         const name = row.NOM_ESTAB.trim().slice(0, 140) || "Sin nombre";
         rows++;
-        await businesses.add({ denue_id: Number(row.ID), name, scian: Number(scian), workers, cve_mun: cveMun, lat, lng, edition: edition.stamp } satisfies Business);
+        if (!skipBusinesses) await businesses.add({ denue_id: Number(row.ID), name, scian: Number(scian), workers, cve_mun: cveMun, lat, lng, edition: edition.stamp } satisfies Business);
 
         const key = agebKey(row.CVEGEO);
         if (key) {
@@ -135,7 +138,7 @@ async function loadDenue(db: SupabaseClient) {
       console.log(`DENUE ${file}: ${rows} negocios hasta ahora`);
     }
   }
-  const sent = await businesses.done();
+  const sent = skipBusinesses ? rows : await businesses.done();
 
   // A market with a handful of stores registered is usually a street stall row, not a market.
   const centerRows = [...centers.values()].filter((center) => center.size >= 5).map(({ sumLat, sumLng, ...center }) => ({ ...center, lat: sumLat / center.size, lng: sumLng / center.size }));
@@ -144,11 +147,12 @@ async function loadDenue(db: SupabaseClient) {
   const placesSent = await places.done();
 
   if (!dryRun) {
-    for (const [table, from, to] of [["geo_businesses", 9000, 10000], ["geo_businesses", 15000, 16000], ["geo_attractors", -Infinity, Infinity]] as const) {
-      let query = db.from(table).delete().lt("edition", edition.stamp);
-      if (Number.isFinite(from)) query = query.gte("cve_mun", from).lt("cve_mun", to);
-      const { error } = await query;
-      if (error) throw new Error(`${table} (limpieza): ${error.message}`);
+    // Pruning scans the whole table, longer than the API's statement timeout; it only matters when the edition changes.
+    const { data: previous } = await db.from("geo_datasets").select("edition").eq("name", "denue").maybeSingle();
+    if (previous && previous.edition !== edition.label) {
+      console.warn(`Edición nueva (${previous.edition} → ${edition.label}). Borre las filas viejas en el SQL Editor:
+  delete from geo_businesses where edition < ${edition.stamp};
+  delete from geo_attractors where edition < ${edition.stamp};`);
     }
     await upsert(db, "geo_datasets", [
       { name: "denue", edition: edition.label, coverage: "Ciudad de México y Estado de México", row_count: sent, loaded_at: new Date().toISOString() },

@@ -281,6 +281,15 @@ export async function runWeekReport(admin: SupabaseClient, tenantId: string, opt
   }
 }
 
+/**
+ * A business that never had a report gets its first one when it opens Ventas, whatever the day:
+ * built like Monday's (last week closed) and without spending a refresh.
+ */
+export async function ensureFirstReport(admin: SupabaseClient, tenantId: string): Promise<void> {
+  const { count } = await admin.from("tenant_week_reports").select("id", { count: "exact", head: true }).eq("tenant_id", tenantId);
+  if (count === 0) await runWeekReport(admin, tenantId, { auto: true });
+}
+
 /** What the Ventas screen needs: the newest report, what is left this week and older Mondays. */
 export async function weekReportView(admin: SupabaseClient, tenantId: string, today = mexicoToday()): Promise<ServiceResult<WeekReportView>> {
   const weekStart = weekStartOf(today);

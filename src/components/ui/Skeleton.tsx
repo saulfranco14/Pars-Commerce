@@ -7,10 +7,12 @@
  * a bg override (e.g. `bg-white/25`).
  */
 export function Skeleton({ className = "" }: { className?: string }) {
+  // Two radius classes on one element let the stylesheet order decide, and rounded-full won.
+  const radius = className.split(" ").some((name) => name.startsWith("rounded")) ? "" : "rounded-full";
   return (
     <span
       aria-hidden
-      className={`block animate-pulse rounded-full bg-border-soft ${className}`}
+      className={`block animate-pulse ${radius} bg-border-soft ${className}`}
     />
   );
 }

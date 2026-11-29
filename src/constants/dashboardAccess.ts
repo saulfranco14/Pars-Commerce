@@ -45,6 +45,7 @@ export const DASHBOARD_SECTION_PERMISSIONS: Record<string, readonly string[]> =
     credito: ["sales.read"],
     clientes: ["sales.read"],
     ventas: ["money.read"],
+    reporte: ["money.read"],
     liquidaciones: ["money.read"],
     equipo: ["team.write"],
     "sitio-web": ["settings.write"],
