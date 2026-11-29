@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/requirePermission";
 
 import { serviceErrorToResponse } from "@/features/qr/services/serviceErrorToResponse";
-import { runWeekReport, weekReportView } from "@/features/ventas/services/weekReportService";
+import { ensureFirstReport, runWeekReport, weekReportView } from "@/features/ventas/services/weekReportService";
 
 export const maxDuration = 60;
 
@@ -19,12 +19,14 @@ async function authorize(tenantId: string) {
   return { userId: user.id };
 }
 
-/** The newest Monday report or refresh, the refreshes left this week and older Mondays. */
+/** The newest Monday report or refresh, the refreshes left this week and older Mondays; the first one is built on the spot. */
 export async function GET(_request: Request, { params }: Context) {
   const { tenantId } = await params;
   const auth = await authorize(tenantId);
   if (auth.response) return auth.response;
-  const result = await weekReportView(createAdminClient(), tenantId);
+  const admin = createAdminClient();
+  await ensureFirstReport(admin, tenantId);
+  const result = await weekReportView(admin, tenantId);
   if (!result.ok) return serviceErrorToResponse(result.error);
   return NextResponse.json(result.data);
 }

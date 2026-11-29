@@ -4,6 +4,7 @@ import {
   Banknote,
   CalendarClock,
   ClipboardList,
+  FileBarChart,
   FileText,
   Globe,
   Landmark,
@@ -89,6 +90,12 @@ export const MENU_ITEMS: readonly MenuItemDef[] = [
     icon: WandSparkles,
     group: "gestion",
     matchChildren: true,
+  },
+  {
+    path: "reporte",
+    label: "Reporte del lunes",
+    icon: FileBarChart,
+    group: "gestion",
   },
   {
     path: "ordenes",
