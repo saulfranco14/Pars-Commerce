@@ -14,7 +14,7 @@ import { VentasPagosTab } from "@/components/ventas/VentasPagosTab";
 import { VentasCortesTab } from "@/components/ventas/VentasCortesTab";
 import { SalesOnboardingOverlay } from "@/components/onboarding/SalesOnboardingOverlay";
 import { ExportReportSheet } from "@/components/ventas/ExportReportSheet";
-import { WeekReportCard } from "@/features/ventas/components/WeekReportCard";
+import { WeekReportPanel } from "@/features/ventas/components/weekReport/WeekReportPanel";
 
 const VentasResumen = dynamic(
   () =>
@@ -514,7 +514,7 @@ export default function VentasPage() {
           <LoadingBlock message="Cargando ventas…" />
         ) : activeTab === "resumen" ? (
           <div className="grid gap-5">
-            {activeTenant ? <WeekReportCard tenantId={activeTenant.id} tenantSlug={tenantSlug} /> : null}
+            {activeTenant ? <WeekReportPanel tenantId={activeTenant.id} tenantSlug={tenantSlug} /> : null}
             <VentasResumen
               summary={summary}
               analytics={analyticsData ?? null}

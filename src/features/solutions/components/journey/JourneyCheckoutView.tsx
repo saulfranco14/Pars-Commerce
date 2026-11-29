@@ -1,7 +1,7 @@
 import { CheckCircle2, RotateCcw, WalletCards } from "lucide-react";
 
 import { PAYMENT_METHODS } from "@/features/solutions/constants/solutionCapabilities";
-import { formatPeso } from "@/features/solutions/helpers/solutionFormat";
+import { formatPeso } from "@/lib/formatPeso";
 
 import type { OrderStage, PaymentMethod } from "@/features/solutions/interfaces/solutionExperience";
 

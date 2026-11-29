@@ -12,6 +12,25 @@ export interface GenerateOptions {
   maxOutputTokens?: number;
   /** "minimal" skips the model's reasoning: faster and no thinking tokens to pay for short texts. */
   thinkingLevel?: "minimal" | "low";
+  /** Receives the tokens Google billed, so callers can record the real cost. */
+  onUsage?: (usage: GeminiUsage) => void;
+}
+
+export interface GeminiUsage {
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+}
+
+type UsageMetadata = { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number; toolUsePromptTokenCount?: number };
+
+function reportUsage(options: GenerateOptions, model: string, usage: UsageMetadata | undefined) {
+  if (!options.onUsage || !usage) return;
+  options.onUsage({
+    model,
+    inputTokens: (usage.promptTokenCount ?? 0) + (usage.toolUsePromptTokenCount ?? 0),
+    outputTokens: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0),
+  });
 }
 
 export class GeminiError extends Error {
@@ -50,8 +69,9 @@ async function generate(model: string, system: string, prompt: string, key: stri
     }),
     signal: AbortSignal.timeout(30_000),
   });
-  const data = (await response.json().catch(() => null)) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>; error?: { message?: string } } | null;
+  const data = (await response.json().catch(() => null)) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>; usageMetadata?: UsageMetadata; error?: { message?: string } } | null;
   if (!response.ok) throw friendlyError(response.status, data?.error?.message);
+  reportUsage(options, model, data?.usageMetadata);
   const text = data?.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim();
   if (!text) throw new GeminiError(502, "La IA no devolvió texto. Intenta de nuevo.");
   return text;
@@ -76,13 +96,25 @@ export interface GroundedSource {
 
 /** One generation with Google Search: the model reads the web and returns the pages it used. */
 export async function generateGroundedText(system: string, prompt: string, options: GenerateOptions = {}): Promise<{ text: string; sources: GroundedSource[] }> {
+  return grounded(system, prompt, { tools: [{ google_search: {} }] }, options);
+}
+
+/** One generation with Google Maps around a point: places, hours and what their reviews say. */
+export async function generateMapsGroundedText(system: string, prompt: string, point: { lat: number; lng: number }, options: GenerateOptions = {}): Promise<{ text: string; sources: GroundedSource[] }> {
+  return grounded(system, prompt, {
+    tools: [{ googleMaps: {} }],
+    toolConfig: { retrievalConfig: { latLng: { latitude: point.lat, longitude: point.lng }, languageCode: "es_MX" } },
+  }, options);
+}
+
+async function grounded(system: string, prompt: string, tooling: Record<string, unknown>, options: GenerateOptions): Promise<{ text: string; sources: GroundedSource[] }> {
   const response = await fetch(`${BASE_URL}/${PRIMARY_MODEL}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey() },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: "user", parts: [{ text: prompt }] }],
-      tools: [{ google_search: {} }],
+      ...tooling,
       store: false,
       generationConfig: {
         maxOutputTokens: options.maxOutputTokens ?? 900,
@@ -97,16 +129,21 @@ export async function generateGroundedText(system: string, prompt: string, optio
   const data = (await response.json().catch(() => null)) as {
     candidates?: Array<{
       content?: { parts?: Array<{ text?: string }> };
-      groundingMetadata?: { groundingChunks?: Array<{ web?: { uri?: string; title?: string } }> };
+      groundingMetadata?: { groundingChunks?: Array<{ web?: { uri?: string; title?: string }; maps?: { uri?: string; title?: string } }> };
     }>;
+    usageMetadata?: UsageMetadata;
     error?: { message?: string };
   } | null;
   if (!response.ok) throw friendlyError(response.status, data?.error?.message);
+  reportUsage(options, PRIMARY_MODEL, data?.usageMetadata);
   const candidate = data?.candidates?.[0];
   const text = candidate?.content?.parts?.map((part) => part.text ?? "").join("").trim();
   if (!text) throw new GeminiError(502, "La IA no devolvió texto. Intenta de nuevo.");
   const sources = (candidate?.groundingMetadata?.groundingChunks ?? [])
-    .flatMap((chunk) => (chunk.web?.uri ? [{ title: chunk.web.title?.trim() || "Fuente", url: chunk.web.uri }] : []))
+    .flatMap((chunk) => {
+      const source = chunk.web ?? chunk.maps;
+      return source?.uri ? [{ title: source.title?.trim() || "Fuente", url: source.uri }] : [];
+    })
     .filter((source, index, all) => all.findIndex((other) => other.url === source.url) === index);
   return { text, sources };
 }

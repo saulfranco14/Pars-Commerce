@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { readJson } from "@/lib/readJson";
 
 import { parseTelegramUpdate } from "@/features/growth/helpers/parseTelegramUpdate";
-import { safeEqual } from "@/features/growth/helpers/safeEqual";
+import { safeEqual } from "@/lib/crypto/safeEqual";
 import { growthDb, isGrowthEnabled } from "@/features/growth/services/growthDb";
 import { handleTelegramAction } from "@/features/growth/services/telegramBotService";
 

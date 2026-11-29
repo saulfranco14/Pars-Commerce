@@ -8,7 +8,8 @@ import { readFileSync } from "node:fs";
 
 import { createClient } from "@supabase/supabase-js";
 
-import { normalizeLead, parseCsvLine } from "@/features/growth/helpers/normalizeLead";
+import { normalizeLead } from "@/features/growth/helpers/normalizeLead";
+import { parseCsvLine } from "@/lib/csvLine";
 
 import type { LeadImportRow } from "@/features/growth/interfaces/lead";
 

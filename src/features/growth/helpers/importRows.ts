@@ -1,6 +1,7 @@
 import { GIRO_COPY, GIRO_KEYS } from "@/features/growth/constants/giroCopy";
 import { CSV_IMPORT_MAX_ROWS } from "@/features/growth/constants/denue";
-import { normalizeLead, parseCsvLine } from "@/features/growth/helpers/normalizeLead";
+import { normalizeLead } from "@/features/growth/helpers/normalizeLead";
+import { parseCsvLine } from "@/lib/csvLine";
 
 import type { DenueRecord, ImportCursor } from "@/features/growth/interfaces/importJob";
 import type { LeadImportRow, LeadSourceDetail, NewLeadInput } from "@/features/growth/interfaces/lead";
