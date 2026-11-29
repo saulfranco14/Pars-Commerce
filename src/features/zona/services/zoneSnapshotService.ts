@@ -30,14 +30,16 @@ export async function tenantLocation(admin: SupabaseClient, tenantId: string): P
     .eq("tenant_id", tenantId)
     .eq("is_active", true)
     .not("latitude", "is", null)
+    .neq("latitude", 0)
     .order("is_primary", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (pickup?.latitude != null && pickup.longitude != null) return { lat: Number(pickup.latitude), lng: Number(pickup.longitude) };
+  // Addresses saved without a pick on the map come as 0,0, which is the middle of the ocean, not a location.
+  if (pickup?.latitude && pickup.longitude) return { lat: Number(pickup.latitude), lng: Number(pickup.longitude) };
   const { data: acquisition } = await admin.from("tenant_acquisitions").select("lead_id").eq("tenant_id", tenantId).maybeSingle();
   if (!acquisition?.lead_id) return null;
   const { data: lead } = await admin.from("growth_leads").select("lat, lng").eq("id", acquisition.lead_id).maybeSingle();
-  return lead?.lat != null && lead.lng != null ? { lat: Number(lead.lat), lng: Number(lead.lng) } : null;
+  return lead?.lat && lead.lng ? { lat: Number(lead.lat), lng: Number(lead.lng) } : null;
 }
 
 /** The municipio of the nearest placed AGEB; geo_agebs is small enough for a box scan. */
