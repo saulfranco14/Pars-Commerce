@@ -12,6 +12,7 @@ import { FormInput } from "@/components/ui/FormInput";
 import { Notification } from "@/components/ui/Notification";
 import { AdPosterFrame } from "@/features/growth/components/ads/AdPosterFrame";
 import { ParaSignupSheet } from "@/features/growth/components/para/ParaSignupSheet";
+import { ParaTestNotice } from "@/features/growth/components/para/ParaTestNotice";
 
 import { AD_FIELDS, AD_KIND_LABEL } from "@/features/growth/constants/prospectAds";
 import { STUDIO_GIFT_TLACOS } from "@/features/studio/constants/studio";
@@ -51,6 +52,8 @@ export function ParaAdsView({ token, data }: ParaAdsViewProps) {
           </span>
         </div>
       </header>
+
+      {data.test ? <ParaTestNotice giro={data.source.giro} /> : null}
 
       <div className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start lg:gap-10 lg:py-10">
         <section data-para-section="anuncios" className="grid gap-3">

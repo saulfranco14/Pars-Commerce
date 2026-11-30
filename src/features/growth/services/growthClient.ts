@@ -23,6 +23,7 @@ import type { CsvImportInput, CsvImportResult, GrowthImport, ImportInput, Import
 import type { MapQuery } from "@/features/growth/interfaces/map";
 import type { NearbyLead } from "@/features/growth/interfaces/lead";
 import type { AskTlacoInput, TlacoAnswer, TodayFacts, TodayPlanText } from "@/features/growth/interfaces/tlacoAi";
+import type { TestProspect } from "@/features/growth/interfaces/testProspect";
 
 const BASE = "/api/growth";
 
@@ -189,4 +190,9 @@ export async function fetchTodayPlanText(facts: TodayFacts): Promise<TodayPlanTe
 
 export async function askTlacoAi(input: AskTlacoInput): Promise<TlacoAnswer> {
   return (await apiFetch(`${BASE}/assistant/ask`, { method: "POST", body: JSON.stringify(input) })) as TlacoAnswer;
+}
+
+/** A fresh «Prueba de prospecto» of that giro; the previous test of the giro is erased. */
+export async function openTestProspect(giro: string): Promise<TestProspect> {
+  return (await apiFetch(`${BASE}/test-prospect`, { method: "POST", body: JSON.stringify({ giro }) })) as TestProspect;
 }
