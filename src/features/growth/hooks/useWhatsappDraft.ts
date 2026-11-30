@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { buildWaLink } from "@/features/growth/helpers/buildWaLink";
 import { takePrefetchedDraft } from "@/features/growth/services/draftPrefetch";
 import { createWhatsappDraft, fetchAiDraft } from "@/features/growth/services/growthClient";
+import { warmParaPreview } from "@/features/growth/services/paraPreviewClient";
 import { AI_TYPE_CHARS } from "@/features/growth/constants/aiWriting";
 
 import type { TemplateVariant } from "@/features/growth/interfaces/template";
@@ -46,6 +47,7 @@ export function useWhatsappDraft(leadId: string) {
       const next = await (prefetched ?? createWhatsappDraft(leadId, selection));
       setDraft(next);
       setText(next.body);
+      warmParaPreview(next.body);
       setAiWritten(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No pudimos armar el mensaje.");
