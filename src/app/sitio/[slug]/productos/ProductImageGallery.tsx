@@ -97,27 +97,27 @@ export default function ProductImageGallery({
       </div>
 
       {imageUrls.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-3 overflow-x-auto p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {imageUrls.map((url, i) => (
             <button
               key={`${url}-${i}`}
               type="button"
               onClick={() => setSelectedIndex(i)}
-              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 ${
-                selectedIndex === i
-                  ? "scale-105 shadow-md"
-                  : "opacity-60 hover:opacity-90"
-              }`}
+              className="relative h-18 w-18 shrink-0 overflow-hidden rounded-xl bg-white transition-shadow focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-(--store-ink-2)"
               style={{
-                borderColor: selectedIndex === i ? accentColor : "transparent",
+                boxShadow:
+                  selectedIndex === i
+                    ? `0 0 0 3px #ffffff, 0 0 0 5px ${accentColor}`
+                    : "0 0 0 1px rgba(15, 23, 42, 0.08)",
               }}
+              aria-current={selectedIndex === i}
               aria-label={`Ver imagen ${i + 1}`}
             >
               <Image
                 src={url}
                 alt={`${productName} ${i + 1}`}
                 fill
-                sizes="64px"
+                sizes="72px"
                 className={
                   url === adUrl && !adWide
                     ? "object-cover"

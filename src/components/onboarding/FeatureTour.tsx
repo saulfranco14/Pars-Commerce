@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight, X } from "lucide-react";
 
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
@@ -63,7 +64,8 @@ export function FeatureTour({
   }, [visible, next, prev, dismiss]);
 
   if (!visible) return null;
-  return (
+  // On body, so no transformed or clipped ancestor in the panel can trim the full screen.
+  return createPortal(
     <div
       className="fixed inset-0 z-9999 flex flex-col overflow-hidden bg-background select-none"
       role="dialog"
@@ -159,6 +161,7 @@ export function FeatureTour({
           <ArrowRight className="h-5 w-5" aria-hidden />
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

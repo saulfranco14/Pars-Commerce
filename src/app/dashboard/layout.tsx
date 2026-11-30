@@ -14,7 +14,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { SectionGate } from "@/components/auth/SectionGate";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Menu } from "lucide-react";
-import { LoadingBlock } from "@/components/ui/LoadingBlock";
+import { PanelContentSkeleton, PanelLoadingScreen } from "@/components/layout/PanelLoadingScreen";
 import { btnPrimary } from "@/components/ui/buttonClasses";
 import { isFocusRoute } from "@/lib/focusRoutes";
 import { isPlatformRoute, isProspectingRoute } from "@/lib/platformRoutes";
@@ -100,21 +100,7 @@ export default function DashboardLayout({
     window.location.href = "/login";
   }
 
-  if (!profile) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <LoadingBlock message="Cargando sesión…" />
-      </div>
-    );
-  }
-
-  if (pathname === "/dashboard" && platformAdminLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <LoadingBlock message="Preparando tu panel…" />
-      </div>
-    );
-  }
+  if (!profile || (pathname === "/dashboard" && platformAdminLoading)) return <PanelLoadingScreen />;
 
   if (isPreparingBusiness || pathname === "/dashboard/legal") {
     return <div className="min-h-screen bg-white">{children}</div>;
@@ -167,7 +153,7 @@ export default function DashboardLayout({
           onPlatform ? (
             children
           ) : !tenantsLoaded ? (
-            <LoadingBlock message="Cargando negocios…" />
+            <PanelContentSkeleton label="Entrando a tu negocio…" />
           ) : memberships.length === 0 ? (
             <div className="rounded-xl border border-border bg-surface-raised p-6 text-center">
               <h2 className="text-lg font-semibold text-foreground">

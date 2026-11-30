@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { storeAdCovers } from "@/features/sitio/services/storeAdCovers";
 
 import { serviceErrorToResponse } from "@/features/qr/services/serviceErrorToResponse";
 import {
@@ -102,10 +103,16 @@ export async function GET(request: Request) {
     const { data: variants } = await commerce.from("product_variants").select("id, selection_key, image_url").in("id", variantIds);
     for (const variant of variants ?? []) variantById.set(variant.id, variant);
   }
-  const hydratedItems = rawItems.map((item) => ({
-    ...item,
-    variant: item.product_variant_id ? variantById.get(item.product_variant_id) ?? null : null,
-  }));
+  // The cart shows the same Studio ad the product page leads with; a chosen variant keeps its own photo.
+  const covers = await storeAdCovers(tenantId, [...new Set(rawItems.map((item) => item.product_id))]);
+  const hydratedItems = rawItems.map((item) => {
+    const cover = covers.get(item.product_id);
+    return {
+      ...item,
+      product: cover && item.product ? { ...item.product, image_url: cover } : item.product,
+      variant: item.product_variant_id ? variantById.get(item.product_variant_id) ?? null : null,
+    };
+  });
 
   const subtotal = hydratedItems.reduce(
     (sum, i) => sum + Number(i.price_snapshot) * i.quantity,

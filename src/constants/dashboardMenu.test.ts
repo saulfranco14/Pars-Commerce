@@ -28,6 +28,12 @@ describe("resolveMenu", () => {
     expect(gestion.items.map((i) => i.path)).not.toContain("suscripciones");
   });
 
+  it("una sección nueva aparece junto a su vecina, no al final de un menú reordenado", () => {
+    const prefs = menuPreferencesOf({ menu: { order: ["ordenes", "productos", "servicios", "promociones", "agenda"] } });
+    const paths = resolveMenu(prefs, ownerCan).find((g) => g.key === "gestion")!.items.map((i) => i.path);
+    expect(paths.slice(0, 7)).toEqual(["ordenes", "cotizaciones", "productos", "servicios", "promociones", "studio", "reporte"]);
+  });
+
   it("lo que el negocio muestra no salta los permisos del rol", () => {
     const groups = resolveMenu(menuPreferencesOf(null), roleCan("preparer"));
     expect(groups.map((g) => g.key)).toEqual(["operacion"]);
