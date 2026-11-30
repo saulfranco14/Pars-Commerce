@@ -255,6 +255,11 @@ export interface LeadPhoneSheetProps {
   onSubmit: (phone: string) => Promise<boolean>;
 }
 
+export interface GiroRadioGroupProps {
+  value: string;
+  onChange: (giro: string) => void;
+}
+
 export interface LeadGiroSheetProps {
   isOpen: boolean;
   currentGiro: string;

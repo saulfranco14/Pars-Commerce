@@ -18,6 +18,8 @@ export interface ParaAdsPageData {
   zone: ParaZoneTeaser | null;
   sender: ParaSender | null;
   helpUrl: string | null;
+  /** A «Prueba de prospecto» page: it says so and can start over. */
+  test: boolean;
   prefill: {
     businessName: string;
     /** 10 digits, or empty when the prospect has no phone. */

@@ -5,6 +5,7 @@ import { PARA_OBJECTION_LABEL, PARA_VISIT_SLOT_LABEL } from "@/features/growth/c
 import { AD_KINDS } from "@/features/growth/constants/prospectAds";
 import { giroCopy } from "@/features/growth/constants/giroCopy";
 import { zoneByMunicipio } from "@/features/growth/constants/zoneCopy";
+import { TEST_WORKSPACE_ID, TLACO_WORKSPACE_ID } from "@/features/growth/constants/workspace";
 import { buildMapsLink, buildMapsSearchLink, buildWaLink } from "@/features/growth/helpers/buildWaLink";
 import { describeParaSession, formatVisitSeconds, paraOutcome, parsePlacement, sanitizeParaSession } from "@/features/growth/helpers/paraSession";
 import { senderFromSignature } from "@/features/growth/helpers/paraSender";
@@ -66,9 +67,11 @@ async function loadOfferPage(db: GrowthDb, lead: { business_name: string; worksp
 
 /** Tlaco's own prospects get their four gift ads, editable, plus how many of their giro are around them. */
 async function loadAdsPage(db: GrowthDb, lead: AdLead & { catalog_template_key: string | null }): Promise<ParaAdsPageData> {
+  const test = lead.workspace_id === TEST_WORKSPACE_ID;
   const [source, zone, settings, owner] = await Promise.all([
     adSourceFor(db, lead),
-    zoneCountsFor(db, lead),
+    // A test business counts the real prospects around it, so its zone reads like a real one.
+    zoneCountsFor(db, test ? { ...lead, workspace_id: TLACO_WORKSPACE_ID } : lead),
     loadSettings(db),
     lead.owner_user_id ? memberContact(db, lead.workspace_id, lead.owner_user_id) : Promise.resolve(null),
   ]);
@@ -86,6 +89,7 @@ async function loadAdsPage(db: GrowthDb, lead: AdLead & { catalog_template_key: 
     zone: zone ? { within500: zone.within500, plural: giroCopy(lead.giro).plural } : null,
     sender,
     helpUrl: helpNumber ? buildWaLink(`+${helpNumber}`, helpText) : null,
+    test,
     prefill: {
       businessName: displayName ?? "",
       phone: lead.phone_e164?.slice(3) ?? "",

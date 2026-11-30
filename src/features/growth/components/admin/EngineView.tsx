@@ -4,10 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertTriangle, Bot, ImageIcon, Mail, MessageSquareText, Pause, Play, Plus } from "lucide-react";
+import { AlertTriangle, Bot, FlaskConical, ImageIcon, Mail, MessageSquareText, Pause, Play, Plus } from "lucide-react";
 
 import { useGrowthEngine } from "@/features/growth/hooks/useGrowthEngine";
 import { useGrowthMe } from "@/features/growth/hooks/useGrowthMe";
+import { useTestProspect } from "@/features/growth/hooks/useTestProspect";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { adminActionButtonPrimary, adminActionButtonSecondary } from "@/components/admin/actionButtonClasses";
@@ -15,6 +16,7 @@ import { FormInput } from "@/components/ui/FormInput";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { Notification } from "@/components/ui/Notification";
 import { MailboxSheet } from "@/features/growth/components/admin/MailboxSheet";
+import { TestProspectSheet } from "@/features/growth/components/admin/TestProspectSheet";
 
 import { engineSettingsSchema, offerSchema } from "@/features/growth/validations/engineSchemas";
 import { AD_BACKGROUNDS_PATH, TEMPLATES_PATH } from "@/features/growth/constants/routes";
@@ -63,6 +65,8 @@ export function EngineView() {
   const engine = useGrowthEngine();
   const { actor } = useGrowthMe();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [testOpen, setTestOpen] = useState(false);
+  const testProspect = useTestProspect();
   const { overview } = engine;
 
   if (engine.isLoading && !overview) return <LoadingBlock message="Cargando el motor…" variant="skeleton" />;
@@ -185,6 +189,29 @@ export function EngineView() {
         </Link>
       ) : null}
 
+      {!isBusiness ? (
+        <button type="button" onClick={() => setTestOpen(true)} className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 text-left text-foreground hover:border-accent/40 sm:p-5">
+          <span className="flex min-w-0 items-start gap-2">
+            <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="font-semibold">Prueba de prospecto</span>
+              <span className="text-sm text-muted-foreground">Ve su página como la recibe un negocio. No cuenta en tus números.</span>
+            </span>
+          </span>
+          <span className="shrink-0 text-sm font-semibold text-accent">Probar</span>
+        </button>
+      ) : null}
+
+      <TestProspectSheet
+        isOpen={testOpen}
+        busy={testProspect.busy}
+        error={testProspect.error}
+        onClose={() => {
+          setTestOpen(false);
+          testProspect.clearError();
+        }}
+        onSubmit={(giro) => void testProspect.open(giro)}
+      />
       <MailboxSheet isOpen={sheetOpen} nextIndex={mailboxes.length + 1} busy={engine.busy === "mailbox"} onClose={() => setSheetOpen(false)} onSubmit={(values) => engine.addMailbox(values)} />
     </div>
   );
