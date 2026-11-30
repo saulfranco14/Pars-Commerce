@@ -20,6 +20,7 @@ import { heroRegisterHref } from "@/features/landing/helpers/heroRegisterHref";
 import { homeStructuredData } from "@/features/landing/helpers/homeStructuredData";
 import { getPublicAppUrl } from "@/lib/env/appUrl";
 import { FAQS } from "@/features/landing/constants/faqs";
+import { BRAND_SHARE_IMAGE, BRAND_TWITTER_IMAGE } from "@/lib/seo/brandShareImage";
 
 // The tab title carries what people search for; the visible H1 keeps the campaign promise.
 const SEARCH_TITLE = "Tlaco · Pedidos y cobros con QR para tu negocio, gratis";
@@ -38,8 +39,9 @@ export const metadata: Metadata = {
     locale: "es_MX",
     siteName: "Tlaco",
     type: "website",
+    images: [BRAND_SHARE_IMAGE],
   },
-  twitter: { card: "summary_large_image", title: HEADLINE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: HEADLINE, description: DESCRIPTION, images: [BRAND_TWITTER_IMAGE] },
 };
 
 /**

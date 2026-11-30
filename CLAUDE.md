@@ -291,6 +291,19 @@ veas logs como `serwist Router is responding to: /api/...` en el
 console del browser, vienen del SW. Si una request a un endpoint nuevo
 hace algo raro, revisa la config de Serwist antes que el endpoint en sí.
 
+### 9b. Marca y SEO
+
+- El logo es siempre el completo (`public/tlaco-logo.svg`), nunca la moneda
+  sola ni un «Tlac» + círculo dibujado en código. Favicon, íconos de app y
+  vistas previas de `/soluciones` salen de `scripts/brand/buildBrandAssets.ts`
+  (se vuelve a correr si cambia el logo). Dentro de un `ImageResponse` usa
+  `brandLogoDataUri()` de `@/lib/og/brandLogo`.
+- Una página que define su propio `openGraph` deja de heredar la imagen de la
+  raíz: agrega `BRAND_SHARE_IMAGE` (`@/lib/seo/brandShareImage`).
+- Páginas por token o a media compra → `PRIVATE_PAGE_METADATA`
+  (`@/lib/seo/privatePage`). Las públicas llevan `alternates.canonical`.
+- Auditorías: skills `seo-audit`, `schema` y `ai-seo`.
+
 ### 10. Motor de clientes (growth)
 
 Adquisición de negocios con un equipo de prospección: prospectos del DENUE,

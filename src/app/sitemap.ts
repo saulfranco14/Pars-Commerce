@@ -21,6 +21,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ]
       : []),
     { url: `${baseUrl}/soluciones`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${baseUrl}/registro`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${baseUrl}/privacidad`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${baseUrl}/terminos`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     ...SOLUTIONS.map((solution) => ({
       url: `${baseUrl}/soluciones/${solution.path}`,
       lastModified: now,

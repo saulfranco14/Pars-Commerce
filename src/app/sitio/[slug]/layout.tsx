@@ -14,6 +14,8 @@ import {
   getStoreTenant,
 } from "@/features/sitio/services/storefrontService";
 
+import { BRAND_SHARE_IMAGE, BRAND_TWITTER_IMAGE } from "@/lib/seo/brandShareImage";
+
 import type { Metadata } from "next";
 
 interface LayoutProps {
@@ -25,9 +27,14 @@ export async function generateMetadata({ params }: Pick<LayoutProps, "params">):
   const { slug } = await params;
   const tenant = await getStoreTenant(slug);
   if (!tenant) return {};
+  const description = tenant.description ?? `Compra en línea en ${tenant.name}.`;
+  // A shared store link shows the business's own logo; Tlaco's only when it has none.
+  const logo = tenant.logo_url ? { url: tenant.logo_url, alt: tenant.name } : null;
   return {
     title: { default: tenant.name, template: `%s · ${tenant.name}` },
-    description: tenant.description ?? `Compra en línea en ${tenant.name}.`,
+    description,
+    openGraph: { title: tenant.name, description, siteName: tenant.name, locale: "es_MX", type: "website", images: [logo ?? BRAND_SHARE_IMAGE] },
+    twitter: { card: logo ? "summary" : "summary_large_image", title: tenant.name, description, images: [logo?.url ?? BRAND_TWITTER_IMAGE] },
   };
 }
 

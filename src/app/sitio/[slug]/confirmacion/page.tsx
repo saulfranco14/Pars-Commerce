@@ -7,6 +7,7 @@ import { ClearCartOnConfirm } from "./ClearCartOnConfirm";
 import { PaymentSuccessFullScreen } from "./PaymentSuccessFullScreen";
 import { DEFAULT_TENANT_ACCENT } from "@/features/sitio-web/constants/templateStyles";
 import { formatPickupTime } from "@/features/checkout/helpers/pickupSchedule";
+import { PRIVATE_PAGE_METADATA } from "@/lib/seo/privatePage";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -36,6 +37,8 @@ function freqTypeLabel(type: string, freq: number): string {
   if (type === "months" && freq === 1) return "mes";
   return `${freq} ${type === "weeks" ? "semanas" : "meses"}`;
 }
+
+export const metadata = PRIVATE_PAGE_METADATA;
 
 export default async function ConfirmacionPage({
   params,
