@@ -89,7 +89,6 @@ async function loadAdsPage(db: GrowthDb, lead: AdLead & { catalog_template_key: 
     zone: zone ? { within500: zone.within500, plural: giroCopy(lead.giro).plural } : null,
     sender,
     helpUrl: helpNumber ? buildWaLink(`+${helpNumber}`, helpText) : null,
-    test,
     prefill: {
       businessName: displayName ?? "",
       phone: lead.phone_e164?.slice(3) ?? "",
@@ -144,7 +143,9 @@ function clickPayload(event: ParaLinkEvent, raw: unknown): Record<string, string
   }
   if (event === "ads_downloaded" || event === "ads_shared") {
     const count = typeof source.count === "number" && Number.isInteger(source.count) ? Math.min(Math.max(source.count, 1), AD_KINDS.length) : null;
-    return count ? { count } : null;
+    const via = source.via === "photos" || source.via === "downloads" ? source.via : null;
+    if (!count) return null;
+    return via ? { count, via } : { count };
   }
   return null;
 }

@@ -33,8 +33,8 @@ describe("openTestProspect", () => {
     const result = await openTestProspect(growth, coordinator, "taqueria");
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.data.businessName).toBe("Taquería de prueba");
-    expect(result.data.url).toMatch(/\/para\/taqueria-de-prueba-/);
+    expect(result.data.businessName).toBe("Taquería La Esquina");
+    expect(result.data.url).toMatch(/\/para\/taqueria-la-esquina-/);
     const [lead] = db.rowsOf("growth_leads");
     expect(lead).toMatchObject({
       workspace_id: TEST_WORKSPACE_ID,
@@ -52,7 +52,7 @@ describe("openTestProspect", () => {
           id: "old",
           workspace_id: TEST_WORKSPACE_ID,
           giro: "taqueria",
-          business_name: "Taquería de prueba",
+          business_name: "Taquería La Esquina",
         },
         {
           id: "real",
