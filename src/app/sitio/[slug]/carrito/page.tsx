@@ -16,7 +16,7 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const metadata: Metadata = { title: "Carrito" };
+export const metadata: Metadata = { title: "Carrito", robots: { index: false, follow: false } };
 
 export default async function CarritoPage({ params }: PageProps) {
   const { slug } = await params;

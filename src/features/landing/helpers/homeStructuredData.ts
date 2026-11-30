@@ -13,7 +13,7 @@ export function homeStructuredData(
         "@id": organization,
         name: "Tlaco",
         url: base,
-        logo: `${base}/icon.png`,
+        logo: { "@type": "ImageObject", url: `${base}/tlaco-logo-perfil.png`, width: 1200, height: 1200 },
       },
       {
         "@type": "WebSite",

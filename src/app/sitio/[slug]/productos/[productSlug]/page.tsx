@@ -108,11 +108,15 @@ export async function generateMetadata({
   const { slug, productSlug } = await params;
   const tenant = await getStoreTenant(slug);
   const product = tenant ? await getProduct(tenant.id, productSlug) : null;
-  if (!product) return {};
+  if (!product || !tenant) return {};
+  const description = product.description?.slice(0, 160) ?? `${product.name} en ${tenant.name}.`;
+  // Without its own photo the product keeps the store's share image from the layout.
+  if (!product.image_url) return { title: product.name, description };
   return {
     title: product.name,
-    description: product.description?.slice(0, 160) ?? undefined,
-    openGraph: product.image_url ? { images: [product.image_url] } : undefined,
+    description,
+    openGraph: { title: product.name, description, siteName: tenant.name, locale: "es_MX", type: "website", images: [{ url: product.image_url, alt: product.name }] },
+    twitter: { card: "summary_large_image", title: product.name, description, images: [product.image_url] },
   };
 }
 

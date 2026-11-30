@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Aviso de Privacidad",
   description:
     "Qué datos personales tratamos, para qué, y cómo ejercer tus derechos ARCO.",
+  alternates: { canonical: "/privacidad" },
 };
 
 export default function PrivacidadPage() {
