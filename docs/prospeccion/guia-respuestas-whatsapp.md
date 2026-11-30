@@ -108,6 +108,14 @@ Si contestó seco, la versión corta:
 
 **Qué marcar:** «No le interesa». El mensaje promete que ya no le escribes, y esa marca lo da de baja en WhatsApp, correo y visitas para que el seguimiento no le vuelva a escribir.
 
+### «Ya no tengo el negocio» / «Lo vendí» / «Ya cerré»
+
+Ya no es dueño de ese negocio, así que no le ofrezcas nada. Si te cuenta algo personal (se enfermó, le fue mal), respóndele a eso primero y con cariño. Si se despide con «Dios lo bendiga», regrésale la bendición.
+
+> Muchas gracias por avisarme y por su amabilidad. Espero que ya se sienta mucho mejor de salud, cuídese mucho. Ya no le escribo más. ¡Que Dios lo bendiga también, bonita tarde!
+
+**Qué marcar:** «No le interesa», con el motivo «El negocio cerró o ya no está activo». Así queda de baja en WhatsApp, correo y visitas.
+
 ### «No me interesa» / «No me escriba»
 
 > Claro que sí, disculpe la molestia y gracias por avisarme. Ya no le vuelvo a escribir. Que le vaya muy bien con su negocio.

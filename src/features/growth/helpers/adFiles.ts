@@ -36,3 +36,30 @@ export async function shareFiles(files: File[], text?: string): Promise<ShareOut
     throw error;
   }
 }
+
+export type SaveOutcome = "photos" | "downloads" | "cancelled" | "retry";
+
+/** iPhone and iPad, including iPads that report themselves as a Mac. */
+export function isAppleMobile(userAgent: string, maxTouchPoints: number): boolean {
+  return /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+}
+
+/**
+ * An iPhone keeps downloads in Archivos, where WhatsApp's Estado never looks; its share sheet has
+ * «Guardar imágenes», which puts them in Fotos. Everything else downloads them.
+ */
+export async function saveAdFiles(files: File[]): Promise<SaveOutcome> {
+  if (isAppleMobile(navigator.userAgent, navigator.maxTouchPoints)) {
+    try {
+      const outcome = await shareFiles(files);
+      if (outcome === "shared") return "photos";
+      if (outcome === "cancelled") return "cancelled";
+    } catch (error) {
+      // Safari drops the tap if the files took too long; they are ready now, so a second tap works.
+      if (error instanceof DOMException && error.name === "NotAllowedError") return "retry";
+      throw error;
+    }
+  }
+  await saveFiles(files);
+  return "downloads";
+}

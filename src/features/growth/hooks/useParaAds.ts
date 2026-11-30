@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AD_KINDS } from "@/features/growth/constants/prospectAds";
-import { fetchAdFiles, saveFiles, shareFiles } from "@/features/growth/helpers/adFiles";
+import { fetchAdFiles, isAppleMobile, saveAdFiles, shareFiles } from "@/features/growth/helpers/adFiles";
 import { adFieldValues, buildLeadAds, sanitizeAdEdits } from "@/features/growth/helpers/prospectAds";
 import { paraAdImageUrl, removeParaData, saveParaAdEdit } from "@/features/growth/services/adsClient";
 import { sendParaEvent } from "@/features/growth/services/paraClient";
 
 import type { AdEdit, AdField, AdKind } from "@/features/growth/interfaces/prospectAds";
-import type { ParaAdsPageData } from "@/features/growth/interfaces/paraAds";
+import type { ParaAdsPageData, ParaSaved } from "@/features/growth/interfaces/paraAds";
 
 const SAVE_DELAY_MS = 700;
 type Drafts = Record<AdKind, Required<AdEdit>>;
@@ -21,26 +21,54 @@ export function useParaAds(token: string, data: ParaAdsPageData) {
   const [selected, setSelected] = useState<AdKind>("prod");
   const [busy, setBusy] = useState<"download" | "share" | "remove" | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
-  const [downloaded, setDownloaded] = useState(false);
+  const [saved, setSaved] = useState<ParaSaved | null>(null);
   const [removed, setRemoved] = useState(false);
   const pending = useRef<Partial<Record<AdKind, ReturnType<typeof setTimeout>>>>({});
   const saving = useRef<Promise<unknown>>(Promise.resolve());
   const edited = useRef(new Set<AdKind>());
+  const prepared = useRef<{ key: string; files: Promise<File[]> } | null>(null);
+  const preparesAhead = useRef(false);
 
   const edits = useMemo(() => sanitizeAdEdits(drafts), [drafts]);
   const ads = useMemo(() => buildLeadAds({ ...data.source, edits }), [data.source, edits]);
+  const editsKey = JSON.stringify(edits);
 
-  useEffect(() => () => Object.values(pending.current).forEach((timer) => timer && clearTimeout(timer)), []);
+  /** Files for the edits on screen, fetched once per version of them. */
+  function filesFor(key: string): Promise<File[]> {
+    if (prepared.current?.key !== key) {
+      const files = fetchAdFiles((kind) => paraAdImageUrl(token, kind));
+      prepared.current = { key, files };
+      files.catch(() => {
+        if (prepared.current?.files === files) prepared.current = null;
+      });
+    }
+    return prepared.current.files;
+  }
 
-  function flush(kind: AdKind, next: Required<AdEdit>) {
+  // iPhone only shares files inside the tap, so they must be ready before it.
+  useEffect(() => {
+    const timers = pending.current;
+    preparesAhead.current = isAppleMobile(navigator.userAgent, navigator.maxTouchPoints);
+    if (preparesAhead.current) void filesFor(editsKey).catch(() => undefined);
+    return () => Object.values(timers).forEach((timer) => timer && clearTimeout(timer));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- first render only; later versions are prepared after each save.
+  }, []);
+
+  function flush(kind: AdKind, next: Required<AdEdit>, key: string) {
     const edit = sanitizeAdEdits({ [kind]: next })[kind] ?? {};
-    saving.current = saving.current.then(() => saveParaAdEdit(token, kind, edit)).catch(() => undefined);
+    saving.current = saving.current
+      .then(() => saveParaAdEdit(token, kind, edit))
+      .then(() => {
+        if (preparesAhead.current && !Object.keys(pending.current).length) void filesFor(key).catch(() => undefined);
+      })
+      .catch(() => undefined);
   }
 
   function setField(field: AdField, value: string) {
     const kind = selected;
     const next = { ...drafts[kind], [field]: field === "price" ? value.replace(/\D/g, "") : value };
-    setDrafts((current) => ({ ...current, [kind]: next }));
+    const nextDrafts = { ...drafts, [kind]: next };
+    setDrafts(nextDrafts);
     if (!edited.current.has(kind)) {
       edited.current.add(kind);
       sendParaEvent(token, "ad_edited", { payload: { kind, field } });
@@ -49,7 +77,7 @@ export function useParaAds(token: string, data: ParaAdsPageData) {
     if (timer) clearTimeout(timer);
     pending.current[kind] = setTimeout(() => {
       delete pending.current[kind];
-      flush(kind, next);
+      flush(kind, next, JSON.stringify(sanitizeAdEdits(nextDrafts)));
     }, SAVE_DELAY_MS);
   }
 
@@ -60,14 +88,14 @@ export function useParaAds(token: string, data: ParaAdsPageData) {
       if (!timer) continue;
       clearTimeout(timer);
       delete pending.current[kind];
-      flush(kind, drafts[kind]);
+      flush(kind, drafts[kind], editsKey);
     }
     await saving.current;
   }
 
   async function adFiles(): Promise<File[]> {
     await settle();
-    return fetchAdFiles((kind) => paraAdImageUrl(token, kind));
+    return filesFor(editsKey);
   }
 
   async function download() {
@@ -75,10 +103,14 @@ export function useParaAds(token: string, data: ParaAdsPageData) {
     setNotice(null);
     try {
       const files = await adFiles();
-      await saveFiles(files);
-      sendParaEvent(token, "ads_downloaded", { payload: { count: files.length } });
-      setDownloaded(true);
-      setNotice({ tone: "success", message: "Listo, sus 4 anuncios se guardaron en su celular." });
+      const outcome = await saveAdFiles(files);
+      if (outcome === "retry") {
+        setNotice({ tone: "info", message: "Ya están listos. Toque Descargar otra vez." });
+        return;
+      }
+      if (outcome === "cancelled") return;
+      sendParaEvent(token, "ads_downloaded", { payload: { count: files.length, via: outcome } });
+      setSaved(outcome);
     } catch {
       setNotice({ tone: "error", message: "No se pudieron descargar. Revise su conexión e intente de nuevo." });
     } finally {
@@ -126,7 +158,7 @@ export function useParaAds(token: string, data: ParaAdsPageData) {
     busy,
     notice,
     clearNotice: () => setNotice(null),
-    downloaded,
+    saved,
     removed,
   };
 }
