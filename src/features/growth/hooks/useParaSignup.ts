@@ -52,8 +52,9 @@ export function useParaSignup(token: string, prefill: ParaAdsPageData["prefill"]
         business_type: prefill.businessType,
         catalog_template_key: prefill.catalogKey ?? undefined,
         registration_intent: intent,
-      })) as { id: string };
-      router.push(`/dashboard/preparar-negocio?tenant=${encodeURIComponent(tenant.id)}`);
+      })) as { slug: string };
+      // Straight to the home, where its four ads wait without the mark; setting up the store can come later.
+      router.push(`/dashboard/${encodeURIComponent(tenant.slug)}`);
       router.refresh();
     } catch (err) {
       setError(resolveUserError(err, "supabase"));

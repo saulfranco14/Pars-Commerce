@@ -1,32 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { Download, MapPin, MessageCircle, Share2, ShieldCheck } from "lucide-react";
+import { MessageCircle, ShieldCheck } from "lucide-react";
 
 import { useParaAds } from "@/features/growth/hooks/useParaAds";
 import { useParaSession } from "@/features/growth/hooks/useParaSession";
 import { TlacoLogo } from "@/components/brand/TlacoLogo";
-import { actionPair, adminActionButtonPrimary, adminActionButtonSecondary } from "@/components/admin/actionButtonClasses";
+import { MobileActionBar } from "@/components/layout/MobileActionBar";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { FormInput } from "@/components/ui/FormInput";
-import { Notification } from "@/components/ui/Notification";
-import { AdPosterFrame } from "@/features/growth/components/ads/AdPosterFrame";
+import { ParaAdEditSheet } from "@/features/growth/components/para/ParaAdEditSheet";
+import { ParaAdFields } from "@/features/growth/components/para/ParaAdFields";
+import { ParaAdsActions } from "@/features/growth/components/para/ParaAdsActions";
+import { ParaAdTile } from "@/features/growth/components/para/ParaAdTile";
 import { ParaSignupSheet } from "@/features/growth/components/para/ParaSignupSheet";
-import { ParaTestNotice } from "@/features/growth/components/para/ParaTestNotice";
+import { ParaZoneCard } from "@/features/growth/components/para/ParaZoneCard";
 
-import { AD_FIELDS, AD_KIND_LABEL } from "@/features/growth/constants/prospectAds";
-import { STUDIO_GIFT_TLACOS } from "@/features/studio/constants/studio";
+import { AD_KIND_LABEL } from "@/features/growth/constants/prospectAds";
 import { sendParaEvent } from "@/features/growth/services/paraClient";
 
+import type { AdKind } from "@/features/growth/interfaces/prospectAds";
 import type { ParaAdsViewProps } from "@/features/growth/interfaces/paraAds";
+
+const DESKTOP_QUERY = "(min-width: 1024px)";
 
 /** «Sus anuncios están listos»: four gift ads the owner edits, downloads and shares without an account. */
 export function ParaAdsView({ token, data }: ParaAdsViewProps) {
   useParaSession(token);
   const page = useParaAds(token, data);
   const [signupOpen, setSignupOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const fields = AD_FIELDS[page.selected];
 
   if (page.removed) {
     return (
@@ -38,117 +41,65 @@ export function ParaAdsView({ token, data }: ParaAdsViewProps) {
     );
   }
 
+  function pick(kind: AdKind) {
+    page.select(kind);
+    if (!window.matchMedia(DESKTOP_QUERY).matches) setEditing(true);
+  }
+
   function openSignup() {
     setSignupOpen(true);
   }
 
+  function openZone() {
+    sendParaEvent(token, "zone_opened");
+    openSignup();
+  }
+
   return (
-    <main className="min-h-dvh bg-background text-foreground">
+    <main className="flex min-h-dvh flex-col bg-background text-foreground">
       <header className="border-b border-border-soft bg-surface">
-        <div className="mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex min-h-14 max-w-5xl items-center px-4 sm:px-6 lg:min-h-16">
           <TlacoLogo size="sm" />
-          <span className="min-w-0 truncate rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
-            Hecho para {data.displayName ?? `su ${data.giroLabel.toLowerCase()}`}
-          </span>
         </div>
       </header>
 
-      {data.test ? <ParaTestNotice giro={data.source.giro} /> : null}
-
-      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start lg:gap-10 lg:py-10">
-        <section data-para-section="anuncios" className="grid gap-3">
-          <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:hidden">Sus 4 anuncios están listos</h1>
-          <AdPosterFrame ad={page.selectedAd} mark className="rounded-3xl shadow-xl shadow-foreground/10" />
-          <div className="grid grid-cols-4 gap-2" role="group" aria-label="Elegir anuncio">
-            {page.ads.map((ad) => (
-              <button
-                key={ad.kind}
-                type="button"
-                aria-pressed={page.selected === ad.kind}
-                aria-label={AD_KIND_LABEL[ad.kind]}
-                data-para-item={AD_KIND_LABEL[ad.kind]}
-                onClick={() => page.select(ad.kind)}
-                className={`cursor-pointer overflow-hidden rounded-xl border-2 p-0 transition-colors ${page.selected === ad.kind ? "border-accent" : "border-transparent"}`}
-              >
-                <AdPosterFrame ad={ad} mark={false} />
-              </button>
-            ))}
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-between gap-3 px-4 pb-4 pt-5 sm:px-6 lg:justify-start lg:gap-6 lg:py-10">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div className="grid min-w-0 flex-1 basis-96 gap-1">
+            <h1 className="text-3xl font-bold tracking-tight text-balance lg:text-4xl">Sus 4 anuncios están listos</h1>
+            <p className="text-base text-muted-foreground">
+              <span className="lg:hidden">Toque uno para cambiarle el texto o el precio.</span>
+              <span className="hidden lg:inline">Para su Estado de WhatsApp. Elija uno y cámbiele el texto o el precio.</span>
+            </p>
           </div>
+          <div className="hidden lg:block">
+            <ParaAdsActions page={page} placement="header" onSave={openSignup} />
+          </div>
+        </div>
+
+        <section data-para-section="anuncios" aria-label="Sus anuncios" className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-5">
+          {page.ads.map((ad) => (
+            <ParaAdTile key={ad.kind} ad={ad} selected={page.selected === ad.kind} onPick={() => pick(ad.kind)} />
+          ))}
         </section>
 
-        <div className="grid gap-5">
-          <div className="hidden gap-2 lg:grid">
-            <h1 className="text-4xl font-bold tracking-tight text-balance">Sus 4 anuncios están listos</h1>
-            <p className="text-base text-muted-foreground">Para su Estado de WhatsApp. Cámbieles el texto y el precio: el anuncio cambia al momento.</p>
+        <div className="hidden items-end gap-5 rounded-2xl border border-border bg-surface p-5 lg:flex">
+          <div className="grid shrink-0 gap-0.5">
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Cambiando</span>
+            <span className="flex min-h-12 items-center text-base font-bold">{AD_KIND_LABEL[page.selected]}</span>
           </div>
-          <p className="text-sm text-muted-foreground lg:hidden">Para su Estado de WhatsApp. Toque un anuncio y cámbiele el texto o el precio.</p>
+          <ParaAdFields page={page} />
+        </div>
 
-          <div className={`grid gap-3 ${fields[1].numeric ? "grid-cols-[minmax(0,1fr)_7.5rem]" : "grid-cols-1"}`}>
-            {fields.map((spec) => (
-              <FormInput
-                key={`${page.selected}-${spec.field}`}
-                label={spec.label}
-                value={page.values[spec.field]}
-                maxLength={spec.maxLength}
-                inputMode={spec.numeric ? "numeric" : "text"}
-                onChange={(event) => page.setField(spec.field, event.target.value)}
-              />
-            ))}
-          </div>
-
-          <div className={actionPair}>
-            <button type="button" disabled={Boolean(page.busy)} onClick={() => void page.share()} className={adminActionButtonSecondary}>
-              <Share2 className="h-4 w-4" aria-hidden />
-              {page.busy === "share" ? "Abriendo…" : "Compartir"}
-            </button>
-            <button type="button" disabled={Boolean(page.busy)} onClick={() => void page.download()} className={adminActionButtonPrimary}>
-              <Download className="h-4 w-4" aria-hidden />
-              {page.busy === "download" ? "Descargando…" : "Descargar"}
-            </button>
-          </div>
-
-          {page.notice ? <Notification tone={page.notice.tone} message={page.notice.message} onDismiss={page.clearNotice} /> : null}
-
-          {page.downloaded ? (
-            <div className="grid gap-3 rounded-2xl border border-accent/25 bg-accent/5 p-4">
-              <p className="text-base font-bold text-foreground">¿Hacemos uno con la foto de su producto?</p>
-              <p className="text-sm text-muted-foreground">Guarde sus anuncios y le regalamos {STUDIO_GIFT_TLACOS} Tlacos para hacer más, sin la marca de muestra.</p>
-              <button type="button" data-para-action="claim:final" onClick={openSignup} className={`${adminActionButtonPrimary} w-full sm:w-auto`}>Guardar</button>
-            </div>
-          ) : null}
-
-          {data.zone ? (
-            <section data-para-section="zona" className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-2xl border border-border bg-surface p-4">
-              <span className="text-5xl font-bold tracking-tight text-accent tabular-nums">{data.zone.within500}</span>
-              <div className="grid gap-2">
-                <p className="text-sm text-foreground">
-                  {data.zone.plural} a 500 m de usted. <span className="font-semibold">Vea su reporte de zona gratis</span> al guardar sus anuncios.
-                </p>
-                <button
-                  type="button"
-                  data-para-action="claim:intro"
-                  onClick={() => {
-                    sendParaEvent(token, "zone_opened");
-                    openSignup();
-                  }}
-                  className={`${adminActionButtonSecondary} w-full sm:w-auto`}
-                >
-                  <MapPin className="h-4 w-4" aria-hidden />
-                  Ver reporte
-                </button>
-              </div>
-            </section>
-          ) : null}
-
-          <div className="grid gap-2 border-t border-border-soft pt-4 text-sm text-muted-foreground">
-            <p className="flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
-              <span>
-                No usamos fotos de su negocio.{" "}
-                <button type="button" onClick={() => setConfirmRemove(true)} className="cursor-pointer font-semibold text-foreground underline underline-offset-2">
-                  ¿No es suyo? Quitar mis datos
-                </button>
-              </span>
+        <div className="grid gap-3 lg:grid-cols-2 lg:items-center lg:gap-5">
+          {data.zone ? <ParaZoneCard zone={data.zone} onOpen={openZone} /> : null}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm text-muted-foreground lg:grid lg:justify-start lg:gap-2 lg:px-5">
+            <p className="flex min-h-11 items-center gap-2">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+              <span className="hidden lg:inline">No usamos fotos de su negocio.</span>
+              <button type="button" onClick={() => setConfirmRemove(true)} className="cursor-pointer font-semibold text-foreground underline underline-offset-2">
+                ¿No es suyo? Quitar mis datos
+              </button>
             </p>
             {data.helpUrl ? (
               <a href={data.helpUrl} target="_blank" rel="noopener noreferrer" data-para-action="help:final" className="inline-flex min-h-11 items-center gap-2 font-semibold text-foreground">
@@ -160,6 +111,11 @@ export function ParaAdsView({ token, data }: ParaAdsViewProps) {
         </div>
       </div>
 
+      <MobileActionBar sticky className="lg:hidden">
+        <ParaAdsActions page={page} placement="bar" onSave={openSignup} />
+      </MobileActionBar>
+
+      <ParaAdEditSheet page={page} isOpen={editing} onClose={() => setEditing(false)} />
       <ParaSignupSheet token={token} data={data} isOpen={signupOpen} onClose={() => setSignupOpen(false)} />
       <ConfirmDialog
         isOpen={confirmRemove}

@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
 import { useActiveTenant } from "@/stores/useTenantStore";
 
-import { fetchAdFiles, saveFiles, shareFiles } from "@/features/growth/helpers/adFiles";
+import { fetchAdFiles, saveAdFiles, shareFiles } from "@/features/growth/helpers/adFiles";
 import { prospectAdImageUrl, prospectWelcomeKey } from "@/features/growth/services/adsClient";
 import { swrFetcher } from "@/lib/swrFetcher";
 
@@ -22,6 +22,7 @@ export function useProspectWelcome() {
   const [closed, setClosed] = useState(true);
   const [busy, setBusy] = useState<"download" | "share" | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
+  const fetched = useRef<{ tenantId: string; files: Promise<File[]> } | null>(null);
 
   useEffect(() => {
     if (!tenant) return;
@@ -43,15 +44,25 @@ export function useProspectWelcome() {
 
   async function files() {
     if (!tenant) return [];
-    return fetchAdFiles((kind) => prospectAdImageUrl(tenant.id, kind));
+    // Kept, so a second tap on an iPhone shares at once instead of waiting on the network again.
+    if (fetched.current?.tenantId !== tenant.id) {
+      const pending = fetchAdFiles((kind) => prospectAdImageUrl(tenant.id, kind));
+      fetched.current = { tenantId: tenant.id, files: pending };
+      pending.catch(() => {
+        if (fetched.current?.files === pending) fetched.current = null;
+      });
+    }
+    return fetched.current.files;
   }
 
   async function download() {
     setBusy("download");
     setNotice(null);
     try {
-      await saveFiles(await files());
-      setNotice({ tone: "success", message: "Listo, sus 4 anuncios se guardaron en su celular." });
+      const outcome = await saveAdFiles(await files());
+      if (outcome === "retry") setNotice({ tone: "info", message: "Ya están listos. Toque Descargar otra vez." });
+      if (outcome === "photos") setNotice({ tone: "success", message: "Listo, ya tiene sus 4 anuncios." });
+      if (outcome === "downloads") setNotice({ tone: "success", message: "Listo, se descargaron sus 4 anuncios." });
     } catch {
       setNotice({ tone: "error", message: "No se pudieron descargar. Intente de nuevo." });
     } finally {

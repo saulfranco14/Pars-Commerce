@@ -48,8 +48,9 @@ export function TestProspectSheet({
           <span className="font-semibold text-foreground">
             «{testProspectName(giro)}»
           </span>{" "}
-          en {TEST_PROSPECT_PLACE.municipio}. Empieza de cero cada vez: lo que
-          cambiaste en la prueba anterior se borra.
+          en {TEST_PROSPECT_PLACE.municipio}. Se ve igual que la de un
+          prospecto, pero no cuenta en tus números ni manda alertas. Empieza de
+          cero cada vez: lo que cambiaste en la prueba anterior se borra.
         </p>
       </div>
     </FormSheet>
