@@ -8,6 +8,7 @@ import { TERMS } from "@/features/legal/constants/terms";
 export const metadata: Metadata = {
   title: "Términos de servicio",
   description: "Las reglas de uso de la plataforma Tlaco.",
+  alternates: { canonical: "/terminos" },
 };
 
 export default function TerminosPage() {

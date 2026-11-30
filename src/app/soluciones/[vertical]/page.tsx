@@ -7,6 +7,7 @@ import {
   SOLUTIONS,
   getSolutionByVertical,
 } from "@/features/solutions/solutionCatalog";
+import { SOLUTION_SHARE_IMAGE_SIZE, solutionShareImage } from "@/features/solutions/helpers/solutionShareImage";
 import { SOLUTION_SEO } from "@/features/solutions/constants/solutionSeo";
 import { solutionStructuredData } from "@/features/solutions/helpers/solutionStructuredData";
 import { getPublicAppUrl } from "@/lib/env/appUrl";
@@ -34,15 +35,9 @@ export async function generateMetadata({
       locale: "es_MX",
       siteName: "Tlaco",
       type: "website",
-      images: [
-        {
-          url: solution.heroImage,
-          width: 1448,
-          height: 1086,
-          alt: solution.eyebrow,
-        },
-      ],
+      images: [{ url: solutionShareImage(solution.path), ...SOLUTION_SHARE_IMAGE_SIZE, alt: solution.eyebrow }],
     },
+    twitter: { card: "summary_large_image", title, description, images: [solutionShareImage(solution.path)] },
   };
 }
 

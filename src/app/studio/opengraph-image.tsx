@@ -2,14 +2,17 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { BRAND_LOGO_RATIO, brandLogoDataUri } from "@/lib/og/brandLogo";
+
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt =
   "Tlaco Studio: crea anuncios para tu negocio con tu foto, tu precio y tu marca.";
 export default async function Image() {
-  const photo = await readFile(
-    join(process.cwd(), "public/landing/comida-hero.png"),
-  );
+  const [photo, logo] = await Promise.all([
+    readFile(join(process.cwd(), "public/landing/comida-hero.png")),
+    brandLogoDataUri(),
+  ]);
   return new ImageResponse(
     (
       <div
@@ -26,15 +29,21 @@ export default async function Image() {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", width: 660 }}>
-          <div
-            style={{
-              display: "flex",
-              fontSize: 30,
-              color: "#7bb1ff",
-              fontWeight: 700,
-            }}
-          >
-            Tlaco Studio
+          <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+            <div
+              style={{
+                display: "flex",
+                background: "#ffffff",
+                borderRadius: 20,
+                padding: "14px 22px",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logo} alt="" width={180} height={Math.round(180 / BRAND_LOGO_RATIO)} />
+            </div>
+            <div style={{ display: "flex", fontSize: 34, color: "#7bb1ff", fontWeight: 700 }}>
+              Studio
+            </div>
           </div>
           <div
             style={{
