@@ -88,11 +88,25 @@ Si pide que lo borren, márcalo como «No le interesa» en el bot o en la app. E
 
 > ¡Qué gusto! Mire, en el link de sus anuncios viene un botón que dice «Guardar». Con su correo y una contraseña queda su cuenta, ya con su negocio y sus anuncios, y ahí también puede ver cuántos negocios de su giro hay cerca. Y si se le hace más fácil, con gusto paso a su local {día} y se lo dejo funcionando, nomás me dice.
 
-### «Ya tengo página» / «Ya vendo por WhatsApp»
+### «Sí sirven, gracias» (sin abrir el link)
 
-> Qué bien, entonces ya va un paso adelante. Los anuncios le pueden servir igual para su Estado, quédeselos. Y si algún día quiere probar los pedidos por link o los anuncios con IA, aquí andamos para lo que se le ofrezca.
+Le gustó la idea, pero todavía no abre su página. Agradece y dale una razón concreta para abrirla: que le pongas su precio a su producto estrella. Así contesta otra vez y el anuncio ya queda hecho a su medida.
 
-No insistas más. Si no vuelve a escribir, deja que el seguimiento decida.
+> ¡Muchas gracias, igualmente que tenga bonita tarde! Nomás para que les saque provecho: en el link les puede poner su propio precio y descargarlos en un minuto, sin registrarse. Y si me dice cuál es el producto que más vende y a cuánto lo da, yo se lo dejo listo con su precio.
+
+Si contesta con su producto y su precio, sigue con «Dio su precio». Si no contesta, no insistas ese día: deja que el seguimiento decida.
+
+### «Ya tengo página» / «Ya cuento con ese servicio»
+
+Despídete con buena cara, déjale los anuncios y no preguntes qué servicio usa ni lo compares con Tlaco.
+
+> Qué bien, entonces ya va un paso adelante. Le agradezco mucho que me haya contestado. Los anuncios quédeselos, son suyos para su Estado o donde guste. Ya no le escribo más, y si algún día quiere probar algo nuevo, aquí estamos. ¡Que le vaya muy bien con su negocio!
+
+Si contestó seco, la versión corta:
+
+> Perfecto, muchas gracias por avisarme. Ya no le escribo más. Los anuncios quédeselos, son suyos. ¡Que le vaya muy bien!
+
+**Qué marcar:** «No le interesa». El mensaje promete que ya no le escribes, y esa marca lo da de baja en WhatsApp, correo y visitas para que el seguimiento no le vuelva a escribir.
 
 ### «No me interesa» / «No me escriba»
 
