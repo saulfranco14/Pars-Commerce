@@ -8,6 +8,7 @@ import { setPasswordSchema } from "@/features/auth/validations/setPasswordForm";
 import { ArrowRight, Lock, Shield } from "lucide-react";
 import { BrandPanel } from "@/features/auth/components/BrandPanel";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
+import { PanelLoadingScreen } from "@/components/layout/PanelLoadingScreen";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { AuthBrandMark } from "@/components/brand/AuthBrandMark";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
@@ -91,6 +92,8 @@ function LoginForm() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(false);
+  // Once the password is accepted the login form never comes back: the panel's loading screen holds until it opens.
+  const [entering, setEntering] = useState(false);
   const [inviteMode, setInviteMode] = useState<boolean | null>(null);
   const [isRecoveryMode, setIsRecoveryMode] = useState(false);
   const [setPasswordNew, setSetPasswordNew] = useState("");
@@ -198,11 +201,12 @@ function LoginForm() {
       email: loginIdentifierToEmail(email),
       password,
     });
-    setLoading(false);
     if (signInError) {
+      setLoading(false);
       setError(resolveUserError(signInError, "supabase"));
       return;
     }
+    setEntering(true);
     router.push(await resolvePostLoginDestination(next));
     router.refresh();
   }
@@ -246,6 +250,8 @@ function LoginForm() {
     window.history.replaceState(null, "", window.location.pathname);
     window.location.href = await resolvePostLoginDestination(next);
   }
+
+  if (entering) return <PanelLoadingScreen />;
 
   if (inviteMode === null) {
     return (

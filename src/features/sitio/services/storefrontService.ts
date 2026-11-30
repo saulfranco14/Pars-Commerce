@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { enrichProducts, type ProductBase } from "@/lib/enrichProducts";
 import { resolveStudioArtworkBatch } from "@/features/studio/services/studioPlacementService";
+import { storeAdCovers } from "@/features/sitio/services/storeAdCovers";
 import { readBusinessHours } from "@/features/configuracion/helpers/businessHours";
 import { listPublicPlans } from "@/features/planes/services/planQueryService";
 import {
@@ -112,7 +113,7 @@ export const getCatalogIndex = cache(
     const [itemsRes, subcatalogsRes] = await Promise.all([
       client
         .from("products")
-        .select("type, subcatalog_id, image_url, price")
+        .select("id, type, subcatalog_id, image_url, price")
         .eq("tenant_id", tenantId)
         .eq("is_public", true)
         .is("deleted_at", null),
@@ -123,11 +124,16 @@ export const getCatalogIndex = cache(
         .order("name", { ascending: true }),
     ]);
     const items = (itemsRes.data ?? []) as Array<{
+      id: string;
       type: string;
       subcatalog_id: string | null;
       image_url: string | null;
       price: number;
     }>;
+    const covers = await storeAdCovers(
+      tenantId,
+      items.filter((item) => item.subcatalog_id).map((item) => item.id),
+    );
     const counts = {
       products: items.filter((item) => item.type === "product").length,
       services: items.filter((item) => item.type === "service").length,
@@ -143,7 +149,11 @@ export const getCatalogIndex = cache(
         return {
           id: subcatalog.id,
           name: subcatalog.name,
-          image: members.find((item) => item.image_url)?.image_url ?? null,
+          // A category shows the first Studio ad among its products, else the first photo.
+          image:
+            members.map((item) => covers.get(item.id)).find(Boolean) ??
+            members.find((item) => item.image_url)?.image_url ??
+            null,
           count: members.length,
           minPrice: Math.min(...members.map((item) => Number(item.price))),
         };
@@ -254,13 +264,13 @@ async function enrichCatalogRows(
 ): Promise<CatalogItem[]> {
   if (rows.length === 0) return [];
   const ids = rows.map((row) => row.id);
-  const [imagesRes, promotions, ads] = await Promise.all([
+  const [imagesRes, promotions, covers] = await Promise.all([
     db()
       .from("product_images")
       .select("product_id, url, position")
       .in("product_id", ids),
     getActivePromotions(tenantId),
-    resolveStudioArtworkBatch(tenantId, "public_store", "product_campaign", ids),
+    storeAdCovers(tenantId, ids),
   ]);
   const items = enrichProducts(
     rows.map((row) => ({
@@ -276,10 +286,8 @@ async function enrichCatalogRows(
     toPromotionsForPrice(promotions),
   );
   return items.map((item) => {
-    const ad = ads.get(item.id);
-    // Wide ads published before the square slot would be cropped in a card; those keep the photo.
-    const square = ad && Math.abs(ad.width / ad.height - 1) <= 0.05;
-    return square ? { ...item, studio_ad_url: ad.url } : item;
+    const cover = covers.get(item.id);
+    return cover ? { ...item, studio_ad_url: cover } : item;
   });
 }
 

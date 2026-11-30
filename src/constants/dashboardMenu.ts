@@ -93,7 +93,7 @@ export const MENU_ITEMS: readonly MenuItemDef[] = [
   },
   {
     path: "reporte",
-    label: "Reporte del lunes",
+    label: "Reporte",
     icon: FileBarChart,
     group: "gestion",
   },
@@ -261,18 +261,26 @@ export function menuItemSection(item: MenuItemDef): string | null {
   return dashboardSectionOf(`/dashboard/negocio/${item.path}`);
 }
 
-/** Items of one group in the business's order; new entries keep their default place at the end. */
+/**
+ * Items of one group in the business's order. A section the business never placed (a new one) goes right
+ * after its default neighbor, so it shows up next to it instead of at the bottom of a rearranged menu.
+ */
 export function orderedGroupItems(
   group: MenuGroupKey,
   prefs: MenuPreferences,
 ): MenuItemDef[] {
   const items = MENU_ITEMS.filter((i) => i.group === group);
-  const rank = (path: string) => {
-    const i = prefs.order.indexOf(path);
-    return i === -1
-      ? prefs.order.length + MENU_ITEMS.findIndex((m) => m.path === path)
-      : i;
+  const paths = items.map((i) => i.path);
+  const rank = (path: string): number => {
+    const placed = prefs.order.indexOf(path);
+    if (placed !== -1) return placed;
+    for (let k = paths.indexOf(path) - 1; k >= 0; k--) {
+      const neighbor = prefs.order.indexOf(paths[k]);
+      if (neighbor !== -1) return neighbor + 0.5;
+    }
+    return -0.5;
   };
+  // Stable sort: new sections that share a neighbor keep their default order.
   return [...items].sort((a, b) => rank(a.path) - rank(b.path));
 }
 
