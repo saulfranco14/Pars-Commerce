@@ -1,4 +1,5 @@
 import { createWhatsappDraft } from "@/features/growth/services/growthClient";
+import { warmParaPreview } from "@/features/growth/services/paraPreviewClient";
 
 import type { WhatsappDraft } from "@/features/growth/interfaces/whatsapp";
 
@@ -8,7 +9,7 @@ const pending = new Map<string, Promise<WhatsappDraft>>();
 export function prefetchWhatsappDraft(leadId: string): void {
   if (pending.has(leadId)) return;
   const request = createWhatsappDraft(leadId, {});
-  request.catch(() => pending.delete(leadId));
+  request.then((draft) => warmParaPreview(draft.body), () => pending.delete(leadId));
   pending.set(leadId, request);
 }
 
