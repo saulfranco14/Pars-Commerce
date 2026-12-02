@@ -12,6 +12,8 @@ import { senderFromSignature } from "@/features/growth/helpers/paraSender";
 import { parseObjection, parseVisitRequest, visitDayLong } from "@/features/growth/helpers/paraVisit";
 import { isLeadLinkToken } from "@/features/growth/helpers/leadLinkToken";
 import { adBusinessName } from "@/features/growth/helpers/prospectAds";
+import { storePreviewFor } from "@/features/growth/helpers/flyer";
+import { FLYER_LEAD_SOURCE } from "@/features/growth/constants/flyer";
 import { hashPreviewToken } from "@/features/preview/previewLinks";
 import { findLinkLead } from "@/features/growth/services/leadLinkService";
 import { growthDb, isGrowthEnabled } from "@/features/growth/services/growthDb";
@@ -66,7 +68,7 @@ async function loadOfferPage(db: GrowthDb, lead: { business_name: string; worksp
 }
 
 /** Tlaco's own prospects get their four gift ads, editable, plus how many of their giro are around them. */
-async function loadAdsPage(db: GrowthDb, lead: AdLead & { catalog_template_key: string | null }): Promise<ParaAdsPageData> {
+async function loadAdsPage(db: GrowthDb, lead: AdLead & { catalog_template_key: string | null; source: string | null }): Promise<ParaAdsPageData> {
   const test = lead.workspace_id === TEST_WORKSPACE_ID;
   const [source, zone, settings, owner] = await Promise.all([
     adSourceFor(db, lead),
@@ -89,6 +91,7 @@ async function loadAdsPage(db: GrowthDb, lead: AdLead & { catalog_template_key: 
     zone: zone ? { within500: zone.within500, plural: giroCopy(lead.giro).plural } : null,
     sender,
     helpUrl: helpNumber ? buildWaLink(`+${helpNumber}`, helpText) : null,
+    store: lead.source === FLYER_LEAD_SOURCE ? storePreviewFor(catalog?.key ?? null, displayName ?? lead.business_name) : null,
     prefill: {
       businessName: displayName ?? "",
       phone: lead.phone_e164?.slice(3) ?? "",
@@ -101,11 +104,11 @@ async function loadAdsPage(db: GrowthDb, lead: AdLead & { catalog_template_key: 
 export async function loadParaPage(db: GrowthDb, token: string): Promise<ParaAdsPageData | ParaOfferData | null> {
   const link = await findLinkLead(db, token, "para");
   if (!link) return null;
-  const { data: lead } = await db.from("growth_leads").select(`${AD_LEAD_COLUMNS}, catalog_template_key`).eq("id", link.leadId).maybeSingle();
+  const { data: lead } = await db.from("growth_leads").select(`${AD_LEAD_COLUMNS}, catalog_template_key, source`).eq("id", link.leadId).maybeSingle();
   if (!lead) return null;
   const { data: workspace } = await db.from("growth_workspaces").select("name, tenant_id").eq("id", lead.workspace_id).maybeSingle();
   if (workspace?.tenant_id) return loadOfferPage(db, lead, workspace);
-  return loadAdsPage(db, lead as AdLead & { catalog_template_key: string | null });
+  return loadAdsPage(db, lead as AdLead & { catalog_template_key: string | null; source: string | null });
 }
 
 /** One load per request, shared by the page and its link-preview metadata. */

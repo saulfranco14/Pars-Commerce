@@ -8,6 +8,17 @@ export interface ParaZoneTeaser {
   plural: string;
 }
 
+/** The store a flyer scan opens with: its link and the first products of its giro's starter catalog. */
+export interface ParaStorePreview {
+  slug: string;
+  items: Array<{ name: string; price: number }>;
+}
+
+export interface ParaStoreCardProps {
+  name: string;
+  store: ParaStorePreview;
+}
+
 /** Everything the «Sus anuncios» page needs; the lead id never leaves the server. */
 export interface ParaAdsPageData {
   kind: "ads";
@@ -19,6 +30,8 @@ export interface ParaAdsPageData {
   zone: ParaZoneTeaser | null;
   sender: ParaSender | null;
   helpUrl: string | null;
+  /** Only for a business that came from a flyer: its page leads with the store, the ads come as a gift. */
+  store: ParaStorePreview | null;
   prefill: {
     businessName: string;
     /** 10 digits, or empty when the prospect has no phone. */

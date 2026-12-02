@@ -13,6 +13,7 @@ import { ParaAdFields } from "@/features/growth/components/para/ParaAdFields";
 import { ParaAdsActions } from "@/features/growth/components/para/ParaAdsActions";
 import { ParaAdTile } from "@/features/growth/components/para/ParaAdTile";
 import { ParaSignupSheet } from "@/features/growth/components/para/ParaSignupSheet";
+import { ParaStoreCard } from "@/features/growth/components/para/ParaStoreCard";
 import { ParaZoneCard } from "@/features/growth/components/para/ParaZoneCard";
 
 import { AD_KIND_LABEL } from "@/features/growth/constants/prospectAds";
@@ -66,18 +67,24 @@ export function ParaAdsView({ token, data }: ParaAdsViewProps) {
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-between gap-3 px-4 pb-4 pt-5 sm:px-6 lg:justify-start lg:gap-6 lg:py-10">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="grid min-w-0 flex-1 basis-96 gap-1">
-            <h1 className="text-3xl font-bold tracking-tight text-balance lg:text-4xl">Sus 4 anuncios están listos</h1>
-            <p className="text-base text-muted-foreground">
-              <span className="lg:hidden">Toque uno para cambiarle el texto o el precio.</span>
-              <span className="hidden lg:inline">Para su Estado de WhatsApp. Elija uno y cámbiele el texto o el precio.</span>
-            </p>
+            <h1 className="text-3xl font-bold tracking-tight text-balance lg:text-4xl">{data.store ? "Así queda su tienda" : "Sus 4 anuncios están listos"}</h1>
+            {data.store ? (
+              <p className="text-base text-muted-foreground">Aquí le piden y pasan a recoger ya pagado. De regalo, sus 4 anuncios.</p>
+            ) : (
+              <p className="text-base text-muted-foreground">
+                <span className="lg:hidden">Toque uno para cambiarle el texto o el precio.</span>
+                <span className="hidden lg:inline">Para su Estado de WhatsApp. Elija uno y cámbiele el texto o el precio.</span>
+              </p>
+            )}
           </div>
           <div className="hidden lg:block">
             <ParaAdsActions page={page} placement="header" onSave={openSignup} />
           </div>
         </div>
 
-        <section data-para-section="anuncios" aria-label="Sus anuncios" className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-5">
+        {data.store ? <ParaStoreCard name={data.prefill.businessName || data.giroLabel} store={data.store} /> : null}
+
+        <section data-para-section="anuncios" aria-label="Sus anuncios" className={`grid lg:grid-cols-4 lg:gap-5 ${data.store ? "grid-cols-4 gap-2" : "grid-cols-2 gap-2.5"}`}>
           {page.ads.map((ad) => (
             <ParaAdTile key={ad.kind} ad={ad} selected={page.selected === ad.kind} onPick={() => pick(ad.kind)} />
           ))}

@@ -29,8 +29,8 @@ export function ParaSignupSheet({ token, data, isOpen, onClose }: { token: strin
     <FormSheet
       isOpen={isOpen}
       onClose={onClose}
-      title="Guarde sus anuncios"
-      description={`Le regalamos ${STUDIO_GIFT_TLACOS} Tlacos para hacer más, y ve el reporte de su zona.`}
+      title={data.store ? "Guarde su tienda" : "Guarde sus anuncios"}
+      description={data.store ? `Con su correo y una contraseña entra a ver sus pedidos. Le regalamos ${STUDIO_GIFT_TLACOS} Tlacos para anuncios.` : `Le regalamos ${STUDIO_GIFT_TLACOS} Tlacos para hacer más, y ve el reporte de su zona.`}
       icon={Coins}
       footer={
         <button type="submit" form="para-signup" disabled={signup.saving} className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-accent px-4 text-base font-bold text-accent-foreground disabled:opacity-60">
