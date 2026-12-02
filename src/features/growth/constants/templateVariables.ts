@@ -50,8 +50,8 @@ export const TEMPLATE_STEPS: Record<TemplateChannel, Array<{ value: TemplateStep
   ],
 };
 
-/** Messages that go out with the prospect's four gift ads; the first one only asks permission. */
-export const AD_STEPS: WhatsappStep[] = ["si", "seguimiento", "ultimo"];
+/** Messages that go out with the prospect's four gift ads. */
+export const AD_STEPS: WhatsappStep[] = ["m1", "si", "seguimiento", "ultimo"];
 
 /** Steps under a fair A/B test: variants split by lead, without leaning to the one that opens best. */
 export const EVEN_SPLIT_STEPS: TemplateStep[] = ["m1"];

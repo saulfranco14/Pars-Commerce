@@ -13,7 +13,7 @@ import type { LeadContactFilter, LeadFilters } from "@/features/growth/interface
 import type { ProspectsToolbarProps } from "@/features/growth/interfaces/prospects";
 
 const selectClass = "input-form min-h-11 w-full rounded-xl border border-border bg-surface-raised px-3 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
-const labelClass = "grid gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground";
+const labelClass = "grid gap-1.5 text-xs font-bold text-muted-foreground";
 
 const CONTACT_LABEL: Record<LeadContactFilter, string> = {
   whatsapp: "Con WhatsApp",

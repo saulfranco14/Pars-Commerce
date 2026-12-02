@@ -40,14 +40,14 @@ export function TemplateEditorView() {
       <section className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
         <FilterTabs tabs={CHANNEL_TABS} activeValue={selection.channel} onTabChange={(value) => editor.select({ channel: value as TemplateChannel })} ariaLabel="Canal" />
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <label className="grid gap-1.5 text-xs font-bold text-muted-foreground">
             Giro
             <select value={selection.giro} onChange={(event) => editor.select({ giro: event.target.value })} className={selectClass}>
               <option value="">Todos los giros (general)</option>
               {GIRO_KEYS.map((key) => <option key={key} value={key}>{GIRO_COPY[key].label}</option>)}
             </select>
           </label>
-          <label className="grid gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <label className="grid gap-1.5 text-xs font-bold text-muted-foreground">
             Paso
             <select value={selection.step} onChange={(event) => editor.select({ step: event.target.value as TemplateStep })} className={selectClass}>
               {TEMPLATE_STEPS[selection.channel].map((step) => <option key={step.value} value={step.value}>{step.label}</option>)}
@@ -78,7 +78,7 @@ export function TemplateEditorView() {
           <FormInput label="Asunto" value={editor.subject} onChange={(event) => editor.setSubject(event.target.value)} maxLength={120} />
         ) : null}
         <label className="grid gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Mensaje</span>
+          <span className="text-xs font-bold text-muted-foreground">Mensaje</span>
           <textarea
             value={editor.body}
             onChange={(event) => editor.setBody(event.target.value)}

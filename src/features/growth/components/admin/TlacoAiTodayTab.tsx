@@ -18,7 +18,7 @@ export function TlacoAiTodayTab({ plan, text, writing, onStep }: TlacoAiTodayTab
 
       {plan?.steps.length ? (
         <section className="grid gap-2" aria-label="Paso a paso">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Paso a paso</h3>
+          <h3 className="text-xs font-bold text-muted-foreground">Paso a paso</h3>
           <ol className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border bg-surface">
             {plan.steps.map((step, index) => {
               const now = step.when === null;

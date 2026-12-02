@@ -15,7 +15,7 @@ import type { StageAction } from "@/features/growth/constants/leadPipeline";
 import type { LeadNowCardProps, LeadSheetAction } from "@/features/growth/interfaces/leadActions";
 
 /** What to do with this prospect now: one main move, two shortcuts for its stage and the rest behind «Acciones». */
-export function LeadNowCard({ lead, busy, reason, showMessage, onAction, onOpenActions, onOutcome }: LeadNowCardProps) {
+export function LeadNowCard({ lead, busy, reason, activity, showMessage, onAction, onOpenActions, onOutcome }: LeadNowCardProps) {
   const now = new Date();
   const due = nextStepDue(lead, now);
   const paused = Boolean(lead.snoozed_until && new Date(lead.snoozed_until) > now);
@@ -61,13 +61,14 @@ export function LeadNowCard({ lead, busy, reason, showMessage, onAction, onOpenA
   return (
     <section className="grid gap-3 rounded-2xl border border-accent/30 bg-surface p-4 sm:p-5" aria-label="Ahora">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Ahora</p>
+        <p className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-bold text-accent">Ahora</p>
         {due ? <StatusBadge tone={due.tone} label={due.when} compact dot={false} /> : null}
       </div>
       <div className="grid gap-0.5">
         <p className="text-lg font-bold tracking-tight text-foreground">
           {due ? due.label : open ? "Mándale el primer mensaje" : "Ya no tiene pasos pendientes"}
         </p>
+        {activity ? <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{activity}</p> : null}
         {reason ? <p className="text-sm text-muted-foreground">{reason}</p> : null}
         {lead.stage === "cita" && lead.appointment_at ? <p className="text-sm text-foreground">Cita: <b>{formatDayTime(lead.appointment_at)}</b></p> : null}
         {paused ? <p className="text-sm text-muted-foreground">En pausa hasta el {formatDayTime(lead.snoozed_until as string)}.</p> : null}

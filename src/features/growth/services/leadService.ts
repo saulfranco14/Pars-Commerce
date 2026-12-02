@@ -111,9 +111,33 @@ function scopeQuery(query: any, actor: GrowthActor, owner: string | undefined) {
   return ownerId ? scoped.eq("owner_user_id", ownerId) : scoped;
 }
 
+const PAGE_EVENTS = ["para_viewed", "ads_downloaded"];
+
+/** How many times each business opened its page and downloaded its ads, for «por qué ahora» in the lists. */
+async function pageActivity(db: GrowthDb, leadIds: string[]): Promise<Map<string, { opens: number; downloads: number }>> {
+  const activity = new Map<string, { opens: number; downloads: number }>();
+  if (!leadIds.length) return activity;
+  const { data } = await db.from("growth_lead_events").select("lead_id, type").in("lead_id", leadIds.slice(0, 500)).in("type", PAGE_EVENTS).limit(10000);
+  for (const event of (data ?? []) as Array<{ lead_id: string; type: string }>) {
+    const row = activity.get(event.lead_id) ?? { opens: 0, downloads: 0 };
+    if (event.type === "para_viewed") row.opens += 1;
+    else row.downloads += 1;
+    activity.set(event.lead_id, row);
+  }
+  return activity;
+}
+
 export async function withOwnerNames(db: GrowthDb, workspaceId: string, leads: GrowthLead[]): Promise<GrowthLead[]> {
-  const names = await memberNames(db, workspaceId, leads.map((lead) => lead.owner_user_id ?? ""));
-  return leads.map((lead) => ({ ...lead, owner_name: lead.owner_user_id ? names[lead.owner_user_id] ?? null : null }));
+  const [names, activity] = await Promise.all([
+    memberNames(db, workspaceId, leads.map((lead) => lead.owner_user_id ?? "")),
+    pageActivity(db, leads.map((lead) => lead.id)),
+  ]);
+  return leads.map((lead) => ({
+    ...lead,
+    owner_name: lead.owner_user_id ? names[lead.owner_user_id] ?? null : null,
+    page_opens: activity.get(lead.id)?.opens ?? 0,
+    ads_downloads: activity.get(lead.id)?.downloads ?? 0,
+  }));
 }
 
 export async function listLeads(db: GrowthDb, actor: GrowthActor, filters: LeadFilters): Promise<ServiceResult<LeadListResult>> {
@@ -205,7 +229,8 @@ async function labelTemplates(db: GrowthDb, events: LeadEvent[]): Promise<LeadEv
   const { data } = await db.from("growth_templates").select("id, channel, step, variant, version").in("id", ids);
   const labels = new Map(((data ?? []) as Array<Pick<GrowthTemplate, "id" | "channel" | "step" | "variant" | "version">>).map((row) => {
     const step = TEMPLATE_STEPS[row.channel].find((item) => item.value === row.step)?.label ?? row.step;
-    return [row.id, `${step} · ${row.variant}${row.version > 1 ? ` v${row.version}` : ""}`];
+    // The lead page shows what was sent in plain words; variants and versions live in the funnel.
+    return [row.id, step];
   }));
   return events.map((event) => ({ ...event, template_label: event.template_id ? labels.get(event.template_id) ?? null : null }));
 }

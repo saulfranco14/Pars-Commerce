@@ -158,6 +158,7 @@ export function useWhatsappSweep() {
     changeFilters,
     current: queue[0] ?? null,
     next: queue[1] ?? null,
+    upcoming: queue.slice(1, 4),
     remaining,
     today,
     skipped,
