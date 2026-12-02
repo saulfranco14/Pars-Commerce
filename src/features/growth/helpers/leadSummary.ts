@@ -1,3 +1,6 @@
+import { PARA_SECTION_LABEL } from "@/features/growth/constants/para";
+import { describeParaSession, sanitizeParaSession } from "@/features/growth/helpers/paraSession";
+
 import type { LeadEvent, LeadSummary } from "@/features/growth/interfaces/lead";
 
 const SENT = new Set(["whatsapp_sent", "email_sent"]);
@@ -15,6 +18,9 @@ export function buildLeadSummary(events: LeadEvent[]): LeadSummary {
   const visit = ordered.find((event) => event.type === "visit_requested");
   const reply = ordered.find((event) => REPLIED.has(event.type));
   const replyText = ordered.find((event) => REPLIED.has(event.type) && text(event.payload.text));
+  const sessions = ordered.filter((event) => event.type === "para_left").map((event) => sanitizeParaSession(event.payload));
+  const seen = [...new Set(sessions.flatMap((session) => session.sections.map((section) => PARA_SECTION_LABEL[section])))];
+  const tapped = [...new Set(sessions.flatMap((session) => describeParaSession({ ...session, sections: [] }).tapped?.split(", ") ?? []))];
 
   return {
     sent: sent.length,
@@ -22,6 +28,10 @@ export function buildLeadSummary(events: LeadEvent[]): LeadSummary {
     views: views.length,
     lastViewAt: views[0]?.created_at ?? null,
     averageSeconds: seconds.length ? Math.round(seconds.reduce((sum, value) => sum + value, 0) / seconds.length) : null,
+    totalSeconds: seconds.reduce((sum, value) => sum + value, 0),
+    downloads: ordered.filter((event) => event.type === "ads_downloaded").length,
+    seen,
+    tapped,
     objection: objection ? text(objection.payload.reason) : null,
     visitRequest: visit ? { day: text(visit.payload.day), slot: text(visit.payload.slot) } : null,
     claimClicked: ordered.some((event) => event.type === "claim_clicked"),

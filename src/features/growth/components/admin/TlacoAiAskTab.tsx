@@ -32,7 +32,7 @@ export function TlacoAiAskTab() {
       </form>
 
       <section className="grid gap-2" aria-label="Lo que más preguntan">
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Lo que más preguntan</h3>
+        <h3 className="text-xs font-bold text-muted-foreground">Lo que más preguntan</h3>
         <div className="flex flex-wrap gap-1.5">
           {FREQUENT_QUESTIONS.map((item) => (
             <button
@@ -54,7 +54,7 @@ export function TlacoAiAskTab() {
       <TlacoAiAnswer answer={answer} asking={asking} error={error} />
 
       <section className="grid gap-2" aria-label="Pasos para activar">
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Pasos para activar</h3>
+        <h3 className="text-xs font-bold text-muted-foreground">Pasos para activar</h3>
         <ol className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border bg-surface">
           {ACTIVATION_STAGES.map((stage, index) => (
             <li key={stage.stage} className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-3 px-3 py-2.5">

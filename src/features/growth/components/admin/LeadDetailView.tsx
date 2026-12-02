@@ -30,6 +30,7 @@ import { TlacoAiLauncher } from "@/features/growth/components/admin/TlacoAiLaunc
 import { buildMapsLink, buildMapsSearchLink } from "@/features/growth/helpers/buildWaLink";
 import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName";
 import { buildLeadSummary } from "@/features/growth/helpers/leadSummary";
+import { pageActivityPhrase } from "@/features/growth/helpers/pageActivity";
 import { canFollowUp } from "@/features/growth/helpers/leadPipeline";
 import { forgetLastSent, readLastSent, rememberLastSent } from "@/features/growth/services/lastSent";
 import { backToLeads } from "@/features/growth/services/leadsReturn";
@@ -69,6 +70,7 @@ export function LeadDetailView({ id }: { id: string }) {
   if (error || !detail) return <EmptyState icon={AlertTriangle} title="No encontramos este prospecto" description="Puede que ya lo trabaje otra persona del equipo." tone="muted" />;
 
   const { lead, events, acquisition, canAct, suggestion } = detail;
+  const summary = buildLeadSummary(events);
   const now = new Date();
   const open = OPEN_STAGES.includes(lead.stage);
   const closed = !open;
@@ -168,6 +170,7 @@ export function LeadDetailView({ id }: { id: string }) {
               lead={lead}
               busy={busy}
               reason={suggestion?.reason}
+              activity={pageActivityPhrase({ page_opens: summary.views, ads_downloads: summary.downloads })}
               showMessage={showMessage}
               onAction={handleAction}
               onOpenActions={() => setActionsOpen(true)}
@@ -184,13 +187,14 @@ export function LeadDetailView({ id }: { id: string }) {
             ) : !lead.phone_e164 && !closed ? (
               <Notification tone="info" title="Sin teléfono" message={`No podemos armarte el WhatsApp porque no tenemos su número.${lead.email ? " El motor le escribe por correo." : ""} Si lo consigues, agrégalo en «Datos».`} />
             ) : null}
+            <div className="hidden lg:block"><LeadDataCard lead={lead} acquisition={acquisition} ownerLabel={ownerLabel} canEdit={canEdit} canReassign={canReassign} onAction={handleAction} /></div>
           </aside>
         ) : null}
 
         <div className="grid min-w-0 gap-5 lg:order-1">
-          <LeadSummaryCard summary={buildLeadSummary(events)} />
+          <LeadSummaryCard summary={summary} />
           <LeadConversation events={events} viewerId={actor?.userId ?? null} onLogReply={canAct ? () => setLoggingReply(true) : undefined} />
-          <LeadDataCard lead={lead} acquisition={acquisition} ownerLabel={ownerLabel} canEdit={canEdit} canReassign={canReassign} onAction={handleAction} />
+          <div className={canAct ? "lg:hidden" : ""}><LeadDataCard lead={lead} acquisition={acquisition} ownerLabel={ownerLabel} canEdit={canEdit} canReassign={canReassign} onAction={handleAction} /></div>
         </div>
       </div>
 

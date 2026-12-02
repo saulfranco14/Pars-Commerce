@@ -34,6 +34,8 @@ export interface LeadNowCardProps {
   busy: boolean;
   /** Why this step, in plain words (from growth_lead_next_action). */
   reason?: string | null;
+  /** «La abrió 8 veces y descargó sus anuncios»: their page activity, when there is any. */
+  activity?: string | null;
   /** The WhatsApp message lives in the card; false when there is no usable number. */
   showMessage: boolean;
   onAction: (action: LeadSheetAction) => void;

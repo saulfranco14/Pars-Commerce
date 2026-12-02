@@ -116,7 +116,7 @@ export function MapView({ giro, owner, people, q }: MapViewProps) {
 
       <aside className="grid min-w-0 content-start gap-3 *:min-w-0">
         <section className="grid gap-2 rounded-2xl border border-border bg-surface p-3">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">En pantalla</p>
+          <p className="text-xs font-bold text-muted-foreground">En pantalla</p>
           <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
             {legend(points, colorOf, labelOf).map((item) => (
               <li key={item.label} className="flex min-w-0 items-center justify-between gap-1.5">
@@ -130,7 +130,7 @@ export function MapView({ giro, owner, people, q }: MapViewProps) {
 
         <section className="grid gap-2 rounded-2xl border border-border bg-surface p-3">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Ruta de hoy</p>
+            <p className="text-xs font-bold text-muted-foreground">Ruta de hoy</p>
             <span className="text-xs text-muted-foreground">{route.stops.length ? `${route.stops.length} paradas` : "Los 8 más cercanos"}</span>
           </div>
           {map.routeState === "error" && map.routeError ? <Notification tone="error" message={map.routeError} /> : null}
@@ -161,7 +161,7 @@ export function MapView({ giro, owner, people, q }: MapViewProps) {
         {gaps.length ? (
           <section className="grid gap-2 rounded-2xl border border-border bg-surface p-3">
             <div className="flex items-baseline justify-between gap-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Colonias sin dueño</p>
+              <p className="text-xs font-bold text-muted-foreground">Colonias sin dueño</p>
               <span className="text-xs text-muted-foreground">Nadie las trabaja</span>
             </div>
             <ul className="grid gap-1 text-[13px]">

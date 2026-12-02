@@ -4,6 +4,7 @@ import { CalendarClock, ChevronRight, Clock, Eye, Footprints, MapPin, MessageSqu
 import { buildMapsLink, buildMapsSearchLink } from "@/features/growth/helpers/buildWaLink";
 import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName";
 import { calendarDaysBetween, nextStepDue } from "@/features/growth/helpers/leadPipeline";
+import { pageActivityPhrase } from "@/features/growth/helpers/pageActivity";
 import { zoneByMunicipio } from "@/features/growth/constants/zoneCopy";
 import { leadPath, visitPath } from "@/features/growth/constants/routes";
 import { markOpenedFromList } from "@/features/growth/services/leadsReturn";
@@ -47,7 +48,9 @@ export function FollowUpRow({ lead, action, now, showOwner, viewerId, onOpen }: 
   const name = formatBusinessName(lead.business_name);
   const place = [lead.colonia ? formatBusinessName(lead.colonia) : null, zoneByMunicipio(lead.municipio)?.label ?? lead.municipio].filter(Boolean).join(", ");
   const owner = showOwner && lead.owner_user_id !== viewerId ? (lead.owner_name ? `Lo trabaja ${lead.owner_name}` : "Sin asignar") : null;
-  const detail = lead.next_step_note ?? due?.label ?? null;
+  // «Por qué ahora»: what they did on their page beats the generic step label.
+  const detail = lead.next_step_note ?? pageActivityPhrase(lead) ?? due?.label ?? null;
+  const opens = lead.page_opens ?? 0;
   const open = () => {
     markOpenedFromList();
     onOpen();
@@ -61,7 +64,11 @@ export function FollowUpRow({ lead, action, now, showOwner, viewerId, onOpen }: 
         onClick={open}
         className="grid min-w-0 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 py-2.5 pl-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       >
-        <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${mark.className}`}><Icon className="h-4.5 w-4.5" aria-hidden /></span>
+        {opens ? (
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-base font-bold tabular-nums text-amber-800 dark:bg-amber-950/40 dark:text-amber-300" title={`Abrió su página ${opens} ${opens === 1 ? "vez" : "veces"}`}>{opens}</span>
+        ) : (
+          <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${mark.className}`}><Icon className="h-4.5 w-4.5" aria-hidden /></span>
+        )}
         <span className="grid min-w-0">
           <span className="truncate text-sm font-bold text-foreground sm:text-base">{name}</span>
           <span className="truncate text-xs text-muted-foreground sm:text-sm">
