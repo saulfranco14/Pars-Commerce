@@ -35,7 +35,7 @@ export function StageSheet({ isOpen, active, counts, onClose, onPick }: StageShe
           })}
         </ul>
         <p className="rounded-xl bg-surface-raised px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-          Cómo avanza: <b className="text-foreground">un solo WhatsApp</b> que pide permiso → si dice que sí, le mandas su página → si no contesta en 7 días, pasa solo a <b className="text-foreground">Sin respuesta</b>. Si <b className="text-foreground">abre su página</b> o <b className="text-foreground">responde</b>, toca ese mismo día; volantes y visitas que lo van a pensar, una llamada a los 3 días.
+          Cómo avanza: <b className="text-foreground">un solo WhatsApp</b> con su página y sus anuncios → si no contesta ni la abre en 7 días, pasa solo a <b className="text-foreground">Sin respuesta</b>. Si <b className="text-foreground">abre su página</b> o <b className="text-foreground">responde</b>, toca ese mismo día; volantes y visitas que lo van a pensar, una llamada a los 3 días.
         </p>
       </div>
     </FormSheet>

@@ -31,7 +31,7 @@ export function VariantStatsPanel({ step }: { step: TemplateStep }) {
       </p>
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-md text-left text-sm">
-          <thead className="bg-surface-raised text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <thead className="bg-surface-raised text-xs font-bold text-muted-foreground">
             <tr>
               <th className="px-3 py-2">Versión</th>
               <th className="px-3 py-2 text-right">Enviados</th>

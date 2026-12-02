@@ -34,7 +34,7 @@ export function FollowUpGroup({ tone, action, title, total, hint, leads, now, sh
         className="grid min-h-14 w-full cursor-pointer grid-cols-[0.5rem_minmax(0,1fr)_auto_1rem] items-center gap-2.5 px-3.5 text-left transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       >
         <span className={`h-2 w-2 rounded-full ${DOT[tone]}`} aria-hidden />
-        <span className="truncate text-xs font-bold uppercase tracking-wider text-foreground">{title} · {total.toLocaleString("es-MX")}</span>
+        <span className="truncate text-sm font-bold text-foreground">{title} · {total.toLocaleString("es-MX")}</span>
         <span className="hidden truncate text-xs text-muted-foreground sm:inline">{hint}</span>
         <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>

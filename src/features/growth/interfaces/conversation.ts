@@ -10,3 +10,33 @@ export interface ConversationItem {
   /** The words exchanged, when there are any. */
   text: string | null;
 }
+
+/** One visit to their page: how long, what they saw and tapped, and whether they downloaded their ads. */
+export interface PageVisitLine {
+  at: string;
+  seconds: number | null;
+  seen: string | null;
+  tapped: string | null;
+  downloaded: boolean;
+}
+
+export type HistoryEntry =
+  | { kind: "item"; item: ConversationItem }
+  | {
+      kind: "page";
+      id: string;
+      visits: number;
+      seconds: number;
+      downloads: number;
+      edits: number;
+      /** Newest first. */
+      lines: PageVisitLine[];
+      firstAt: string;
+      lastAt: string;
+    };
+
+export interface HistoryDay {
+  key: string;
+  label: string;
+  entries: HistoryEntry[];
+}

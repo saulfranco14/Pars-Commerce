@@ -54,3 +54,10 @@ export interface SweepCardProps {
   /** Sending waits for the gap between messages and stops at a cap or a pause. */
   pace: WhatsappPace;
 }
+
+export interface SweepAsideProps {
+  /** The next cards set aside, so the person sees what comes after this one. */
+  upcoming: SweepLead[];
+  /** Phones get one line above the card; wide screens the full column beside it. */
+  variant: "banner" | "column";
+}

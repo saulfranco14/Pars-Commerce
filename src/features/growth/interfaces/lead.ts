@@ -77,6 +77,9 @@ export interface GrowthLead {
   para_viewed_at?: string | null;
   /** Owner's display name; lists and the detail fill it. */
   owner_name?: string | null;
+  /** Times the business opened its page, and downloaded its ads (filled for follow-up lists). */
+  page_opens?: number;
+  ads_downloads?: number;
 }
 
 /** Set by the growth_leads_next_step trigger from the stage; "Recordarme" overrides the date. */
@@ -345,6 +348,13 @@ export interface LeadSummary {
   views: number;
   lastViewAt: string | null;
   averageSeconds: number | null;
+  /** Time on their page across every visit. */
+  totalSeconds: number;
+  /** Times they downloaded their gift ads. */
+  downloads: number;
+  /** What they looked at and tapped, already in plain words. */
+  seen: string[];
+  tapped: string[];
   objection: string | null;
   visitRequest: { day: string | null; slot: string | null } | null;
   claimClicked: boolean;

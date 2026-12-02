@@ -149,7 +149,12 @@ export function SweepCard({ lead, next, pace, onSend, onSkip, onPhoneChanged }: 
         </div>
       ) : null}
 
-      {draft && showAds ? <AdImagesStrip urlFor={(kind, version) => leadAdImageUrl(lead.id, kind, version)} onNext={() => nextLeadAdBackground(lead.id)} shareLater /> : null}
+      {draft && showAds ? (
+        <div className="grid gap-2">
+          <p className="text-xs font-semibold text-muted-foreground">Lo que va a ver al abrir su página</p>
+          <AdImagesStrip urlFor={(kind, version) => leadAdImageUrl(lead.id, kind, version)} onNext={() => nextLeadAdBackground(lead.id)} shareLater />
+        </div>
+      ) : null}
 
       <div className="sticky bottom-0 -mx-4 grid gap-1 border-t border-border-soft bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:border-0 sm:p-0">
         {composer.waLink ? (
@@ -175,7 +180,7 @@ export function SweepCard({ lead, next, pace, onSend, onSkip, onPhoneChanged }: 
           <SkipForward className="h-4 w-4" aria-hidden />Saltar por ahora
         </button>
         {wait > 0 ? <p className="text-center text-xs text-muted-foreground">Un minuto entre mensajes: así WhatsApp no restringe tu número.</p> : null}
-        {next ? <p className="truncate text-center text-xs text-muted-foreground">Sigue: <span className="font-semibold text-foreground">{formatBusinessName(next.business_name)}</span></p> : null}
+        {next ? <p className="truncate text-center text-xs text-muted-foreground lg:hidden">Sigue: <span className="font-semibold text-foreground">{formatBusinessName(next.business_name)}</span></p> : null}
         <p className="hidden text-center text-xs text-muted-foreground md:block">Teclas: W enviar · S saltar</p>
       </div>
 

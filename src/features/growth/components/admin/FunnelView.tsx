@@ -106,7 +106,7 @@ export function FunnelView() {
         {field.by_member.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <thead className="text-xs font-bold text-muted-foreground">
                 <tr><th className="py-2">Persona</th><th>Su volante abre</th><th>Visitas</th><th>Escanearon</th><th>Registros</th></tr>
               </thead>
               <tbody className="divide-y divide-border-soft">
@@ -159,7 +159,7 @@ export function FunnelView() {
         {report.by_giro.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <thead className="text-xs font-bold text-muted-foreground">
                 <tr><th className="py-2">Giro</th><th>Contactados</th><th>Respondió</th><th>Vio su tienda</th><th>Registró</th><th /></tr>
               </thead>
               <tbody className="divide-y divide-border-soft">
@@ -198,7 +198,7 @@ export function FunnelView() {
         {report.by_template.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <thead className="text-xs font-bold text-muted-foreground">
                 <tr><th className="py-2">Mensaje</th><th>Enviados</th><th>Respondieron</th><th>Rechazos</th><th>Registros</th></tr>
               </thead>
               <tbody className="divide-y divide-border-soft">

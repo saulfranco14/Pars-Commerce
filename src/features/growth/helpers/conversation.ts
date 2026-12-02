@@ -1,7 +1,7 @@
 import type { ConversationFilter, ConversationItem } from "@/features/growth/interfaces/conversation";
 import type { LeadEvent } from "@/features/growth/interfaces/lead";
 
-const STORE_EVENTS = new Set(["para_viewed", "para_left", "para_seconds", "claim_clicked", "help_clicked", "objection_chosen", "visit_requested"]);
+const STORE_EVENTS = new Set(["para_viewed", "para_left", "para_seconds", "ads_downloaded", "ads_shared", "zone_opened", "ad_edited", "signup_started", "claim_clicked", "help_clicked", "objection_chosen", "visit_requested"]);
 const MESSAGE_EVENTS = new Set(["whatsapp_sent", "email_sent", "whatsapp_replied", "email_replied", "whatsapp_no_answer", "email_no_answer", "no_whatsapp", "wrong_number", "email_bounced"]);
 
 /** Turns the event log into a conversation: what we sent, what they answered, and what happened around it. */

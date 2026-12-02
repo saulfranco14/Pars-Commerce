@@ -24,7 +24,7 @@ export function LeadActionsSheet({ isOpen, busy, groups, onClose, onPick }: Lead
       <div className="grid gap-4">
         {groups.filter((group) => group.actions.length).map((group) => (
           <section key={group.title} className="grid gap-1.5">
-            <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{group.title}</h3>
+            <h3 className="text-xs font-bold text-muted-foreground">{group.title}</h3>
             <ul className="divide-y divide-border-soft overflow-hidden rounded-xl border border-border">
               {group.actions.map((action) => {
                 const Icon = LEAD_ACTION_ICON[action];

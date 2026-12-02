@@ -158,7 +158,7 @@ export const DAY_GUIDE = [
 export const TEAM_RULES = [
   "Quien le escribe primero a un negocio, o lo da de alta, se queda con él. Nadie más puede escribirle.",
   "Un teléfono o correo no se puede registrar dos veces: si ya existe, te decimos quién lo trabaja.",
-  "Tlaco nunca manda WhatsApp solo: tú lo envías desde tu celular. El primero solo pide permiso; la página va cuando contesten que sí.",
+  "Tlaco nunca manda WhatsApp solo: tú lo envías desde tu celular. El primero lleva su página para que vea y descargue sus anuncios.",
   "Quien no contesta en 7 días pasa solo a «Sin respuesta»: nadie recibe un segundo WhatsApp en frío.",
   "«No le interesa» lo da de baja en todos los canales y para todo el equipo.",
   "El coordinador puede reasignar negocios y ver el trabajo de todos.",
