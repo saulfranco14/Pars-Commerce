@@ -12,13 +12,6 @@ export interface ColdLead {
   owner_name: string | null;
 }
 
-export interface ColdLeadsSheetProps {
-  isOpen: boolean;
-  onClose: () => void;
-  /** Coordinators looking at the team see everyone's; otherwise only one's own. */
-  owner?: string;
-}
-
 export interface DropLeadSheetProps {
   isOpen: boolean;
   businessName: string;

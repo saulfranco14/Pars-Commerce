@@ -1,6 +1,6 @@
 import { sortByUrgency } from "@/features/growth/helpers/leadPipeline";
 
-import type { FollowUpList, GrowthLead, LeadBoard } from "@/features/growth/interfaces/lead";
+import type { DueGroups, FollowUpList, GrowthLead, LeadBoard } from "@/features/growth/interfaces/lead";
 
 /** The leads a follow-up list shows: «Para hoy» comes whole from the server, the rest from the board columns. */
 export function followUpListLeads(board: LeadBoard, list: FollowUpList, now: Date = new Date()): GrowthLead[] {
@@ -24,4 +24,22 @@ export function followUpListCounts(board: LeadBoard, searching: boolean): Record
     todos: Object.values(stages).reduce((sum, value) => sum + value, 0),
     ...stages,
   };
+}
+
+/**
+ * «Para hoy» by what to do: answer whoever replied, call or visit whoever opened their page, call flyers and visits
+ * that will think it over, go to today's appointments; anything else last.
+ */
+export function groupDueLeads(leads: GrowthLead[]): DueGroups {
+  const groups: DueGroups = { replied: [], opened: [], field: [], visits: [], rest: [] };
+  for (const lead of leads) {
+    if (lead.stage === "cita") groups.visits.push(lead);
+    else if (lead.next_step === "llamada" || lead.visit_status === "interesado" || lead.visit_status === "no_estaba") groups.field.push(lead);
+    else if (lead.stage === "conversando") groups.replied.push(lead);
+    else if (lead.stage === "caliente") groups.opened.push(lead);
+    else groups.rest.push(lead);
+  }
+  // «Abrieron su página»: the most recent first, it is the warmest.
+  groups.opened.sort((a, b) => Date.parse(b.last_activity_at ?? "") - Date.parse(a.last_activity_at ?? ""));
+  return groups;
 }

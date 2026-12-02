@@ -1,5 +1,7 @@
 import { FOLLOW_UP_DAYS, SWEEP_BATCH, SWEEP_RESERVE_MINUTES } from "@/features/growth/constants/sweep";
 import { internalError, rpcError } from "@/features/growth/services/growthDb";
+import { loadWhatsappPaceInput, mexicoMidnightIso } from "@/features/growth/services/whatsappPaceService";
+import { whatsappPace } from "@/features/growth/helpers/whatsappPace";
 
 import type { GrowthDb } from "@/features/growth/services/growthDb";
 import type { GrowthActor } from "@/features/growth/interfaces/member";
@@ -7,12 +9,6 @@ import type { SweepBatch, SweepFilters, SweepLead, SweepToday } from "@/features
 import type { ServiceResult } from "@/features/qr/services/tablePaymentService";
 
 const SWEEP_COLUMNS = "id, business_name, giro, municipio, colonia, address, phone_e164, lat, lng, stage, whatsapp_attempts, last_whatsapp_at";
-
-// Mexico City has no DST since 2022, so its midnight is always 06:00 UTC.
-function mexicoMidnightIso(now: Date): string {
-  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City" }).format(now);
-  return new Date(`${day}T00:00:00-06:00`).toISOString();
-}
 
 /** Cards this person's sweep (or Telegram /lote) already set aside, still unmarked and still matching the kind. */
 async function reservedCards(db: GrowthDb, actor: GrowthActor, filters: SweepFilters, exclude: string[], limit: number) {
@@ -54,11 +50,14 @@ async function todayTally(db: GrowthDb, actor: GrowthActor): Promise<SweepToday>
  * `exclude` holds cards whose outcome is still being saved.
  */
 export async function loadSweep(db: GrowthDb, actor: GrowthActor, filters: SweepFilters, exclude: string[]): Promise<ServiceResult<SweepBatch>> {
+  const pace = await loadWhatsappPaceInput(db, actor);
+  // Paused or at a cap: nothing new is set aside, the cards already held wait on screen.
+  const blocked = whatsappPace(pace).blocked !== null;
   const { data: held, error } = await reservedCards(db, actor, filters, exclude, SWEEP_BATCH);
   if (error) return internalError(error.message);
   const queue = (held ?? []) as SweepLead[];
 
-  if (queue.length < SWEEP_BATCH) {
+  if (!blocked && queue.length < SWEEP_BATCH) {
     const { data: fresh, error: reserveError } = await db.rpc("growth_reserve_batch", {
       p_kind: filters.kind,
       p_municipio: filters.municipio ?? null,
@@ -85,5 +84,5 @@ export async function loadSweep(db: GrowthDb, actor: GrowthActor, filters: Sweep
   ]);
   if (countError) return internalError(countError.message);
 
-  return { ok: true, data: { queue, remaining: Number(remaining ?? 0), today } };
+  return { ok: true, data: { queue, remaining: Number(remaining ?? 0), today, pace } };
 }

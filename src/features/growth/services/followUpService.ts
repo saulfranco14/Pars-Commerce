@@ -1,6 +1,7 @@
 import { mexicoDayStart } from "@/features/growth/helpers/leadPipeline";
 import { BOARD_COLUMNS, BOARD_COLUMN_LIMIT, BOARD_REGISTERED_DAYS, DUE_LIMIT } from "@/features/growth/constants/leadPipeline";
 import { internalError, rpcError } from "@/features/growth/services/growthDb";
+import { fieldDay } from "@/features/growth/services/fieldDayService";
 import { memberNames } from "@/features/growth/services/memberService";
 import { ACTIVATION_STAGES } from "@/features/growth/constants/activation";
 import { LEAD_COLUMNS, applyLeadSearch, withOwnerNames } from "@/features/growth/services/leadService";
@@ -22,6 +23,12 @@ export async function followUp(db: GrowthDb, actor: GrowthActor, leadId: string,
   });
   if (error) return rpcError(error.message);
   return { ok: true, data: data as GrowthLead };
+}
+
+/** No cron: opening Prospectos moves Tlaco prospects who waited 7 days without answering to «Sin respuesta». */
+async function expireWaiting(db: GrowthDb, actor: GrowthActor): Promise<void> {
+  const { error } = await db.rpc("growth_expire_waiting", { p_workspace_id: actor.workspaceId });
+  if (error) console.error("[growth] expire waiting", error.message);
 }
 
 /** Prospectors only see their own board; coordinators see everyone's or one person's. */
@@ -72,6 +79,7 @@ async function dueLeads(db: GrowthDb, actor: GrowthActor, zone: BoardZone): Prom
 
 /** One column per follow-up stage, most urgent first, plus everything due today. */
 export async function loadBoard(db: GrowthDb, actor: GrowthActor, zone: BoardZone): Promise<ServiceResult<LeadBoard>> {
+  await expireWaiting(db, actor);
   const counts = await pipelineCounts(db, actor, zone);
   if (!counts.ok) return counts;
   const [columns, due] = await Promise.all([
@@ -83,9 +91,13 @@ export async function loadBoard(db: GrowthDb, actor: GrowthActor, zone: BoardZon
 
 /** What this member should do today, over their own prospects. */
 export async function myDay(db: GrowthDb, actor: GrowthActor): Promise<ServiceResult<MyDay>> {
-  const { data, error } = await db.rpc("growth_my_day", { p_workspace_id: actor.workspaceId, p_actor_id: actor.userId });
+  await expireWaiting(db, actor);
+  const [{ data, error }, field] = await Promise.all([
+    db.rpc("growth_my_day", { p_workspace_id: actor.workspaceId, p_actor_id: actor.userId }),
+    fieldDay(db, actor),
+  ]);
   if (error) return rpcError(error.message);
-  return { ok: true, data: data as MyDay };
+  return { ok: true, data: { ...(data as MyDay), field } };
 }
 
 /** Registered prospects by how far their business got, so the team follows them until they sell. */

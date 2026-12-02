@@ -11,6 +11,7 @@ import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName
 
 import type { LastSent, SweepFilters, SweepLastAction, SweepLead, SweepOutcome, SweepToday } from "@/features/growth/interfaces/sweep";
 import type { SentWhatsapp } from "@/features/growth/interfaces/whatsapp";
+import type { WhatsappPaceInput } from "@/features/growth/interfaces/whatsappPace";
 
 const TODAY_FIELD: Record<SweepOutcome, keyof SweepToday> = {
   whatsapp_sent: "sent",
@@ -36,6 +37,7 @@ export function useWhatsappSweep() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [last, setLast] = useState<SweepLastAction | null>(null);
   const [lastSent, setLastSent] = useState<LastSent | null>(null);
+  const [paceInput, setPaceInput] = useState<WhatsappPaceInput | null>(null);
 
   const settling = useRef(new Set<string>());
   const filtersRef = useRef(filters);
@@ -51,6 +53,7 @@ export function useWhatsappSweep() {
       setQueue((current) => mergeSweepQueue(reset ? [] : current, batch.queue, settling.current));
       setRemaining(batch.remaining);
       setToday(batch.today);
+      setPaceInput(batch.pace);
       setError(null);
     } catch (err) {
       if (requested === filtersRef.current) setError(err instanceof Error ? err.message : "No pudimos traer los siguientes negocios.");
@@ -164,6 +167,7 @@ export function useWhatsappSweep() {
     clearActionError: () => setActionError(null),
     last,
     lastSent,
+    paceInput,
     dismissLastSent: () => {
       setLastSent(null);
       forgetLastSent();

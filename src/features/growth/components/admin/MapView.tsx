@@ -4,20 +4,22 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
-import { LocateFixed, MapPin, Search } from "lucide-react";
+import { Footprints, LocateFixed, MapPin, Search } from "lucide-react";
 
 import { useGrowthMe } from "@/features/growth/hooks/useGrowthMe";
 import { useProspectMap } from "@/features/growth/hooks/useProspectMap";
+import { useTodayRoute } from "@/features/growth/hooks/useTodayRoute";
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { Notification } from "@/components/ui/Notification";
-import { adminActionButtonPrimary, adminActionButtonSecondary } from "@/components/admin/actionButtonClasses";
+import { actionPair, adminActionButtonPrimary, adminActionButtonSecondary } from "@/components/admin/actionButtonClasses";
 
 import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName";
 import { MAP_NEUTRAL, MAP_SERIES, STAGE_MAP_GROUP } from "@/features/growth/constants/mapColors";
-import { leadPath } from "@/features/growth/constants/routes";
+import { leadPath, visitPath } from "@/features/growth/constants/routes";
 import { giroCopy } from "@/features/growth/constants/giroCopy";
 import { mapSearchKey } from "@/features/growth/services/growthClient";
+import { startQueue } from "@/features/growth/services/leadQueue";
 import { swrFetcher } from "@/lib/swrFetcher";
 
 import type { MapColorMode, MapLegendItem, MapPoint, MapViewProps } from "@/features/growth/interfaces/map";
@@ -51,6 +53,8 @@ function legend(points: MapPoint[], colorOf: (point: MapPoint) => string, labelO
 export function MapView({ giro, owner, people, q }: MapViewProps) {
   const { actor } = useGrowthMe();
   const map = useProspectMap({ giro, owner });
+  const route = useTodayRoute();
+  const routeOnMap = route.stops.flatMap((stop) => (stop.lat != null && stop.lng != null ? [{ id: stop.id, name: stop.name, lat: stop.lat, lng: stop.lng }] : []));
   const [mode, setMode] = useState<MapColorMode>("estado");
   const [focus, setFocus] = useState<MapPoint | null>(null);
   const term = q?.trim() ?? "";
@@ -104,7 +108,7 @@ export function MapView({ giro, owner, people, q }: MapViewProps) {
           </section>
         ) : null}
         <FilterTabs tabs={MODES} activeValue={mode} onTabChange={(value) => setMode(value as MapColorMode)} ariaLabel="Colorear por" />
-        <ProspectMap points={points} route={map.route} colorOf={colorOf} onBoundsChange={map.setBounds} focus={focus} />
+        <ProspectMap points={points} route={routeOnMap} colorOf={colorOf} onBoundsChange={map.setBounds} focus={focus} />
         <p className="text-xs text-muted-foreground">
           {map.result ? `Mostrando ${points.length.toLocaleString("es-MX")} de ${map.result.total.toLocaleString("es-MX")} negocios en esta zona; acerca el mapa para ver todos.` : "Cargando negocios…"}
         </p>
@@ -127,21 +131,25 @@ export function MapView({ giro, owner, people, q }: MapViewProps) {
         <section className="grid gap-2 rounded-2xl border border-border bg-surface p-3">
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Ruta de hoy</p>
-            <span className="text-xs text-muted-foreground">Los 8 más cercanos</span>
+            <span className="text-xs text-muted-foreground">{route.stops.length ? `${route.stops.length} paradas` : "Los 8 más cercanos"}</span>
           </div>
           {map.routeState === "error" && map.routeError ? <Notification tone="error" message={map.routeError} /> : null}
-          {map.route.length ? (
+          {route.stops.length ? (
             <>
               <ol className="grid gap-1 text-[13px]">
-                {map.route.map((stop, index) => (
+                {route.stops.map((stop, index) => (
                   <li key={stop.id} className="flex items-center gap-2">
                     <span className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-foreground text-[10px] font-bold text-background">{index + 1}</span>
-                    <Link href={leadPath(stop.id)} className="min-w-0 truncate font-semibold text-foreground hover:underline">{formatBusinessName(stop.business_name)}</Link>
-                    <span className="ml-auto shrink-0 tabular-nums text-xs text-muted-foreground">{Math.round(stop.distance_m)} m</span>
+                    <Link href={leadPath(stop.id)} className="min-w-0 truncate font-semibold text-foreground hover:underline">{stop.name}</Link>
                   </li>
                 ))}
               </ol>
-              <button type="button" onClick={map.clearRoute} className={adminActionButtonSecondary}>Quitar la ruta</button>
+              <div className={actionPair}>
+                <button type="button" onClick={route.clear} className={adminActionButtonSecondary}>Quitar</button>
+                <Link href={visitPath(route.stops[0].id)} onClick={() => startQueue("Ruta de hoy", route.stops.map((stop) => ({ id: stop.id, name: stop.name })))} className={adminActionButtonPrimary}>
+                  <Footprints className="h-4 w-4" aria-hidden />Empezar
+                </Link>
+              </div>
             </>
           ) : (
             <button type="button" disabled={map.routeState === "locating"} onClick={map.planRoute} className={adminActionButtonPrimary}>
@@ -150,7 +158,7 @@ export function MapView({ giro, owner, people, q }: MapViewProps) {
           )}
         </section>
 
-        {gaps.length && !map.route.length ? (
+        {gaps.length ? (
           <section className="grid gap-2 rounded-2xl border border-border bg-surface p-3">
             <div className="flex items-baseline justify-between gap-2">
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Colonias sin dueño</p>

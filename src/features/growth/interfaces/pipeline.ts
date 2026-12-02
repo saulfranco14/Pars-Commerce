@@ -19,5 +19,4 @@ export interface BoardLeadCardProps {
   showOwner?: boolean;
 }
 
-export type BoardLayout = "tablero" | "lista";
 

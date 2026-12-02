@@ -1,4 +1,4 @@
-import type { FollowUpList, GrowthLead, LeadBoard, LeadFilters, LeadView } from "@/features/growth/interfaces/lead";
+import type { FollowUpList, GrowthLead, LeadBoard, LeadFilters, LeadView, PipelineCounts } from "@/features/growth/interfaces/lead";
 import type { GrowthMember } from "@/features/growth/interfaces/member";
 
 export interface ProspectsToolbarProps {
@@ -17,9 +17,11 @@ export interface ProspectingGuideProps {
   onClose: () => void;
 }
 
-export interface TodayCardProps {
+export interface TodayStripProps {
   board?: LeadBoard;
   onList: (list: FollowUpList) => void;
+  /** No route yet: where to add stops (Prospectar or the map). */
+  onRoute: () => void;
 }
 
 export interface SectionCardItem {
@@ -60,8 +62,12 @@ export interface FollowUpViewProps {
   onOpen: (leads: GrowthLead[]) => void;
 }
 
+/** The one move a follow-up group offers on each row. */
+export type FollowUpRowAction = "reply" | "call_visit" | "call" | "directions";
+
 export interface FollowUpGroupProps {
-  tone: "danger" | "warning" | "neutral";
+  tone: "danger" | "warning" | "neutral" | "accent";
+  action?: FollowUpRowAction;
   title: string;
   total: number;
   hint: string;
@@ -79,6 +85,7 @@ export type AccordionOverrides = Record<string, boolean>;
 
 export interface FollowUpRowProps {
   lead: GrowthLead;
+  action?: FollowUpRowAction;
   now: Date;
   showOwner: boolean;
   viewerId: string | null;
@@ -96,4 +103,9 @@ export interface StageSheetProps {
 export interface ProspectsActionBarProps {
   onAdd: () => void;
   children: React.ReactNode;
+}
+
+export interface LeadsViewProps {
+  /** Stage totals for the tab labels; the list itself pages through the server. */
+  counts?: PipelineCounts;
 }

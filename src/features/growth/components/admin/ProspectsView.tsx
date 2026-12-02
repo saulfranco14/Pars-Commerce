@@ -21,7 +21,7 @@ import { ProspectsActionBar } from "@/features/growth/components/admin/Prospects
 import { ProspectsSkeleton } from "@/features/growth/components/admin/ProspectsSkeleton";
 import { ProspectsToolbar } from "@/features/growth/components/admin/ProspectsToolbar";
 import { SectionCards } from "@/features/growth/components/admin/SectionCards";
-import { TodayCard } from "@/features/growth/components/admin/TodayCard";
+import { TodayStrip } from "@/features/growth/components/admin/TodayStrip";
 
 import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName";
 import { leadFiltersQuery } from "@/features/growth/helpers/leadFiltersQuery";
@@ -43,7 +43,7 @@ const ActivationView = dynamic(() => import("@/features/growth/components/admin/
 const LeadsView = dynamic(() => import("@/features/growth/components/admin/LeadsView").then((mod) => mod.LeadsView), { loading: sectionLoading });
 const MapView = dynamic(() => import("@/features/growth/components/admin/MapView").then((mod) => mod.MapView), { loading: sectionLoading, ssr: false });
 
-/** Prospectos: «Tu día», the four sections as cards and the section's own work, with one main move per section. */
+/** Prospectos: «Tu día» as a strip, the four sections as cards and the section's own work at full width. */
 export function ProspectsView() {
   const { filters, search, setSearch, update, clear } = useProspectFilters();
   const { actor, isCoordinator } = useGrowthMe();
@@ -115,11 +115,9 @@ export function ProspectsView() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[19.5rem_minmax(0,1fr)] lg:items-start">
-        <aside className="min-w-0 lg:sticky lg:top-20">
-          <TodayCard board={board.data} onList={(value) => update({ vista: "seguimiento", lista: value })} />
-        </aside>
+      <TodayStrip board={board.data} onList={(value) => update({ vista: "seguimiento", lista: value })} onRoute={() => update({ vista: "contactar", stage: undefined, lista: undefined })} />
 
+      <div className="grid grid-cols-1 gap-4">
         <div className="grid min-w-0 gap-4">
           <SectionCards items={sections} active={vista} onSelect={(value) => update({ vista: value, stage: undefined, lista: undefined })} />
           <ProspectsToolbar filters={filters} search={search} onSearch={setSearch} onChange={update} onClear={clear} isCoordinator={isCoordinator} people={people} />
@@ -139,7 +137,7 @@ export function ProspectsView() {
             />
           ) : null}
           {vista === "activacion" ? <ActivationView owner={filters.owner} q={filters.q} showOwner={showOwner} /> : null}
-          {vista === "contactar" ? <LeadsView /> : null}
+          {vista === "contactar" ? <LeadsView counts={counts} /> : null}
           {vista === "mapa" ? <MapView giro={filters.giro} owner={filters.owner} people={team?.members ?? []} q={filters.q} /> : null}
         </div>
       </div>

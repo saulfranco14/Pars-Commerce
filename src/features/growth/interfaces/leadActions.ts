@@ -4,7 +4,7 @@ import type { GrowthMember } from "@/features/growth/interfaces/member";
 import type { ComposerOutcome, SentWhatsapp } from "@/features/growth/interfaces/whatsapp";
 
 /** Everything the lead page can do: the pipeline moves plus fixing its data and who works it. */
-export type LeadSheetAction = StageAction | "whatsapp" | "phone" | "giro" | "owner";
+export type LeadSheetAction = StageAction | "whatsapp" | "visit" | "phone" | "giro" | "owner";
 
 export interface LeadActionGroup {
   title: string;

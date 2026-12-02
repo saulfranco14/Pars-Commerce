@@ -2,7 +2,6 @@ import { apiFetch } from "@/services/apiFetch";
 import { leadFiltersQuery } from "@/features/growth/helpers/leadFiltersQuery";
 
 import type { AiDraft } from "@/features/growth/interfaces/aiDraft";
-import type { DropReason } from "@/features/growth/interfaces/cleanup";
 import type {
   BoardZone,
   FollowUpInput,
@@ -24,6 +23,7 @@ import type { MapQuery } from "@/features/growth/interfaces/map";
 import type { NearbyLead } from "@/features/growth/interfaces/lead";
 import type { AskTlacoInput, TlacoAnswer, TodayFacts, TodayPlanText } from "@/features/growth/interfaces/tlacoAi";
 import type { TestProspect } from "@/features/growth/interfaces/testProspect";
+import type { WhatsappPaceInput, WhatsappPauseChoice } from "@/features/growth/interfaces/whatsappPace";
 
 const BASE = "/api/growth";
 
@@ -172,11 +172,6 @@ export async function fetchNearby(lat: number, lng: number): Promise<NearbyLead[
   return (await apiFetch(`${BASE}/nearby?lat=${lat}&lng=${lng}`)) as NearbyLead[];
 }
 
-export const coldLeadsKey = (days: number, owner?: string) => `${BASE}/leads/cold?days=${days}${owner ? `&owner=${encodeURIComponent(owner)}` : ""}`;
-
-export async function dropLeads(leadIds: string[], reason: DropReason): Promise<{ dropped: number }> {
-  return (await apiFetch(`${BASE}/leads/drop`, { method: "POST", body: JSON.stringify({ leadIds, reason }) })) as { dropped: number };
-}
 
 /** A follow-up written by the AI from the lead's history; the operator reviews it before sending. */
 export async function fetchAiDraft(id: string): Promise<AiDraft> {
@@ -195,4 +190,10 @@ export async function askTlacoAi(input: AskTlacoInput): Promise<TlacoAnswer> {
 /** A fresh «Prueba de prospecto» of that giro; the previous test of the giro is erased. */
 export async function openTestProspect(giro: string): Promise<TestProspect> {
   return (await apiFetch(`${BASE}/test-prospect`, { method: "POST", body: JSON.stringify({ giro }) })) as TestProspect;
+}
+
+export const whatsappPaceKey = `${BASE}/whatsapp-pace`;
+
+export async function saveWhatsappPause(pause: WhatsappPauseChoice | null): Promise<WhatsappPaceInput> {
+  return (await apiFetch(whatsappPaceKey, { method: "POST", body: JSON.stringify({ pause }) })) as WhatsappPaceInput;
 }

@@ -15,6 +15,7 @@ import { LeadPhoneSheet } from "@/features/growth/components/admin/LeadPhoneShee
 import { AdImagesStrip } from "@/features/growth/components/ads/AdImagesStrip";
 
 import { buildMapsSearchLink } from "@/features/growth/helpers/buildWaLink";
+import { formatCountdown, secondsUntil } from "@/features/growth/helpers/whatsappPace";
 import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName";
 import { sameTabOnPhones } from "@/features/growth/helpers/openWhatsapp";
 import { giroCopy } from "@/features/growth/constants/giroCopy";
@@ -32,7 +33,7 @@ function typingTarget(target: EventTarget | null): boolean {
 }
 
 /** One business at a time: the message is ready, one tap sends it and the next one appears. */
-export function SweepCard({ lead, next, onSend, onSkip, onPhoneChanged }: SweepCardProps) {
+export function SweepCard({ lead, next, pace, onSend, onSkip, onPhoneChanged }: SweepCardProps) {
   const composer = useWhatsappDraft(lead.id);
   const { draft } = composer;
   const showAds = useGiftAdsVisible(draft?.step);
@@ -44,6 +45,8 @@ export function SweepCard({ lead, next, onSend, onSkip, onPhoneChanged }: SweepC
   const place = [lead.colonia ? formatBusinessName(lead.colonia) : null, zoneByMunicipio(lead.municipio)?.label ?? lead.municipio].filter(Boolean).join(", ");
   const variants = draft?.variants ?? [];
   const nextVariant = draft && variants.length > 1 ? variants[(variants.indexOf(draft.variant) + 1) % variants.length] : null;
+  const wait = secondsUntil(pace.waitUntil);
+  const holding = composer.aiBusy || wait > 0;
 
   useEffect(() => {
     if (next) prefetchWhatsappDraft(next.id);
@@ -57,7 +60,7 @@ export function SweepCard({ lead, next, onSend, onSkip, onPhoneChanged }: SweepC
     function onKey(event: KeyboardEvent) {
       if (editingPhone || event.metaKey || event.ctrlKey || event.altKey || typingTarget(event.target)) return;
       const key = event.key.toLowerCase();
-      if (key === "w" && composer.waLink) {
+      if (key === "w" && composer.waLink && !holding) {
         window.open(composer.waLink, "_blank", "noopener,noreferrer");
         onSend(composer.sent(), showAds);
       } else if (key === "s") onSkip();
@@ -66,7 +69,7 @@ export function SweepCard({ lead, next, onSend, onSkip, onPhoneChanged }: SweepC
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [composer, editingPhone, onSend, onSkip, showAds]);
+  }, [composer, editingPhone, holding, onSend, onSkip, showAds]);
 
   async function savePhone(phone: string): Promise<boolean> {
     setPhoneBusy(true);
@@ -154,23 +157,24 @@ export function SweepCard({ lead, next, onSend, onSkip, onPhoneChanged }: SweepC
             href={composer.waLink}
             target="_blank"
             rel="noopener noreferrer"
-            aria-disabled={composer.aiBusy}
+            aria-disabled={holding}
             onClick={(event) => {
-              if (composer.aiBusy) {
+              if (holding) {
                 event.preventDefault();
                 return;
               }
               send();
               sameTabOnPhones(event);
             }}
-            className={`${adminActionButtonPrimary} min-h-14 w-full text-base ${composer.aiBusy ? "pointer-events-none opacity-60" : ""}`}
+            className={`${adminActionButtonPrimary} min-h-14 w-full text-base tabular-nums ${holding ? "pointer-events-none opacity-60" : ""}`}
           >
-            <MessageCircle className="h-5 w-5" aria-hidden />Enviar por WhatsApp
+            <MessageCircle className="h-5 w-5" aria-hidden />{wait > 0 ? `Enviar en ${formatCountdown(wait)}` : "Enviar por WhatsApp"}
           </a>
         ) : null}
         <button type="button" onClick={onSkip} className={adminActionButtonText}>
           <SkipForward className="h-4 w-4" aria-hidden />Saltar por ahora
         </button>
+        {wait > 0 ? <p className="text-center text-xs text-muted-foreground">Un minuto entre mensajes: así WhatsApp no restringe tu número.</p> : null}
         {next ? <p className="truncate text-center text-xs text-muted-foreground">Sigue: <span className="font-semibold text-foreground">{formatBusinessName(next.business_name)}</span></p> : null}
         <p className="hidden text-center text-xs text-muted-foreground md:block">Teclas: W enviar · S saltar</p>
       </div>
