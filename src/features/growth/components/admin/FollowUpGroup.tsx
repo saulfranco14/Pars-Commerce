@@ -11,13 +11,14 @@ import { LIST_GROUP_PREVIEW } from "@/features/growth/constants/leadPipeline";
 import type { FollowUpGroupProps } from "@/features/growth/interfaces/prospects";
 
 const DOT: Record<FollowUpGroupProps["tone"], string> = {
+  accent: "bg-accent",
   danger: "bg-red-600",
   warning: "bg-amber-500",
   neutral: "bg-muted-foreground",
 };
 
-/** An accordion block of the list (Vencidos, Para hoy…): the header opens it, inside a few rows and the rest on demand. */
-export function FollowUpGroup({ tone, title, total, hint, leads, now, showOwner, viewerId, open, onToggle, onOpen }: FollowUpGroupProps) {
+/** An accordion block of the list (Respondieron, Abrieron su página…): the header opens it, inside a few rows and the rest on demand. */
+export function FollowUpGroup({ tone, action, title, total, hint, leads, now, showOwner, viewerId, open, onToggle, onOpen }: FollowUpGroupProps) {
   const [expanded, setExpanded] = useState(false);
   const bodyId = useId();
   if (!leads.length) return null;
@@ -34,13 +35,13 @@ export function FollowUpGroup({ tone, title, total, hint, leads, now, showOwner,
       >
         <span className={`h-2 w-2 rounded-full ${DOT[tone]}`} aria-hidden />
         <span className="truncate text-xs font-bold uppercase tracking-wider text-foreground">{title} · {total.toLocaleString("es-MX")}</span>
-        <span className="truncate text-xs text-muted-foreground">{hint}</span>
+        <span className="hidden truncate text-xs text-muted-foreground sm:inline">{hint}</span>
         <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       <div id={bodyId} className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div className="min-h-0 overflow-hidden" inert={!open}>
           <div className="divide-y divide-border-soft border-t border-border-soft">
-            {shown.map((lead) => <FollowUpRow key={lead.id} lead={lead} now={now} showOwner={showOwner} viewerId={viewerId} onOpen={onOpen} />)}
+            {shown.map((lead) => <FollowUpRow key={lead.id} lead={lead} action={action} now={now} showOwner={showOwner} viewerId={viewerId} onOpen={onOpen} />)}
           </div>
           {leads.length > shown.length ? (
             <div className="flex justify-center border-t border-border-soft">

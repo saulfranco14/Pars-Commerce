@@ -1567,6 +1567,8 @@ export type Database = {
           status: string
           user_id: string
           whatsapp_e164: string | null
+          whatsapp_paused_at: string | null
+          whatsapp_paused_until: string | null
           workspace_id: string
           zones: NonNullable<Json>
         }
@@ -1582,6 +1584,8 @@ export type Database = {
           status?: string
           user_id: string
           whatsapp_e164?: string | null
+          whatsapp_paused_at?: string | null
+          whatsapp_paused_until?: string | null
           workspace_id: string
           zones?: NonNullable<Json>
         }
@@ -1596,6 +1600,8 @@ export type Database = {
           status?: string
           user_id?: string
           whatsapp_e164?: string | null
+          whatsapp_paused_at?: string | null
+          whatsapp_paused_until?: string | null
           workspace_id?: string
           zones?: NonNullable<Json>
         }
@@ -9128,6 +9134,10 @@ export type Database = {
       growth_cron_tick: { Args: Record<PropertyKey, never>; Returns: number }
       growth_enroll_email_leads: {
         Args: { p_limit: number; p_workspace_id?: string }
+        Returns: number
+      }
+      growth_expire_waiting: {
+        Args: { p_days?: number; p_workspace_id: string }
         Returns: number
       }
       growth_follow_up: {

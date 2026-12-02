@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
 import useSWR from "swr";
 
+import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName";
 import { fetchNearby, mapKey } from "@/features/growth/services/growthClient";
+import { addToRoute, clearRoute } from "@/features/growth/services/todayRoute";
 import { swrFetcher } from "@/lib/swrFetcher";
 
-import type { NearbyLead } from "@/features/growth/interfaces/lead";
 import type { MapBounds, MapResult } from "@/features/growth/interfaces/map";
 
 /** The east of the State of Mexico, where the first prospects live. */
 export const INITIAL_BOUNDS: MapBounds = { minLat: 19.28, minLng: -99.11, maxLat: 19.66, maxLng: -98.66 };
 
-/** Points for the visible box (debounced while panning) and «Ruta de hoy» from the person's location. */
+/** Points for the visible box (debounced while panning); «Armar mi ruta» saves the 8 nearest as today's route. */
 export function useProspectMap(filters: { giro?: string; owner?: string }) {
   const [bounds, setBounds] = useState<MapBounds>(INITIAL_BOUNDS);
   const [settled, setSettled] = useState<MapBounds>(INITIAL_BOUNDS);
-  const [route, setRoute] = useState<NearbyLead[]>([]);
   const [routeState, setRouteState] = useState<"idle" | "locating" | "error">("idle");
   const [routeError, setRouteError] = useState<string | null>(null);
 
@@ -35,7 +35,9 @@ export function useProspectMap(filters: { giro?: string; owner?: string }) {
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         try {
-          setRoute(await fetchNearby(position.coords.latitude, position.coords.longitude));
+          const nearby = await fetchNearby(position.coords.latitude, position.coords.longitude);
+          clearRoute();
+          for (const lead of nearby) addToRoute({ id: lead.id, name: formatBusinessName(lead.business_name), lat: lead.lat, lng: lead.lng });
           setRouteState("idle");
         } catch (err) {
           setRouteState("error");
@@ -50,5 +52,5 @@ export function useProspectMap(filters: { giro?: string; owner?: string }) {
     );
   }
 
-  return { result: data, isLoading, setBounds, route, routeState, routeError, planRoute, clearRoute: () => setRoute([]) };
+  return { result: data, isLoading, setBounds, routeState, routeError, planRoute };
 }

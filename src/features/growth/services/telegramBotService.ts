@@ -14,6 +14,8 @@ import { chatActor, linkChat } from "@/features/growth/services/operatorService"
 import { getSettings, updateSettings } from "@/features/growth/services/settingsService";
 import { dayStats, registrationsText, startOfMexicoDay, statsText } from "@/features/growth/services/statsService";
 import { answerCallback, escapeHtml, replaceButtons, sendMessage } from "@/features/growth/services/telegramApi";
+import { whatsappBlock } from "@/features/growth/services/whatsappPaceService";
+import { whatsappBlockMessage } from "@/features/growth/helpers/whatsappPace";
 
 import type { GrowthDb } from "@/features/growth/services/growthDb";
 import type { GrowthLead, LeadOutcome, NearbyLead } from "@/features/growth/interfaces/lead";
@@ -152,6 +154,11 @@ async function giroPicker(chatId: number, zoneSlug: string) {
 }
 
 async function sendBatch(db: GrowthDb, actor: GrowthActor, chatId: number, kind: "whatsapp" | "seguimiento", zoneSlug?: string, giro?: string) {
+  const block = await whatsappBlock(db, actor);
+  if (block) {
+    await reply(chatId, whatsappBlockMessage(block));
+    return;
+  }
   const zone = zoneSlug ? zoneBySlug(zoneSlug) : undefined;
   const { data, error } = await db.rpc("growth_reserve_batch", {
     p_kind: kind,

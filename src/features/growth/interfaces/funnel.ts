@@ -29,6 +29,7 @@ export interface FunnelMemberRow {
 
 export interface FunnelReport {
   days: number;
+  field: FieldFunnel;
   contacted: number;
   valid_channel: number;
   replied: number;
@@ -43,4 +44,25 @@ export interface FunnelReport {
   by_template: FunnelTemplateRow[];
   by_giro: FunnelGiroRow[];
   by_member: FunnelMemberRow[];
+}
+
+export interface FieldFunnelMember {
+  user_id: string;
+  name: string;
+  /** What their flyer QR opens, so each person checks theirs is the one printed. */
+  flyer_link: string;
+  visits: number;
+  scans: number;
+  registered: number;
+}
+
+/** Flyers and visits in the period: from the street to a registration. */
+export interface FieldFunnel {
+  visits: number;
+  flyers_left: number;
+  scanned: number;
+  opened: number;
+  claimed: number;
+  registered: number;
+  by_member: FieldFunnelMember[];
 }

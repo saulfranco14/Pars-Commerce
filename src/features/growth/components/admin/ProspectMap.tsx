@@ -92,9 +92,9 @@ export default function ProspectMap({ points, route, colorOf, onBoundsChange, fo
         <CircleMarker key={`route-${stop.id}`} center={[stop.lat, stop.lng]} radius={11} pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#0f1c33", fillOpacity: 1 }}>
           <Tooltip permanent direction="center" className="border-0! bg-transparent! p-0! text-xs! font-bold! text-white! shadow-none!">{index + 1}</Tooltip>
           <Popup>
-            <strong>{index + 1}. {formatBusinessName(stop.business_name)}</strong>
+            <strong>{index + 1}. {stop.name}</strong>
             <br />
-            {Math.round(stop.distance_m)} m · <a href={leadPath(stop.id)}>Abrir su ficha</a>
+            <a href={leadPath(stop.id)}>Abrir su ficha</a>
           </Popup>
         </CircleMarker>
       ))}

@@ -14,6 +14,7 @@ import { isLeadLinkToken } from "@/features/growth/helpers/leadLinkToken";
 import { adBusinessName } from "@/features/growth/helpers/prospectAds";
 import { storePreviewFor } from "@/features/growth/helpers/flyer";
 import { FLYER_LEAD_SOURCE } from "@/features/growth/constants/flyer";
+import { VISIT_LINK_CHANNEL } from "@/features/growth/constants/visit";
 import { hashPreviewToken } from "@/features/preview/previewLinks";
 import { findLinkLead } from "@/features/growth/services/leadLinkService";
 import { growthDb, isGrowthEnabled } from "@/features/growth/services/growthDb";
@@ -68,7 +69,7 @@ async function loadOfferPage(db: GrowthDb, lead: { business_name: string; worksp
 }
 
 /** Tlaco's own prospects get their four gift ads, editable, plus how many of their giro are around them. */
-async function loadAdsPage(db: GrowthDb, lead: AdLead & { catalog_template_key: string | null; source: string | null }): Promise<ParaAdsPageData> {
+async function loadAdsPage(db: GrowthDb, lead: AdLead & { catalog_template_key: string | null; source: string | null }, linkChannel: string | null): Promise<ParaAdsPageData> {
   const test = lead.workspace_id === TEST_WORKSPACE_ID;
   const [source, zone, settings, owner] = await Promise.all([
     adSourceFor(db, lead),
@@ -91,7 +92,8 @@ async function loadAdsPage(db: GrowthDb, lead: AdLead & { catalog_template_key: 
     zone: zone ? { within500: zone.within500, plural: giroCopy(lead.giro).plural } : null,
     sender,
     helpUrl: helpNumber ? buildWaLink(`+${helpNumber}`, helpText) : null,
-    store: lead.source === FLYER_LEAD_SOURCE ? storePreviewFor(catalog?.key ?? null, displayName ?? lead.business_name) : null,
+    // A flyer or a visit promises «su tienda armada»: the page opens with it.
+    store: lead.source === FLYER_LEAD_SOURCE || linkChannel === VISIT_LINK_CHANNEL ? storePreviewFor(catalog?.key ?? null, displayName ?? lead.business_name) : null,
     prefill: {
       businessName: displayName ?? "",
       phone: lead.phone_e164?.slice(3) ?? "",
@@ -108,7 +110,7 @@ export async function loadParaPage(db: GrowthDb, token: string): Promise<ParaAds
   if (!lead) return null;
   const { data: workspace } = await db.from("growth_workspaces").select("name, tenant_id").eq("id", lead.workspace_id).maybeSingle();
   if (workspace?.tenant_id) return loadOfferPage(db, lead, workspace);
-  return loadAdsPage(db, lead as AdLead & { catalog_template_key: string | null; source: string | null });
+  return loadAdsPage(db, lead as AdLead & { catalog_template_key: string | null; source: string | null }, link.channel);
 }
 
 /** One load per request, shared by the page and its link-preview metadata. */

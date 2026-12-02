@@ -1,11 +1,12 @@
 import { TLACO_WORKSPACE_ID } from "@/features/growth/constants/workspace";
-import { FLYER_LEAD_SOURCE, FLYER_UNKNOWN_MUNICIPIO } from "@/features/growth/constants/flyer";
+import { FLYER_CALLBACK_DAYS, FLYER_LEAD_SOURCE, FLYER_UNKNOWN_MUNICIPIO } from "@/features/growth/constants/flyer";
 import { GIRO_COPY, giroCopy } from "@/features/growth/constants/giroCopy";
 import { flyerCode, parseFlyerCode } from "@/features/growth/helpers/flyer";
 import { createLeadLink } from "@/features/growth/services/leadLinkService";
 import { isGrowthEnabled } from "@/features/growth/services/growthDb";
 import { leadAlertTarget, notifyOperators } from "@/features/growth/services/operatorService";
 import { escapeHtml } from "@/features/growth/services/telegramApi";
+import { mexicoMorningPlus } from "@/features/growth/helpers/callback";
 import { normalizeMexicanPhone } from "@/lib/phone";
 
 import type { GrowthDb } from "@/features/growth/services/growthDb";
@@ -48,11 +49,15 @@ export async function startFromFlyer(db: GrowthDb, raw: unknown): Promise<Servic
   const { name, giro, phone, code } = parsed.data;
   const ownerId = await flyerOwner(db, code);
 
-  const { data: existing } = await db.from("growth_leads").select("id, workspace_id, owner_user_id").eq("phone_e164", phone).maybeSingle();
+  // Whoever scans and does not save gets a call in 3 days, never a cold WhatsApp.
+  const callback = { next_step: "llamada", next_step_at: mexicoMorningPlus(FLYER_CALLBACK_DAYS), next_step_note: "Escaneó el volante y no guardó" };
+  const { data: existing } = await db.from("growth_leads").select("id, workspace_id, owner_user_id, stage").eq("phone_e164", phone).maybeSingle();
   let leadId: string;
   if (existing && existing.workspace_id === TLACO_WORKSPACE_ID) {
     leadId = existing.id as string;
-    if (!existing.owner_user_id && ownerId) await db.from("growth_leads").update({ owner_user_id: ownerId }).eq("id", leadId);
+    const open = existing.stage !== "registrado" && existing.stage !== "descartado";
+    const patch = { ...(open ? callback : {}), ...(!existing.owner_user_id && ownerId ? { owner_user_id: ownerId } : {}) };
+    if (Object.keys(patch).length) await db.from("growth_leads").update(patch).eq("id", leadId);
   } else {
     const { data: lead, error } = await db
       .from("growth_leads")
@@ -66,6 +71,9 @@ export async function startFromFlyer(db: GrowthDb, raw: unknown): Promise<Servic
         source: FLYER_LEAD_SOURCE,
         source_detail: code,
         owner_user_id: ownerId,
+        // Already looking at their page: out of the cold-message sweep.
+        stage: "caliente",
+        ...callback,
       })
       .select("id")
       .single();

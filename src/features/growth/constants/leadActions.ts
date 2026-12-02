@@ -1,4 +1,4 @@
-import { BellRing, CalendarClock, CalendarX, MessageCircle, MessageSquareReply, NotebookPen, PauseCircle, Pencil, PlayCircle, Store, UserPlus, UserRound, UserX } from "lucide-react";
+import { BellRing, CalendarClock, CalendarX, Footprints, MessageCircle, MessageSquareReply, NotebookPen, PauseCircle, Pencil, PlayCircle, Store, UserPlus, UserRound, UserX } from "lucide-react";
 
 import { STAGE_ACTION_HINT, STAGE_ACTION_LABEL } from "@/features/growth/constants/leadPipeline";
 
@@ -17,6 +17,7 @@ export const LEAD_ACTION_ICON: Record<LeadSheetAction, LucideIcon> = {
   register: UserPlus,
   not_interested: UserX,
   whatsapp: MessageCircle,
+  visit: Footprints,
   phone: Pencil,
   giro: Store,
   owner: UserRound,
@@ -26,6 +27,7 @@ export const LEAD_ACTION_LABEL: Record<LeadSheetAction, string> = {
   ...STAGE_ACTION_LABEL,
   replied: "Ya respondió",
   whatsapp: "Escribirle por WhatsApp",
+  visit: "Estoy en su negocio",
   phone: "Corregir teléfono",
   giro: "Corregir giro",
   owner: "Cambiar quién lo trabaja",
@@ -44,6 +46,7 @@ export const LEAD_ACTION_HINT: Record<LeadSheetAction, string> = {
   ...STAGE_ACTION_HINT,
   replied: "Si te escribió algo, pégalo. Pasa a «Respondió» y te sugerimos qué contestarle.",
   whatsapp: "Abre el mensaje sugerido aquí mismo.",
+  visit: "Armas su tienda con él y la escanea de tu pantalla.",
   phone: "Si encontraste otro número, para que el WhatsApp salga bien.",
   giro: "Su «Para ti» muestra la tienda de ese giro.",
   owner: "Pásalo a otra persona del equipo.",

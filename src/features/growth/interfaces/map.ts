@@ -1,5 +1,5 @@
 import type { GrowthMember } from "@/features/growth/interfaces/member";
-import type { LeadStage, NearbyLead } from "@/features/growth/interfaces/lead";
+import type { LeadStage } from "@/features/growth/interfaces/lead";
 
 export interface MapPoint {
   id: string;
@@ -40,7 +40,8 @@ export interface MapBounds {
 
 export interface ProspectMapProps {
   points: MapPoint[];
-  route: NearbyLead[];
+  /** Today's route stops that have a location, in visiting order. */
+  route: Array<{ id: string; name: string; lat: number; lng: number }>;
   colorOf: (point: MapPoint) => string;
   onBoundsChange: (bounds: MapBounds) => void;
   /** A business picked in the search: the map flies to it and opens its card. */

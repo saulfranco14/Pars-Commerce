@@ -1,9 +1,9 @@
 import type { FollowUpList, LeadContactFilter, LeadFilters, LeadStageFilter, LeadView, NextChannel } from "@/features/growth/interfaces/lead";
 
-const STAGES: LeadStageFilter[] = ["activos", "hoy", "todos", "en_lote", "nuevo", "contactado", "conversando", "caliente", "cita", "registrado", "sin_respuesta", "descartado", "sin_contacto"];
+const STAGES: LeadStageFilter[] = ["activos", "hoy", "todos", "en_lote", "volantes", "nuevo", "contactado", "conversando", "caliente", "cita", "registrado", "sin_respuesta", "descartado", "sin_contacto"];
 const CHANNELS: NextChannel[] = ["whatsapp", "visita", "correo", "ninguno"];
 const CONTACTS: LeadContactFilter[] = ["whatsapp", "correo", "ambos", "sin"];
-const DEFAULT_STAGE: LeadStageFilter = "activos";
+const DEFAULT_STAGE: LeadStageFilter = "nuevo";
 const VIEWS: LeadView[] = ["seguimiento", "activacion", "contactar", "mapa"];
 const DEFAULT_VIEW: LeadView = "seguimiento";
 const LISTS: FollowUpList[] = ["hoy", "todos", "contactado", "caliente", "conversando", "cita", "registrado"];
