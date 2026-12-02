@@ -1,6 +1,6 @@
 import type { StatusTone } from "@/components/admin/StatusBadge";
 
-import type { EmailStatus, LeadStage, NextChannel, PhoneStatus, VisitStatus } from "@/features/growth/interfaces/lead";
+import type { EmailStatus, LeadStage, LeadStageFilter, NextChannel, PhoneStatus, VisitStatus } from "@/features/growth/interfaces/lead";
 
 export const LEAD_STAGE_META: Record<LeadStage, { label: string; tone: StatusTone }> = {
   nuevo: { label: "Por contactar", tone: "neutral" },
@@ -82,19 +82,23 @@ export const LEAD_EVENT_LABEL: Record<string, string> = {
   note_added: "Nota",
 };
 
-export const LEAD_STAGE_TABS = [
-  { value: "activos", label: "Por trabajar" },
-  { value: "hoy", label: "Para hoy" },
+/** «Prospectar»: one tab per thing to do, each with its one move; the rest under «Más». */
+export const LEAD_STAGE_TABS: Array<{ value: LeadStageFilter; label: string; hint: string }> = [
+  { value: "nuevo", label: "Por trabajar", hint: "Nadie los ha contactado." },
+  { value: "conversando", label: "Respondieron", hint: "Te contestaron: contéstales primero." },
+  { value: "caliente", label: "Vieron su página", hint: "Abrieron su página: llama o visita." },
+  { value: "volantes", label: "Volantes", hint: "Escanearon tu volante o los visitaste y lo van a pensar: llámales." },
+  { value: "cita", label: "Con cita", hint: "Visitas agendadas." },
+  { value: "contactado", label: "Esperando respuesta", hint: "Ya les escribiste. A los 7 días sin contestar pasan solos a «Sin respuesta»." },
+];
+
+export const LEAD_STAGE_MORE: Array<{ value: LeadStageFilter; label: string }> = [
   { value: "en_lote", label: "Apartados" },
-  { value: "contactado", label: "Contactados" },
-  { value: "caliente", label: "Vieron su tienda" },
-  { value: "conversando", label: "Respondieron" },
-  { value: "cita", label: "Con cita" },
-  { value: "registrado", label: "Registrados" },
   { value: "sin_respuesta", label: "Sin respuesta" },
   { value: "descartado", label: "Descartados" },
+  { value: "registrado", label: "Registrados" },
   { value: "todos", label: "Todos" },
-] as const;
+];
 
 export const CLOSED_STAGES = ["registrado", "descartado"] as const;
 

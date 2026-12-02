@@ -123,8 +123,11 @@ export async function listLeads(db: GrowthDb, actor: GrowthActor, filters: LeadF
   if (filters.giro) query = query.eq("giro", filters.giro);
   if (filters.stage === "en_lote") query = query.gt("reserved_until", new Date().toISOString()).neq("reserved_kind", SWEEP_SKIPPED_KIND);
   else if (filters.stage === "hoy") query = query.lt("next_step_at", daysFromToday(1, 0));
-  else if (filters.stage === "activos" || !filters.stage) query = query.not("stage", "in", `(${CLOSED_STAGES.join(",")})`);
-  else if (filters.stage !== "todos") query = query.eq("stage", filters.stage);
+  else if (filters.stage === "volantes") query = query.or("source.eq.volante,next_step.eq.llamada,visit_status.eq.interesado").not("stage", "in", `(${CLOSED_STAGES.join(",")})`);
+  // «Por trabajar» includes businesses without phone or email: they can still be visited.
+  else if (filters.stage === "nuevo") query = query.in("stage", ["nuevo", "sin_contacto"]);
+  else if (filters.stage === "activos") query = query.not("stage", "in", `(${CLOSED_STAGES.join(",")})`);
+  else if (filters.stage && filters.stage !== "todos") query = query.eq("stage", filters.stage);
   if (filters.contact === "whatsapp" || filters.contact === "ambos") query = query.not("phone_e164", "is", null);
   if (filters.contact === "correo" || filters.contact === "ambos") query = query.not("email", "is", null);
   if (filters.contact === "sin") query = query.is("phone_e164", null).is("email", null);

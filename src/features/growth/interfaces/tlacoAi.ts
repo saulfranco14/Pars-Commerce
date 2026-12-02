@@ -70,6 +70,8 @@ export interface TlacoAnswer {
 export interface TlacoAiCardProps {
   facts: TodayFacts | null;
   onStep: (action: TodayStepAction) => void;
+  /** Only the floating button and its sheet, for pages without room for the card. */
+  floatingOnly?: boolean;
 }
 
 export interface TlacoAiSheetProps {

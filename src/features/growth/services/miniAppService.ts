@@ -9,6 +9,8 @@ import { zoneCountsFor } from "@/features/growth/services/prospectAdsService";
 import { getSettings } from "@/features/growth/services/settingsService";
 import { prepareWhatsappMessage } from "@/features/growth/services/whatsappDraftService";
 
+import { whatsappBlock } from "@/features/growth/services/whatsappPaceService";
+import { whatsappBlockMessage } from "@/features/growth/helpers/whatsappPace";
 import type { GrowthDb } from "@/features/growth/services/growthDb";
 import type { GrowthLead, NearbyLead } from "@/features/growth/interfaces/lead";
 import type { GrowthActor } from "@/features/growth/interfaces/member";
@@ -78,6 +80,8 @@ export async function miniAppQueue(db: GrowthDb, actor: GrowthActor): Promise<Se
 export async function reserveMiniAppBatch(db: GrowthDb, actor: GrowthActor, input: { zone?: string | null; giro?: string | null }): Promise<ServiceResult<MiniAppQueue>> {
   const zone = input.zone ? zoneBySlug(input.zone) : undefined;
   const giro = input.giro && GIRO_KEYS.includes(input.giro) ? input.giro : null;
+  const block = await whatsappBlock(db, actor);
+  if (block) return { ok: false, error: { code: "conflict", message: whatsappBlockMessage(block) } };
   const { error } = await db.rpc("growth_reserve_batch", {
     p_kind: "whatsapp",
     p_municipio: zone?.municipio ?? null,

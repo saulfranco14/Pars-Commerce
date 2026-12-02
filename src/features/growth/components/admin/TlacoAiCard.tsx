@@ -27,7 +27,7 @@ function nowLabel(): string {
  * Tlaco IA above «Tu día»: four lines at most of what to do today, the rest in its sheet. It floats once scrolled away;
  * «Entendido» or ✕ leave only the floating button for the rest of the day.
  */
-export function TlacoAiCard({ facts, onStep }: TlacoAiCardProps) {
+export function TlacoAiCard({ facts, onStep, floatingOnly = false }: TlacoAiCardProps) {
   const { plan, text, fresh, writing, again } = useTodayPlan(facts);
   const { actor } = useGrowthMe();
   const isTlaco = !actor?.tenantId;
@@ -76,12 +76,12 @@ export function TlacoAiCard({ facts, onStep }: TlacoAiCardProps) {
   );
   const fab = (
     <TlacoAiFab
-      visible={topic === null && (placement === "floating" || !inView)}
+      visible={topic === null && (floatingOnly || placement === "floating" || !inView)}
       teaser={isTlaco ? "¿Dudas para activar? Pregúntame" : "Aquí está tu plan de hoy"}
       onOpen={() => setTopic(isTlaco ? "activar" : "hoy")}
     />
   );
-  if (placement === "floating") return <>{fab}{sheet}</>;
+  if (floatingOnly || placement === "floating") return <>{fab}{sheet}</>;
 
   return (
     <section ref={cardRef} className="grid gap-2.5 rounded-2xl border border-accent/30 bg-linear-to-b from-accent/10 to-surface to-60% p-3.5" aria-label="Tlaco IA" aria-busy={thinking}>

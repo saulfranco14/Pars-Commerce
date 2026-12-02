@@ -176,7 +176,8 @@ export type LeadContactFilter = "whatsapp" | "correo" | "ambos" | "sin";
  * `activos` = still worth working (default); `en_lote` = set aside by Telegram or a sweep and not marked yet;
  * `hoy` = next step due by the end of today.
  */
-export type LeadStageFilter = LeadStage | "activos" | "todos" | "en_lote" | "hoy";
+/** `volantes`: flyers scanned and visits waiting for a call. */
+export type LeadStageFilter = LeadStage | "activos" | "todos" | "en_lote" | "hoy" | "volantes";
 
 /** Prospectos has two halves: the daily follow-up board and the prospecting list. */
 export type LeadView = "seguimiento" | "activacion" | "contactar" | "mapa";
@@ -356,7 +357,24 @@ export interface LeadSummaryCardProps {
 }
 
 /** «Tu día»: counts for the signed-in member's own prospects (growth_my_day). */
+export interface DueGroups {
+  replied: GrowthLead[];
+  opened: GrowthLead[];
+  /** Flyers scanned and visits that will think it over: a call, not another WhatsApp. */
+  field: GrowthLead[];
+  visits: GrowthLead[];
+  rest: GrowthLead[];
+}
+
+export interface FieldDay {
+  visits: number;
+  scans: number;
+  registrations: number;
+}
+
 export interface MyDay {
+  /** Flyers and visits today (filled by the app, not by growth_my_day). */
+  field?: FieldDay;
   replied_due: number;
   hot_due: number;
   follow_ups_due: number;

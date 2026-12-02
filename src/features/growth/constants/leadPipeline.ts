@@ -16,7 +16,7 @@ export const BOARD_COLUMNS: BoardColumnKey[] = ["contactado", "caliente", "conve
 
 /** One line under each board column: what to do with the prospects in it. */
 export const BOARD_COLUMN_HINT: Record<BoardColumnKey, string> = {
-  contactado: "Ya le escribiste. Si no contesta en 3 días, toca seguimiento.",
+  contactado: "Ya le escribiste. Esperas su respuesta; a los 7 días sin contestar pasa a «Sin respuesta».",
   caliente: "Abrió su tienda. Es el mejor momento para escribirle.",
   conversando: "Te contestó. Resuelve su duda y ofrece alta o visita.",
   cita: "Visitas agendadas. El día de la cita aparece en «Tu día».",
@@ -70,10 +70,10 @@ export const LIST_GROUP_PREVIEW = 5;
 
 /** The «¿Qué negocios ver?» sheet: each follow-up list, what it holds. */
 export const FOLLOW_UP_LISTS: Array<{ value: FollowUpList; label: string; hint: string }> = [
-  { value: "hoy", label: "Para hoy", hint: "Vencidos y los que tocan hoy, lo más atrasado primero." },
+  { value: "hoy", label: "Para hoy", hint: "Quién respondió, quién abrió su página, volantes y visitas por llamar, y tus citas." },
   { value: "conversando", label: "Respondió", hint: BOARD_COLUMN_HINT.conversando },
   { value: "caliente", label: "Vio su tienda", hint: BOARD_COLUMN_HINT.caliente },
-  { value: "contactado", label: "Contactado", hint: BOARD_COLUMN_HINT.contactado },
+  { value: "contactado", label: "Esperando respuesta", hint: BOARD_COLUMN_HINT.contactado },
   { value: "cita", label: "Cita agendada", hint: BOARD_COLUMN_HINT.cita },
   { value: "registrado", label: "Registrado", hint: "Se registraron en los últimos 7 días: pásalos a Activación." },
   { value: "todos", label: "Todos", hint: "Todos los negocios en seguimiento, lo más urgente primero." },
@@ -142,22 +142,24 @@ export const PAUSE_PRESETS = [
 export const PROSPECT_VIEWS = [
   { value: "seguimiento", label: "Seguimiento", hint: "Los negocios a los que ya les escribiste, por etapa. Aquí trabajas el día a día." },
   { value: "activacion", label: "Activación", hint: "Los que ya se registraron: acompáñalos hasta que su tienda vende." },
-  { value: "contactar", label: "Prospectar", hint: "La lista completa de tu zona para mandar primeros mensajes y buscar a alguien." },
+  { value: "contactar", label: "Prospectar", hint: "Tu zona por pestañas: por trabajar, respondieron, vieron su página, volantes, citas y esperando respuesta." },
   { value: "mapa", label: "Mapa", hint: "Dónde está cada negocio y qué tan avanzado va; sirve para armar una ruta de visitas." },
 ] as const;
 
 /** «Cómo funciona» → the day, in the order «Tu día» shows it. */
 export const DAY_GUIDE = [
   { title: "Contesta a quien respondió", detail: "Son los más cerca de registrarse. Abre su ficha, lee lo que dijo y usa el mensaje sugerido." },
-  { title: "Escribe a quien le toca", detail: "Quien vio su tienda o lleva días sin contestar. La ficha te dice por qué y qué mandarle." },
-  { title: "Manda primeros mensajes", detail: "El barrido te da uno por uno los negocios de tu zona hasta llegar a tu meta del día." },
+  { title: "Llama o visita a quien abrió su página", detail: "También a quien escaneó tu volante o te dijo «lo voy a pensar»: una llamada a los 3 días, no otro WhatsApp." },
+  { title: "Visita tu ruta y reparte volantes", detail: "En el negocio, «Estoy en su negocio» arma su tienda con él y la escanea de tu pantalla." },
+  { title: "Manda primeros mensajes con calma", detail: "El barrido te da uno por uno, un minuto entre cada uno y máximo 20 al día, para que WhatsApp no restrinja tu número." },
 ];
 
 /** «Cómo funciona» → the rules everyone on the team shares. */
 export const TEAM_RULES = [
   "Quien le escribe primero a un negocio, o lo da de alta, se queda con él. Nadie más puede escribirle.",
   "Un teléfono o correo no se puede registrar dos veces: si ya existe, te decimos quién lo trabaja.",
-  "Tlaco nunca manda WhatsApp solo: tú lo envías desde tu celular y al regresar confirmas «Sí, enviado».",
+  "Tlaco nunca manda WhatsApp solo: tú lo envías desde tu celular. El primero solo pide permiso; la página va cuando contesten que sí.",
+  "Quien no contesta en 7 días pasa solo a «Sin respuesta»: nadie recibe un segundo WhatsApp en frío.",
   "«No le interesa» lo da de baja en todos los canales y para todo el equipo.",
   "El coordinador puede reasignar negocios y ver el trabajo de todos.",
 ];

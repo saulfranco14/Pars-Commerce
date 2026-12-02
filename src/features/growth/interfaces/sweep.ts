@@ -1,5 +1,6 @@
 import type { GrowthLead } from "@/features/growth/interfaces/lead";
 import type { SentWhatsapp } from "@/features/growth/interfaces/whatsapp";
+import type { WhatsappPace, WhatsappPaceInput } from "@/features/growth/interfaces/whatsappPace";
 
 /** Same kinds as growth_reserve_batch, so Telegram /lote and the sweep share reservations. */
 export type SweepKind = "whatsapp" | "seguimiento";
@@ -27,6 +28,7 @@ export interface SweepBatch {
   queue: SweepLead[];
   remaining: number;
   today: SweepToday;
+  pace: WhatsappPaceInput;
 }
 
 export interface SweepLastAction {
@@ -49,4 +51,6 @@ export interface SweepCardProps {
   onSend: (sent?: SentWhatsapp, withAds?: boolean) => void;
   onSkip: () => void;
   onPhoneChanged: (lead: SweepLead) => void;
+  /** Sending waits for the gap between messages and stops at a cap or a pause. */
+  pace: WhatsappPace;
 }

@@ -36,6 +36,7 @@ import { backToLeads } from "@/features/growth/services/leadsReturn";
 import { giroCopy } from "@/features/growth/constants/giroCopy";
 import { OPEN_STAGES, STAGE_ACTIONS } from "@/features/growth/constants/leadPipeline";
 import { zoneByMunicipio } from "@/features/growth/constants/zoneCopy";
+import { visitPath } from "@/features/growth/constants/routes";
 
 import type { StageAction } from "@/features/growth/constants/leadPipeline";
 import type { FollowUpAction } from "@/features/growth/interfaces/lead";
@@ -84,7 +85,7 @@ export function LeadDetailView({ id }: { id: string }) {
   const moves = canAct ? [...STAGE_ACTIONS[lead.stage], ...(paused ? (["resume"] as StageAction[]) : [])].filter((action) => canFollowUp(lead, action, now)) : [];
 
   const groups: LeadActionGroup[] = [
-    { title: "Con el negocio", actions: [...moves.filter((action) => action !== "register"), ...(canMessage && !showMessage ? (["whatsapp"] as LeadSheetAction[]) : [])] },
+    { title: "Con el negocio", actions: [...(canEdit && !actor?.tenantId ? (["visit"] as LeadSheetAction[]) : []), ...moves.filter((action) => action !== "register"), ...(canMessage && !showMessage ? (["whatsapp"] as LeadSheetAction[]) : [])] },
     { title: "Datos", actions: canEdit ? ["phone", "giro"] : [] },
     { title: "Quién lo trabaja", actions: canReassign ? ["owner"] : [] },
     { title: "Cerrar", actions: [...(moves.includes("register") ? (["register"] as LeadSheetAction[]) : []), ...(canAct && open ? (["not_interested"] as LeadSheetAction[]) : [])] },
@@ -103,6 +104,7 @@ export function LeadDetailView({ id }: { id: string }) {
     else if (action === "register") setRegistering(true);
     else if (action === "replied") setLoggingReply(true);
     else if (action === "whatsapp") setWantsMessage(true);
+    else if (action === "visit") router.push(visitPath(lead.id));
     else if (action === "phone") setEditingPhone(true);
     else if (action === "giro") setEditingGiro(true);
     else if (action === "owner") setEditingOwner(true);

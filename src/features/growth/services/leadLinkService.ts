@@ -74,14 +74,14 @@ export function leadLinkUrl(token: string, purpose: "para" | "baja"): string {
   return `${getPublicAppUrl()}/${purpose}/${token}`;
 }
 
-export async function findLinkLead(db: GrowthDb, token: string, purpose: "para" | "baja"): Promise<{ leadId: string; linkId: string } | null> {
+export async function findLinkLead(db: GrowthDb, token: string, purpose: "para" | "baja"): Promise<{ leadId: string; linkId: string; channel: string | null } | null> {
   if (!isLeadLinkToken(token)) return null;
   const { data } = await db
     .from("growth_lead_links")
-    .select("id, lead_id, expires_at, revoked_at")
+    .select("id, lead_id, channel, expires_at, revoked_at")
     .eq("token_hash", hashPreviewToken(token))
     .eq("purpose", purpose)
     .maybeSingle();
   if (!data || data.revoked_at || new Date(data.expires_at).getTime() <= Date.now()) return null;
-  return { leadId: data.lead_id as string, linkId: data.id as string };
+  return { leadId: data.lead_id as string, linkId: data.id as string, channel: (data.channel as string | null) ?? null };
 }

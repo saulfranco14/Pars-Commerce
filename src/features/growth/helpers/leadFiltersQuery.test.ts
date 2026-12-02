@@ -10,12 +10,13 @@ describe("lead filters in the URL", () => {
     expect(leadFiltersQuery({ lista: "hoy" })).toBe("");
     expect(leadFiltersQuery({ lista: "caliente" })).toBe("lista=caliente");
     expect(leadFiltersQuery({ vista: "contactar", stage: "hoy" })).toBe("vista=contactar&stage=hoy");
-    expect(leadFiltersQuery({ stage: "activos", page: 1 })).toBe("");
+    expect(leadFiltersQuery({ stage: "nuevo", page: 1 })).toBe("");
+    expect(leadFiltersQuery({ stage: "volantes" })).toBe("stage=volantes");
     expect(leadFiltersQuery({ stage: "todos" })).toBe("stage=todos");
   });
 
   it("ignores values it doesn't know", () => {
     const parsed = parseLeadFilters(new URLSearchParams("stage=hackeado&contact=x&page=-4"));
-    expect(parsed).toMatchObject({ stage: "activos", contact: undefined, page: 1 });
+    expect(parsed).toMatchObject({ stage: "nuevo", contact: undefined, page: 1 });
   });
 });

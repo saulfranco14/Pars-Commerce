@@ -59,6 +59,15 @@ export function FunnelView() {
     { label: "Registrados (motor)", value: report.registered_engine + report.registered_assisted },
   ];
   const max = Math.max(...steps.map((step) => step.value), 1);
+  const { field } = report;
+  const fieldSteps = [
+    { label: "Visitados", value: field.visits },
+    { label: "Escanearon el volante", value: field.scanned },
+    { label: "Abrieron su tienda", value: field.opened },
+    { label: "Tocaron «Guardar»", value: field.claimed },
+    { label: "Se registraron", value: field.registered },
+  ];
+  const fieldMax = Math.max(...fieldSteps.map((step) => step.value), 1);
   const drops = Object.entries(report.drop_reasons).filter(([, value]) => value > 0);
   const municipios = Object.entries(report.by_municipio);
 
@@ -74,9 +83,46 @@ export function FunnelView() {
         ]}
       />
 
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="grid content-start gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+          <h2 className="text-base font-bold text-foreground">WhatsApp</h2>
+          {steps.map((step) => <Bar key={step.label} label={step.label} value={step.value} max={max} />)}
+        </section>
+        <section className="grid content-start gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+          <div>
+            <h2 className="text-base font-bold text-foreground">Volantes y visitas</h2>
+            {field.flyers_left ? <p className="text-sm text-muted-foreground">{field.flyers_left} volantes dejados en visitas.</p> : null}
+          </div>
+          {fieldSteps.some((step) => step.value) ? (
+            fieldSteps.map((step) => <Bar key={step.label} label={step.label} value={step.value} max={fieldMax} />)
+          ) : (
+            <p className="text-sm text-muted-foreground">Se llena con la primera visita que registres o el primer volante que escaneen.</p>
+          )}
+        </section>
+      </div>
+
       <section className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
-        <h2 className="text-base font-bold text-foreground">Embudo</h2>
-        {steps.map((step) => <Bar key={step.label} label={step.label} value={step.value} max={max} />)}
+        <h2 className="text-base font-bold text-foreground">Volantes por persona</h2>
+        {field.by_member.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <tr><th className="py-2">Persona</th><th>Su volante abre</th><th>Visitas</th><th>Escanearon</th><th>Registros</th></tr>
+              </thead>
+              <tbody className="divide-y divide-border-soft">
+                {field.by_member.map((row) => (
+                  <tr key={row.user_id}>
+                    <td className="py-2 font-semibold text-foreground">{row.name}</td>
+                    <td className="text-muted-foreground">{row.flyer_link}</td>
+                    <td className="tabular-nums">{row.visits}</td>
+                    <td className="tabular-nums">{row.scans}</td>
+                    <td className="font-bold tabular-nums text-foreground">{row.registered}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="text-sm text-muted-foreground">Agrega a tu equipo para ver el volante de cada quien.</p>}
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
