@@ -44,7 +44,7 @@ export function ParaStoreView({ token, data }: ParaViewProps) {
         <div data-para-section="tienda" className="flex flex-1 flex-col px-4 pt-4">
           <section aria-label={star.name} className="grid gap-3 pb-4">
             {store.photoUrl ? (
-              <div className="relative h-44 overflow-hidden rounded-3xl bg-[#f3f3f5]"><GiroPhoto src={store.photoUrl} alt={star.name} /></div>
+              <div className="relative h-44 overflow-hidden rounded-3xl bg-[#f3f3f5]"><GiroPhoto src={store.photoUrl} alt={star.name} subject="product" /></div>
             ) : (
               <label className="grid gap-2 rounded-3xl bg-[#f3f3f5] p-5 text-xl font-extrabold tracking-tight">
                 ¿Qué es lo que más vende?
