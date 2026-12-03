@@ -5,6 +5,9 @@ import { useActiveTenant, usePermission } from "@/stores/useTenantStore";
 import { loadStudioSummary } from "../services/studioClientService";
 import { studioBusinessVisible } from "../helpers/visibility";
 import { STUDIO_GIFT_TLACOS, STUDIO_HOME_CARD_KEY } from "../constants/studio";
+import { prospectAdImageUrl, prospectWelcomeKey } from "@/features/growth/services/adsClient";
+import { swrFetcher } from "@/lib/swrFetcher";
+import type { ProspectWelcome } from "@/features/growth/interfaces/paraAds";
 import type { StudioHomeInvite } from "../interfaces/ui";
 
 const CLOSED_EVENT = "tlaco:studio-home-closed";
@@ -36,6 +39,12 @@ export function useStudioHomeInvite(): StudioHomeInvite {
     () => loadStudioSummary(tenant!.id),
     { revalidateOnFocus: false },
   );
+  // Same request as the welcome card, so SWR makes it once.
+  const gift = useSWR<ProspectWelcome>(
+    visible && !closed ? prospectWelcomeKey(tenant!.id) : null,
+    swrFetcher,
+    { shouldRetryOnError: false, revalidateOnFocus: false },
+  );
   const close = () => {
     try {
       localStorage.setItem(STUDIO_HOME_CARD_KEY, "1");
@@ -50,6 +59,10 @@ export function useStudioHomeInvite(): StudioHomeInvite {
     first: summary.data?.counts.designs === 0,
     tlacos: summary.data?.balance.available ?? STUDIO_GIFT_TLACOS,
     href: tenant ? `/dashboard/${tenant.slug}/studio` : "",
+    sampleUrl:
+      tenant && gift.data?.kinds?.includes("prod")
+        ? prospectAdImageUrl(tenant.id, "prod")
+        : null,
     close,
   };
 }

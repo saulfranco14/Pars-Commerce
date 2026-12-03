@@ -35,8 +35,8 @@ export function OfferWizard({ tenantId, businessType, promotionId, templateKey, 
       step={wizard.step}
       total={wizard.steps.length}
       canContinue={!wizard.submitting && wizard.stepKey !== "plantilla"}
-      nextLabel={isLast ? (wizard.submitting ? "Guardando…" : wizard.isEdit ? "Guardar cambios" : "Publicar") : "Continuar"}
-      backLabel={wizard.step === 0 ? "Salir" : "Anterior"}
+      nextLabel={isLast ? (wizard.submitting ? "Guardando…" : wizard.isEdit ? "Guardar" : "Publicar") : "Continuar"}
+      backLabel={wizard.step === 0 ? "Salir" : "Atrás"}
       closeLabel="Cerrar sin guardar"
       onBack={wizard.back}
       onNext={() => void wizard.next()}

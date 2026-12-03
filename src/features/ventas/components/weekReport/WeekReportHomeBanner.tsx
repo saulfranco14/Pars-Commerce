@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, FileBarChart, X } from "lucide-react";
+import { FileBarChart, X } from "lucide-react";
 
 import { useAccountNotice } from "@/features/ventas/hooks/useAccountNotice";
 import { useActiveTenant, usePermission } from "@/stores/useTenantStore";
@@ -41,27 +41,21 @@ function useReportInvite() {
 /** Business home, under the Studio invitation: the Monday report, until it is closed for good. */
 export function WeekReportHomeBanner() {
   const { tenant, notice } = useReportInvite();
-  if (notice.loading) return <Skeleton className="h-64 rounded-3xl sm:h-44" />;
+  if (notice.loading) return <Skeleton className="h-18.5 rounded-2xl" />;
   if (!notice.show || !tenant) return null;
   return (
-    <section aria-labelledby="week-report-banner" className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-accent to-blue-800 p-5 text-white shadow-lg sm:p-6">
-      <button type="button" onClick={() => void notice.close()} aria-label="Cerrar aviso del reporte del lunes" className="absolute top-3 right-3 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white">
-        <X className="h-5 w-5" aria-hidden />
-      </button>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-        <div className="min-w-0 flex-1 pr-10 sm:pr-0">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">
-            <CalendarCheck className="h-3.5 w-3.5" aria-hidden />
-            Nuevo · cada lunes
-          </span>
-          <h2 id="week-report-banner" className="mt-3 text-2xl font-bold tracking-tight text-balance">Su reporte de la semana ya está listo</h2>
-          <p className="mt-1.5 max-w-xl text-sm text-white/85 sm:text-base">Cuánto vendió, si abrió alguien cerca y por qué subió o bajó. En 4 pantallas, cada lunes a las 7:00.</p>
-        </div>
-        <Link href={reportHref(tenant.slug)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-6 text-base font-bold text-blue-700 shadow-md transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:mr-10 sm:w-auto">
-          Ver
-          <ArrowRight className="h-5 w-5" aria-hidden />
-        </Link>
+    <section aria-labelledby="week-report-banner" className="flex items-center gap-3 rounded-2xl border border-border bg-surface py-3.5 pl-4 pr-1.5 sm:pr-3">
+      <FileBarChart className="h-6.5 w-6.5 shrink-0 text-accent" aria-hidden />
+      <div className="min-w-0 flex-1 whitespace-nowrap">
+        <h2 id="week-report-banner" className="text-[17px] font-extrabold leading-snug text-foreground">Reporte listo</h2>
+        <p className="text-[15px] leading-snug text-muted-foreground">Cada lunes, 7:00</p>
       </div>
+      <Link href={reportHref(tenant.slug)} aria-label="Ver el reporte de la semana" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent/12 px-5 text-base font-extrabold text-accent-hover transition-colors hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-accent">
+        Ver
+      </Link>
+      <button type="button" onClick={() => void notice.close()} aria-label="Cerrar aviso del reporte del lunes" className="-ml-2 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-border-soft/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent">
+        <X className="h-4.5 w-4.5" aria-hidden />
+      </button>
     </section>
   );
 }

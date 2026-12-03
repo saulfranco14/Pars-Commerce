@@ -4,7 +4,6 @@ import {
   ClipboardList,
   Home,
   Inbox,
-  ListChecks,
   Menu,
   MoreHorizontal,
   Package,
@@ -20,7 +19,7 @@ import styles from "@/features/landing/components/hero/heroStage.module.css";
 
 import type { HeroScene } from "@/features/landing/interfaces/heroScene";
 
-/** Same tabs and bottom bar as the owner's «Mi trabajo» screen on mobile. */
+/** Same tabs and bottom bar as the owner's Recepción screen on mobile. */
 const TABS = [
   { label: "Recepción", icon: Inbox },
   { label: "Mis pedidos", icon: ClipboardList },
@@ -31,7 +30,6 @@ const TABS = [
 
 const NAV = [
   { label: "Inicio", icon: Home },
-  { label: "Mi trabajo", icon: ListChecks },
   { label: "Productos", icon: Package },
   { label: "Órdenes", icon: ClipboardList },
   { label: "Más", icon: MoreHorizontal },
@@ -116,13 +114,11 @@ export function HeroOwnerScreen({ scene }: { scene: HeroScene }) {
         <Group title="Asignados" count={2} />
       </div>
 
-      <nav className="mt-auto grid shrink-0 grid-cols-5 border-t border-slate-200 bg-white pb-4 pt-2" aria-hidden>
-        {NAV.map(({ label, icon: Icon }, i) => (
+      <nav className="mt-auto grid shrink-0 grid-cols-4 border-t border-slate-200 bg-white pb-4 pt-2" aria-hidden>
+        {NAV.map(({ label, icon: Icon }) => (
           <span
             key={label}
-            className={`flex flex-col items-center gap-0.5 text-[8px] font-semibold ${
-              i === 1 ? "text-accent" : "text-slate-500"
-            }`}
+            className="flex flex-col items-center gap-0.5 text-[8px] font-semibold text-slate-500"
           >
             <Icon className="h-4 w-4" aria-hidden />
             {label}
