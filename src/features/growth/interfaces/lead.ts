@@ -1,4 +1,5 @@
 import type { StatusTone } from "@/components/admin/StatusBadge";
+import type { StorePrefs } from "@/features/growth/interfaces/paraStore";
 import type { WhatsappSuggestion } from "@/features/growth/interfaces/whatsapp";
 
 export type LeadStage =
@@ -73,6 +74,11 @@ export interface GrowthLead {
   next_step_at: string | null;
   next_step_note: string | null;
   appointment_at: string | null;
+  /** How to recognize the place: between which streets, in front of what. */
+  reference: string | null;
+  /** Who to ask for. */
+  contact_name: string | null;
+  store_prefs?: StorePrefs;
   /** Last time the prospect opened its "Para ti" page; only the list fills it. */
   para_viewed_at?: string | null;
   /** Owner's display name; lists and the detail fill it. */
@@ -284,6 +290,10 @@ export interface NewLeadInput {
   colonia: string;
   source_detail: LeadSourceDetail;
   note: string;
+  address?: string;
+  /** Where the person is standing when they add it. */
+  lat?: number;
+  lng?: number;
 }
 
 /** Who already works a phone or an email; nothing else of that lead is shared. */
@@ -303,6 +313,8 @@ export type NewLeadResult =
 export interface NewLeadSheetProps {
   isOpen: boolean;
   onClose: () => void;
+  /** What was being searched for when it was not on the list. */
+  initialName?: string;
 }
 
 /** «Dar de alta su negocio»: the owner gets an email to create a password and enter. */
@@ -362,9 +374,6 @@ export interface LeadSummary {
   lastReply: string | null;
 }
 
-export interface LeadSummaryCardProps {
-  summary: LeadSummary;
-}
 
 /** «Tu día»: counts for the signed-in member's own prospects (growth_my_day). */
 export interface DueGroups {

@@ -22,6 +22,7 @@ import { ProspectsSkeleton } from "@/features/growth/components/admin/ProspectsS
 import { ProspectsToolbar } from "@/features/growth/components/admin/ProspectsToolbar";
 import { SectionCards } from "@/features/growth/components/admin/SectionCards";
 import { TodayStrip } from "@/features/growth/components/admin/TodayStrip";
+import { LeadSearch } from "@/features/growth/components/admin/search/LeadSearch";
 
 import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName";
 import { leadFiltersQuery } from "@/features/growth/helpers/leadFiltersQuery";
@@ -45,7 +46,7 @@ const MapView = dynamic(() => import("@/features/growth/components/admin/MapView
 
 /** Prospectos: «Tu día» as a strip, the four sections as cards and the section's own work at full width. */
 export function ProspectsView() {
-  const { filters, search, setSearch, update, clear } = useProspectFilters();
+  const { filters, update, clear } = useProspectFilters();
   const { actor, isCoordinator } = useGrowthMe();
   const { team } = useGrowthTeam(isCoordinator);
   const { data: day, error: dayError } = useMyDay();
@@ -100,8 +101,9 @@ export function ProspectsView() {
 
   return (
     <div className="page-enter grid grid-cols-1 gap-4">
-      <header className="flex items-center justify-between gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Prospectos</h1>
+        <LeadSearch className="order-last w-full lg:order-none lg:w-auto lg:flex-1" />
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 md:hidden">
             <button type="button" onClick={() => setHelpOpen(true)} aria-label="Ayuda" className={adminActionButtonIcon}><HelpCircle className="h-4.5 w-4.5" aria-hidden /></button>
@@ -120,7 +122,7 @@ export function ProspectsView() {
       <div className="grid grid-cols-1 gap-4">
         <div className="grid min-w-0 gap-4">
           <SectionCards items={sections} active={vista} onSelect={(value) => update({ vista: value, stage: undefined, lista: undefined })} />
-          <ProspectsToolbar filters={filters} search={search} onSearch={setSearch} onChange={update} onClear={clear} isCoordinator={isCoordinator} people={people} />
+          <ProspectsToolbar filters={filters} onChange={update} onClear={clear} isCoordinator={isCoordinator} people={people} />
 
           {vista === "seguimiento" ? (
             <FollowUpView
@@ -138,7 +140,7 @@ export function ProspectsView() {
           ) : null}
           {vista === "activacion" ? <ActivationView owner={filters.owner} q={filters.q} showOwner={showOwner} /> : null}
           {vista === "contactar" ? <LeadsView counts={counts} /> : null}
-          {vista === "mapa" ? <MapView giro={filters.giro} owner={filters.owner} people={team?.members ?? []} q={filters.q} /> : null}
+          {vista === "mapa" ? <MapView giro={filters.giro} owner={filters.owner} people={team?.members ?? []} /> : null}
         </div>
       </div>
 

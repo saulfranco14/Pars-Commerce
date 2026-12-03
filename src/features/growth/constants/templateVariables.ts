@@ -16,7 +16,7 @@ export const TEMPLATE_VARIABLES: Array<{ key: string; label: string }> = [
   { key: "giro_linea", label: "Qué trae su tienda de ejemplo" },
   { key: "giro_beneficio", label: "Beneficio del giro" },
   { key: "giro_pregunta", label: "Pregunta del giro" },
-  { key: "link", label: "Link a su «Para ti»" },
+  { key: "link", label: "Link a la página que elijas" },
   { key: "firma", label: "Firma" },
   { key: "nombre", label: "Nombre de quien escribe" },
   { key: "espacio", label: "Tu negocio (quien prospecta)" },
@@ -29,12 +29,12 @@ export const TEMPLATE_STEPS: Record<TemplateChannel, Array<{ value: TemplateStep
   whatsapp: [
     { value: "m1", label: "Primer mensaje" },
     { value: "seguimiento", label: "Seguimiento (día 3)" },
-    { value: "vio_tienda", label: "Vio su tienda y no contestó" },
+    { value: "vio_tienda", label: "Abrió sus anuncios y no contestó" },
     { value: "si", label: "Cuando responde" },
     { value: "objecion_costo", label: "Duda: ¿cuánto cuesta?" },
     { value: "objecion_tiempo", label: "Duda: no tengo tiempo" },
     { value: "objecion_duda", label: "Duda: no sé si me sirve" },
-    { value: "objecion_whatsapp", label: "Duda: ya vendo por WhatsApp" },
+    { value: "objecion_whatsapp", label: "Ya toma pedidos por WhatsApp" },
     { value: "visita_confirmar", label: "Pidió visita" },
     { value: "cita_recordatorio", label: "Recordatorio de cita" },
     { value: "post_visita", label: "Después de la visita" },
@@ -42,6 +42,10 @@ export const TEMPLATE_STEPS: Record<TemplateChannel, Array<{ value: TemplateStep
     { value: "activacion_tienda", label: "Activación: terminar su tienda" },
     { value: "activacion_mp", label: "Activación: conectar Mercado Pago" },
     { value: "activacion_venta", label: "Activación: primera venta" },
+    { value: "mandar_anuncios", label: "Mandarle sus anuncios" },
+    { value: "mandar_tienda", label: "Mandarle su tienda" },
+    { value: "mandar_visita", label: "Ofrecerle una visita" },
+    { value: "mandar_guardar", label: "Que guarde su tienda" },
   ],
   email: [
     { value: "d0", label: "Correo 1 · día 0" },
@@ -50,14 +54,27 @@ export const TEMPLATE_STEPS: Record<TemplateChannel, Array<{ value: TemplateStep
   ],
 };
 
-/** Messages that go out with the prospect's four gift ads. */
-export const AD_STEPS: WhatsappStep[] = ["m1", "si", "seguimiento", "ultimo"];
 
 /** Steps under a fair A/B test: variants split by lead, without leaning to the one that opens best. */
 export const EVEN_SPLIT_STEPS: TemplateStep[] = ["m1"];
 
 /** Steps that only make sense with the prospect's link in them. */
-export const STEPS_REQUIRING_LINK: TemplateStep[] = ["seguimiento", "si", "vio_tienda", "objecion_costo", "objecion_whatsapp", "post_visita", "ultimo", "d3", "d7"];
+export const STEPS_REQUIRING_LINK: TemplateStep[] = [
+  "seguimiento",
+  "si",
+  "vio_tienda",
+  "objecion_costo",
+  "objecion_tiempo",
+  "objecion_whatsapp",
+  "post_visita",
+  "ultimo",
+  "mandar_anuncios",
+  "mandar_tienda",
+  "mandar_visita",
+  "mandar_guardar",
+  "d3",
+  "d7",
+];
 
 export const WHATSAPP_STEPS: WhatsappStep[] = TEMPLATE_STEPS.whatsapp.map((option) => option.value as WhatsappStep);
 

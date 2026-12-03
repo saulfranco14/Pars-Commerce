@@ -54,7 +54,7 @@ export function FunnelView() {
     { label: "Contactados", value: report.contacted },
     { label: "Con canal válido", value: Math.max(0, report.valid_channel) },
     { label: "Respondieron", value: report.replied },
-    { label: "Abrieron su tienda", value: report.viewed },
+    { label: "Abrieron su página", value: report.viewed },
     { label: "Tocaron «Reclamar»", value: report.claimed },
     { label: "Registrados (motor)", value: report.registered_engine + report.registered_assisted },
   ];
@@ -63,7 +63,7 @@ export function FunnelView() {
   const fieldSteps = [
     { label: "Visitados", value: field.visits },
     { label: "Escanearon el volante", value: field.scanned },
-    { label: "Abrieron su tienda", value: field.opened },
+    { label: "Abrieron su página", value: field.opened },
     { label: "Tocaron «Guardar»", value: field.claimed },
     { label: "Se registraron", value: field.registered },
   ];
@@ -160,7 +160,7 @@ export function FunnelView() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="text-xs font-bold text-muted-foreground">
-                <tr><th className="py-2">Giro</th><th>Contactados</th><th>Respondió</th><th>Vio su tienda</th><th>Registró</th><th /></tr>
+                <tr><th className="py-2">Giro</th><th>Contactados</th><th>Respondió</th><th>Abrió su página</th><th>Registró</th><th /></tr>
               </thead>
               <tbody className="divide-y divide-border-soft">
                 {report.by_giro.map((row) => (

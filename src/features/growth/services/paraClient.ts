@@ -1,4 +1,7 @@
+import { apiFetch } from "@/services/apiFetch";
+
 import type { ParaEventInput, ParaLinkEvent } from "@/features/growth/interfaces/para";
+import type { VisitBookingInput } from "@/features/growth/interfaces/visitHours";
 
 const PROSPECT_KEY = "tlaco_prospect";
 
@@ -13,6 +16,18 @@ export function sendParaEvent(token: string, event: ParaLinkEvent, input: ParaEv
   }
   void fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => undefined);
 }
+
+const paraBase = (token: string) => `/api/growth/para/${encodeURIComponent(token)}`;
+
+export async function saveParaColor(token: string, color: string): Promise<void> {
+  await apiFetch(`${paraBase(token)}/store`, { method: "PATCH", body: JSON.stringify({ color }) });
+}
+
+export async function bookParaVisit(token: string, input: VisitBookingInput): Promise<{ at: string }> {
+  return (await apiFetch(`${paraBase(token)}/visit`, { method: "POST", body: JSON.stringify(input) })) as { at: string };
+}
+
+export const paraVisitCalendarUrl = (token: string) => `${paraBase(token)}/visit/calendario`;
 
 /** Backup for attribution when the ?prospecto= query gets lost on the way to /registro. */
 export function rememberProspect(token: string): void {

@@ -11,10 +11,11 @@ import type { AdContent } from "@/features/growth/interfaces/prospectAds";
 
 const FONT_DIR = join(process.cwd(), "src/features/growth/assets/fonts");
 const FONT_FAMILY = "Inter Tight";
+export const OG_FONT_FAMILY = FONT_FAMILY;
 
 let fonts: Promise<Array<{ name: string; data: Buffer; weight: 600 | 800; style: "normal" }>> | null = null;
 
-function loadFonts() {
+export function loadAdFonts() {
   fonts ??= Promise.all(
     ([600, 800] as const).map(async (weight) => ({ name: FONT_FAMILY, data: await readFile(join(FONT_DIR, `InterTight-${weight}.ttf`)), weight, style: "normal" as const })),
   ).catch((error) => {
@@ -29,7 +30,7 @@ export async function renderAdPng(ad: AdContent, options: { mark: boolean; fileN
   const image = new ImageResponse(<AdPoster ad={ad} width={AD_WIDTH} mark={options.mark} fontFamily={FONT_FAMILY} />, {
     width: AD_WIDTH,
     height: AD_HEIGHT,
-    fonts: await loadFonts(),
+    fonts: await loadAdFonts(),
     headers: {
       "Cache-Control": "private, no-store",
       ...(options.download ? { "Content-Disposition": `attachment; filename="${options.fileName}"` } : {}),
@@ -56,6 +57,6 @@ export async function renderAdCard(ad: AdContent, title: string, subtitle: strin
         </div>
       </div>
     ),
-    { width: 1200, height: 630, fonts: await loadFonts() },
+    { width: 1200, height: 630, fonts: await loadAdFonts() },
   );
 }

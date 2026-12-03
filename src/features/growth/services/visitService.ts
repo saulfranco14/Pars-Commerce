@@ -53,7 +53,7 @@ export async function showVisitStore(db: GrowthDb, actor: GrowthActor, leadId: s
 
   const token = await createLeadLink(db, { leadId, purpose: "para", channel: VISIT_LINK_CHANNEL, businessName: name });
   await db.from("growth_lead_events").insert({ lead_id: leadId, type: "visit_shown", actor: "operator", actor_user_id: actor.userId, payload: { giro } });
-  return { ok: true, data: { url: leadLinkUrl(token, "para") } };
+  return { ok: true, data: { url: leadLinkUrl(token, "para", "tienda") } };
 }
 
 type NextStep = { step: "llamada" | "visita"; note: string };
@@ -63,6 +63,7 @@ const RESULT_OUTCOME: Record<VisitResult, { outcome: LeadOutcome; revisitDays: n
   thinking: { outcome: "visit_interested", revisitDays: VISIT_CALLBACK_DAYS, next: { step: "llamada", note: "Escaneó en la visita y lo va a pensar" } },
   flyer_left: { outcome: "visit_interested", revisitDays: VISIT_CALLBACK_DAYS, next: { step: "llamada", note: "Le dejaste el volante" } },
   absent: { outcome: "visit_absent", revisitDays: VISIT_ABSENT_RETRY_DAYS, next: { step: "visita", note: "No estaba el dueño" } },
+  closed: { outcome: "visit_absent", revisitDays: VISIT_ABSENT_RETRY_DAYS, next: { step: "visita", note: "Estaba cerrado: ve a otra hora" } },
   not_interested: { outcome: "not_interested", revisitDays: null, next: null },
 };
 

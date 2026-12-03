@@ -5,9 +5,13 @@ import { useEffect } from "react";
 import { rememberProspect, sendParaEvent } from "@/features/growth/services/paraClient";
 
 import type { ParaAction, ParaSection } from "@/features/growth/interfaces/para";
+import type { ParaPage } from "@/features/growth/interfaces/paraPages";
 
-/** One «Para ti» visit: blocks seen, buttons and products tapped (data-para-* attributes), reported on leaving. */
-export function useParaSession(token: string): void {
+// Survives moving between the pages of one visit, so only the first one counts as opening the link.
+let openedToken: string | null = null;
+
+/** One «Para ti» page: blocks seen, buttons and products tapped (data-para-* attributes), reported on leaving. */
+export function useParaSession(token: string, page?: ParaPage): void {
   useEffect(() => {
     const startedAt = Date.now();
     const sections = new Set<ParaSection>();
@@ -16,11 +20,12 @@ export function useParaSession(token: string): void {
     let lastReport = "";
 
     rememberProspect(token);
-    sendParaEvent(token, "para_viewed");
+    sendParaEvent(token, openedToken === token ? "para_page" : "para_viewed", page ? { payload: { page } } : {});
+    openedToken = token;
 
     // A new report only when something changed, so coming back to the tab and leaving again stays quiet.
     const report = () => {
-      const payload = { sections: [...sections], actions: [...actions], items: [...items] };
+      const payload = { page, sections: [...sections], actions: [...actions], items: [...items] };
       const snapshot = JSON.stringify(payload);
       if (snapshot === lastReport) return;
       lastReport = snapshot;
@@ -68,5 +73,5 @@ export function useParaSession(token: string): void {
       // «Activar» is a client-side navigation: no pagehide, only this unmount. Skip dev's strict-mode remount.
       if (Date.now() - startedAt > 1000) report();
     };
-  }, [token]);
+  }, [token, page]);
 }

@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 
 import { validateTemplate } from "@/features/growth/helpers/validateTemplate";
+import { PARA_PAGE_LABEL } from "@/features/growth/constants/paraPages";
 import { TEMPLATE_STEPS } from "@/features/growth/constants/templateVariables";
-import { previewTemplate, saveTemplate, setTemplateStatus, templatesKey } from "@/features/growth/services/growthClient";
+import { previewTemplate, saveTemplate, setTemplatePage, setTemplateStatus, templatesKey } from "@/features/growth/services/growthClient";
 import { swrFetcher } from "@/lib/swrFetcher";
 
+import type { ParaPage } from "@/features/growth/interfaces/paraPages";
 import type { GrowthTemplate, TemplateChannel, TemplatePreview, TemplateStep, TemplateVariant } from "@/features/growth/interfaces/template";
 
 interface Selection {
@@ -17,6 +19,14 @@ interface Selection {
 
 const sameSlot = (template: GrowthTemplate, selection: Selection) =>
   template.channel === selection.channel && (template.giro ?? "") === selection.giro && template.step === selection.step && template.variant === selection.variant;
+
+const VARIANTS: TemplateVariant[] = ["A", "B", "C"];
+
+/** The variant that is really being sent in a slot, so the editor never opens on an empty one. */
+function liveVariant(templates: GrowthTemplate[], selection: Selection): TemplateVariant {
+  const live = VARIANTS.filter((variant) => templates.some((template) => sameSlot(template, { ...selection, variant }) && template.status === "active"));
+  return live.includes(selection.variant) ? selection.variant : live[0] ?? selection.variant;
+}
 
 export function useTemplateEditor() {
   const { data, error, isLoading, mutate } = useSWR<GrowthTemplate[]>(templatesKey, swrFetcher);
@@ -43,7 +53,12 @@ export function useTemplateEditor() {
     setPreview(null);
   }, [source?.id, source?.subject, source?.body]);
 
-  const draft = { ...selection, giro: selection.giro || null, subject: selection.channel === "email" ? subject : null, body };
+  useEffect(() => {
+    if (templates.length) setSelection((current) => ({ ...current, variant: liveVariant(templates, current) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the messages first arrive; later changes keep what is open.
+  }, [templates.length > 0]);
+
+  const draft = { ...selection, giro: selection.giro || null, subject: selection.channel === "email" ? subject : null, body, page: source?.page ?? null };
   const errors = body ? validateTemplate(draft) : [];
   const dirty = body !== (source?.body ?? "") || (selection.channel === "email" && subject !== (source?.subject ?? ""));
 
@@ -51,7 +66,7 @@ export function useTemplateEditor() {
     setSelection((current) => {
       const next = { ...current, ...patch };
       if (patch.channel && !TEMPLATE_STEPS[patch.channel].some((step) => step.value === next.step)) next.step = TEMPLATE_STEPS[patch.channel][0].value;
-      return next;
+      return patch.variant ? next : { ...next, variant: liveVariant(templates, next) };
     });
   }
 
@@ -81,6 +96,19 @@ export function useTemplateEditor() {
     }
   }
 
+  async function changePage(ids: string[], page: ParaPage) {
+    setBusy(true);
+    try {
+      await Promise.all(ids.map((id) => setTemplatePage(id, page)));
+      setNotice({ tone: "success", message: `Listo: ese mensaje ya lleva a «${PARA_PAGE_LABEL[page]}». Revisa que su texto hable de esa página.` });
+      await mutate();
+    } catch (err) {
+      setNotice({ tone: "error", message: err instanceof Error ? err.message : "No pudimos cambiar la página." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function toggleLive() {
     if (!live) return;
     setBusy(true);
@@ -96,7 +124,7 @@ export function useTemplateEditor() {
   }
 
   return {
-    error, isLoading, selection, select, subject, setSubject, body, setBody, insertVariable,
+    templates, changePage, error, isLoading, selection, select, subject, setSubject, body, setBody, insertVariable,
     versions, live, inherited, errors, dirty, preview, runPreview, save, toggleLive, busy, notice, clearNotice,
   };
 }

@@ -2,20 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-
-import { adminActionButtonIcon, adminActionButtonPrimary, adminActionButtonSecondary, adminActionButtonText } from "@/components/admin/actionButtonClasses";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { leadPath } from "@/features/growth/constants/routes";
-import { endQueue, readQueue } from "@/features/growth/services/leadQueue";
-import { backToLeads } from "@/features/growth/services/leadsReturn";
+import { readQueue } from "@/features/growth/services/leadQueue";
 
 import type { LeadQueue, LeadQueueBarProps } from "@/features/growth/interfaces/leadQueue";
 
-/** «Modo fila»: where this prospect sits in the list being worked and a one-tap «Siguiente». */
-export function LeadQueueBar({ leadId, done }: LeadQueueBarProps) {
-  const router = useRouter();
+const arrow = "inline-flex h-11 w-11 items-center justify-center rounded-xl text-foreground hover:bg-border-soft/60 focus-visible:outline-2 focus-visible:outline-accent";
+
+/** «1 de 8 para hoy» with arrows: the list being worked, without going back to it. Hidden when there is only one. */
+export function LeadQueueBar({ leadId, className = "" }: LeadQueueBarProps) {
   const [queue, setQueue] = useState<LeadQueue | null>(null);
 
   useEffect(() => {
@@ -23,42 +20,23 @@ export function LeadQueueBar({ leadId, done }: LeadQueueBarProps) {
   }, [leadId]);
 
   const index = queue ? queue.items.findIndex((item) => item.id === leadId) : -1;
-  if (!queue || index < 0) return null;
-
-  const total = queue.items.length;
+  if (!queue || index < 0 || queue.items.length < 2) return null;
   const previous = queue.items[index - 1];
   const next = queue.items[index + 1];
 
-  function leave() {
-    endQueue();
-    setQueue(null);
-  }
-
   return (
-    <section className="grid gap-2 rounded-2xl border border-border bg-surface p-3" aria-label="Modo fila">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground"><b className="text-foreground tabular-nums">{index + 1} de {total}</b> · {queue.label}</p>
-        <button type="button" onClick={leave} className={`${adminActionButtonText} min-h-9 px-2 text-xs`}><X className="h-3.5 w-3.5" aria-hidden />Salir de la fila</button>
-      </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-border-soft" aria-hidden>
-        <div className="h-full rounded-full bg-accent" style={{ width: `${((index + 1) / total) * 100}%` }} />
-      </div>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
-        {previous ? (
-          <Link href={leadPath(previous.id)} aria-label="Anterior" className={adminActionButtonIcon}><ChevronLeft className="h-4 w-4" aria-hidden /></Link>
-        ) : (
-          <button type="button" disabled aria-label="Anterior" className={adminActionButtonIcon}><ChevronLeft className="h-4 w-4" aria-hidden /></button>
-        )}
-        {next ? (
-          <Link href={leadPath(next.id)} className={`${done ? adminActionButtonPrimary : adminActionButtonSecondary} min-w-0`}>
-            <span className="truncate">{done ? "Listo. " : ""}Siguiente: {next.name}</span><ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
-          </Link>
-        ) : (
-          <button type="button" onClick={() => { leave(); backToLeads(router); }} className={done ? adminActionButtonPrimary : adminActionButtonSecondary}>
-            Terminaste la fila · Volver a la lista
-          </button>
-        )}
-      </div>
-    </section>
+    <nav aria-label={`Fila: ${queue.label}`} className={`flex min-h-12 items-center rounded-2xl md:border md:border-border md:bg-surface ${className}`}>
+      {previous ? (
+        <Link href={leadPath(previous.id)} aria-label={`Anterior: ${previous.name}`} className={`${arrow} hidden md:inline-flex`}><ChevronLeft className="h-4.5 w-4.5" aria-hidden /></Link>
+      ) : (
+        <span aria-hidden className={`${arrow} hidden opacity-30 md:inline-flex`}><ChevronLeft className="h-4.5 w-4.5" /></span>
+      )}
+      <span className="whitespace-nowrap px-1 text-sm text-muted-foreground"><b className="text-foreground tabular-nums">{index + 1} de {queue.items.length}</b> {queue.label.toLocaleLowerCase("es-MX")}</span>
+      {next ? (
+        <Link href={leadPath(next.id)} aria-label={`Siguiente: ${next.name}`} className={arrow}><ChevronRight className="h-4.5 w-4.5" aria-hidden /></Link>
+      ) : (
+        <span aria-hidden className={`${arrow} opacity-30`}><ChevronRight className="h-4.5 w-4.5" /></span>
+      )}
+    </nav>
   );
 }

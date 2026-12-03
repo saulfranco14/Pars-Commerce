@@ -1,4 +1,4 @@
-const PARA_LINK = /https?:\/\/[^\s]+?\/para\/[A-Za-z0-9_-]+/;
+const PARA_LINK = /https?:\/\/[^\s]+?\/para\/[A-Za-z0-9_-]+(?:\/[a-z]+)?/;
 const OG_IMAGE = /property="og:image" content="([^"]+)"/;
 const warmed = new Set<string>();
 

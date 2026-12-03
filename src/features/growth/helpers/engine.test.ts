@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildMapsLink, buildMapsSearchLink, buildWaLink } from "@/features/growth/helpers/buildWaLink";
+import { buildDirectionsLink, buildMapsSearchLink, buildWaLink } from "@/features/growth/helpers/buildWaLink";
 import { classifyReply, stripQuoted } from "@/features/growth/helpers/classifyReply";
 import { emailFooter, replySubject } from "@/features/growth/helpers/emailFooter";
 import { normalizeLead } from "@/features/growth/helpers/normalizeLead";
@@ -38,7 +38,7 @@ describe("warmupCap", () => {
 describe("links", () => {
   it("builds wa.me and Maps links", () => {
     expect(buildWaLink("+525511944269", "Hola, ¿es?")).toBe("https://wa.me/525511944269?text=Hola%2C%20%C2%BFes%3F");
-    expect(buildMapsLink(19.42, -98.95)).toBe("https://www.google.com/maps/search/?api=1&query=19.42,-98.95");
+    expect(buildDirectionsLink(19.42, -98.95)).toBe("https://www.google.com/maps/dir/?api=1&destination=19.42,-98.95");
     expect(buildMapsSearchLink({ business_name: "100% Frijolero", address: "Calle A Canutillo", colonia: null, municipio: "Ixtapaluca" }))
       .toBe("https://www.google.com/maps/search/?api=1&query=100%25%20Frijolero%2C%20Calle%20A%20Canutillo%2C%20Ixtapaluca%2C%20Estado%20de%20M%C3%A9xico");
   });

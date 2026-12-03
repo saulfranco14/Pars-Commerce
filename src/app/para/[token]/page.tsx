@@ -5,7 +5,8 @@ import { ParaAdsView } from "@/features/growth/components/para/ParaAdsView";
 import { ParaOffer } from "@/features/growth/components/para/ParaOffer";
 import { ParaTracker } from "@/features/growth/components/para/ParaTracker";
 
-import { getParaPage } from "@/features/growth/services/paraService";
+import { paraMetadata } from "@/features/growth/helpers/paraMetadata";
+import { getParaPage } from "@/features/growth/services/paraPageService";
 
 export const dynamic = "force-dynamic";
 
@@ -14,17 +15,10 @@ type ParaParams = { params: Promise<{ token: string }> };
 /** WhatsApp shows this card under the link, so it names the business instead of a generic title. */
 export async function generateMetadata({ params }: ParaParams): Promise<Metadata> {
   const data = await getParaPage((await params).token);
-  const robots = { index: false, follow: false };
-  if (!data) return { title: "Anuncios de regalo · Tlaco", robots };
-  if (data.kind === "offer") {
-    const title = `${data.workspaceName} · Propuesta para ${data.businessName}`;
-    const description = data.sender ? `${data.sender.name}, de ${data.workspaceName}, preparó esta propuesta para ${data.businessName}.` : data.title;
-    return { title, description, robots, openGraph: { title, description, siteName: data.workspaceName, type: "website" } };
-  }
-  const name = data.displayName ?? `su ${data.giroLabel.toLowerCase()}`;
-  const title = `Sus anuncios están listos · ${name}`;
-  const description = `${data.sender ? `${data.sender.firstName}, de Tlaco,` : "Tlaco"} le hizo 4 anuncios sin costo para su Estado de WhatsApp. Cámbieles el precio y descárguelos.`;
-  return { title, description, robots, openGraph: { title, description, siteName: "Tlaco", type: "website" } };
+  if (data?.kind !== "offer") return paraMetadata(data, "anuncios");
+  const title = `${data.workspaceName} · Propuesta para ${data.businessName}`;
+  const description = data.sender ? `${data.sender.name}, de ${data.workspaceName}, preparó esta propuesta para ${data.businessName}.` : data.title;
+  return { title, description, robots: { index: false, follow: false }, openGraph: { title, description, siteName: data.workspaceName, type: "website" } };
 }
 
 export default async function ParaPage({ params }: ParaParams) {

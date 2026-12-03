@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { createAccount } from "@/features/auth/services/signupClient";
 import { sendParaEvent } from "@/features/growth/services/paraClient";
@@ -11,15 +10,16 @@ import { createClient } from "@/lib/supabase/client";
 import { create as createTenant } from "@/services/tenantsService";
 
 import type { RegistrationIntent } from "@/features/auth/registrationIntent";
-import type { ParaAdsPageData, ParaSignupValues } from "@/features/growth/interfaces/paraAds";
+import type { ParaProspectData, ParaSignupValues, SavedStore } from "@/features/growth/interfaces/paraAds";
 
 /**
  * One step: account → session → business with the prospect's giro and catalog.
- * The token travels in the intent, so the registration is credited to whoever works the prospect.
+ * The token travels in the intent, so the registration is credited to whoever works the prospect and the store
+ * keeps the color and the price they chose.
  */
-export function useParaSignup(token: string, prefill: ParaAdsPageData["prefill"]) {
-  const router = useRouter();
+export function useParaSignup(token: string, prefill: ParaProspectData["prefill"]) {
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<SavedStore | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(values: ParaSignupValues) {
@@ -52,15 +52,15 @@ export function useParaSignup(token: string, prefill: ParaAdsPageData["prefill"]
         business_type: prefill.businessType,
         catalog_template_key: prefill.catalogKey ?? undefined,
         registration_intent: intent,
-      })) as { slug: string };
-      // Straight to the home, where its four ads wait without the mark; setting up the store can come later.
-      router.push(`/dashboard/${encodeURIComponent(tenant.slug)}`);
-      router.refresh();
+      })) as { id: string; slug: string; site_slug?: string | null };
+      setSaved({ tenantId: tenant.id, slug: tenant.slug, name, storeUrl: `${window.location.host.replace(/^www\./, "")}/sitio/${tenant.site_slug ?? tenant.slug}` });
+      window.scrollTo({ top: 0 });
     } catch (err) {
       setError(resolveUserError(err, "supabase"));
+    } finally {
       setSaving(false);
     }
   }
 
-  return { submit, saving, error, clearError: () => setError(null) };
+  return { submit, saving, saved, error, clearError: () => setError(null) };
 }

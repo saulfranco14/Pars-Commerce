@@ -2,12 +2,10 @@
 
 import { useGrowthMe } from "@/features/growth/hooks/useGrowthMe";
 
-import { AD_STEPS } from "@/features/growth/constants/templateVariables";
+import type { ParaPage } from "@/features/growth/interfaces/paraPages";
 
-import type { WhatsappStep } from "@/features/growth/interfaces/whatsapp";
-
-/** Gift ads are Tlaco's prospecting; a business prospecting with its own offer sends its page. */
-export function useGiftAdsVisible(step: WhatsappStep | null | undefined): boolean {
+/** The four gift ads go along only with the message that leads to them; the other pages are about something else. */
+export function useGiftAdsVisible(page: ParaPage | null | undefined): boolean {
   const { actor } = useGrowthMe();
-  return Boolean(actor && !actor.tenantId && step && AD_STEPS.includes(step));
+  return Boolean(actor && !actor.tenantId && page === "anuncios");
 }

@@ -16,8 +16,8 @@ function attempts(count: number): string {
 }
 
 /** The prospect's data and channel states in one open list; wrong data is fixed right on its row. */
-export function LeadDataCard({ lead, acquisition, ownerLabel, canEdit, canReassign, onAction }: LeadDataCardProps) {
-  const rows: Array<{ label: string; value: string; fix?: { action: LeadSheetAction; label: string } }> = [
+export function LeadDataCard({ lead, acquisition, ownerLabel, canEdit, canReassign, showPhotos, onAction }: LeadDataCardProps) {
+  const all: Array<{ label: string; value: string; fix?: { action: LeadSheetAction; label: string } }> = [
     { label: "Lo trabaja", value: ownerLabel, fix: canReassign ? { action: "owner", label: "Cambiar" } : undefined },
     {
       label: "WhatsApp",
@@ -25,11 +25,14 @@ export function LeadDataCard({ lead, acquisition, ownerLabel, canEdit, canReassi
       fix: canEdit ? { action: "phone", label: lead.phone_e164 ? "Corregir" : "Agregar" } : undefined,
     },
     { label: "Giro", value: giroCopy(lead.giro).label, fix: canEdit ? { action: "giro", label: "Corregir" } : undefined },
+    { label: "Fotos", value: lead.store_prefs?.photos === false ? "Sin foto, con su color" : "Las de su giro", fix: canEdit && showPhotos ? { action: "photos", label: lead.store_prefs?.photos === false ? "Con foto" : "Sin foto" } : undefined },
     { label: "Dirección", value: [lead.address, lead.colonia, zoneByMunicipio(lead.municipio)?.label ?? lead.municipio].filter(Boolean).join(", ") || "Sin dirección" },
     { label: "Correo", value: lead.email ? `${lead.email} · ${EMAIL_STATUS_LABEL[lead.email_status]}` : "Sin correo" },
     { label: "Sigue por", value: NEXT_CHANNEL_LABEL[lead.next_channel] },
     { label: "Visita", value: `${VISIT_STATUS_LABEL[lead.visit_status]}${attempts(lead.visit_attempts)}` },
   ];
+
+  const rows = all.filter((row) => showPhotos || row.label !== "Fotos");
 
   return (
     <section className="grid gap-2" aria-label="Datos">

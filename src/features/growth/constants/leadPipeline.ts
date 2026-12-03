@@ -6,7 +6,7 @@ export type PipelineStepKey = "por_contactar" | BoardColumnKey;
 export const PIPELINE_STEPS: Array<{ key: PipelineStepKey; label: string; stages: LeadStage[] }> = [
   { key: "por_contactar", label: "Por contactar", stages: ["nuevo", "sin_contacto"] },
   { key: "contactado", label: "Contactado", stages: ["contactado"] },
-  { key: "caliente", label: "Vio su tienda", stages: ["caliente"] },
+  { key: "caliente", label: "Abrió su página", stages: ["caliente"] },
   { key: "conversando", label: "Respondió", stages: ["conversando"] },
   { key: "cita", label: "Cita agendada", stages: ["cita"] },
   { key: "registrado", label: "Registrado", stages: ["registrado"] },
@@ -17,7 +17,7 @@ export const BOARD_COLUMNS: BoardColumnKey[] = ["contactado", "caliente", "conve
 /** One line under each board column: what to do with the prospects in it. */
 export const BOARD_COLUMN_HINT: Record<BoardColumnKey, string> = {
   contactado: "Ya le escribiste. Esperas su respuesta; a los 7 días sin contestar pasa a «Sin respuesta».",
-  caliente: "Abrió su tienda. Es el mejor momento para escribirle.",
+  caliente: "Abrió su página. Es el mejor momento para escribirle.",
   conversando: "Te contestó. Resuelve su duda y ofrece alta o visita.",
   cita: "Visitas agendadas. El día de la cita aparece en «Tu día».",
   registrado: "Ya tiene cuenta. Acompáñalo hasta que venda.",
@@ -35,11 +35,11 @@ export const PIPELINE_GUIDE = [
     label: "Contactado",
     means: "Ya le escribiste y no ha contestado.",
     todo: "Espera 3 días. Si no responde, el seguimiento aparece solo en «Tu día».",
-    moves: "Pasa solo a «Vio su tienda» si abre su enlace, o tú tocas «Marcar que respondió».",
+    moves: "Pasa solo a «Abrió su página» si abre su enlace, o tú tocas «Marcar que respondió».",
   },
   {
-    label: "Vio su tienda",
-    means: "Abrió el enlace de su tienda de muestra.",
+    label: "Abrió su página",
+    means: "Abrió alguna de las páginas que le mandaste.",
     todo: "Escríbele hoy: es cuando más interés tiene.",
     moves: "Toca «Marcar que respondió» cuando te conteste.",
   },
@@ -72,7 +72,7 @@ export const LIST_GROUP_PREVIEW = 5;
 export const FOLLOW_UP_LISTS: Array<{ value: FollowUpList; label: string; hint: string }> = [
   { value: "hoy", label: "Para hoy", hint: "Quién respondió, quién abrió su página, volantes y visitas por llamar, y tus citas." },
   { value: "conversando", label: "Respondió", hint: BOARD_COLUMN_HINT.conversando },
-  { value: "caliente", label: "Vio su tienda", hint: BOARD_COLUMN_HINT.caliente },
+  { value: "caliente", label: "Abrió su página", hint: BOARD_COLUMN_HINT.caliente },
   { value: "contactado", label: "Esperando respuesta", hint: BOARD_COLUMN_HINT.contactado },
   { value: "cita", label: "Cita agendada", hint: BOARD_COLUMN_HINT.cita },
   { value: "registrado", label: "Registrado", hint: "Se registraron en los últimos 7 días: pásalos a Activación." },

@@ -2,7 +2,7 @@ import { describeParaSession, sanitizeParaSession } from "@/features/growth/help
 
 import type { ConversationItem, HistoryDay, HistoryEntry, PageVisitLine } from "@/features/growth/interfaces/conversation";
 
-const PAGE_EVENTS = new Set(["para_viewed", "para_left", "para_seconds", "ads_downloaded", "ads_shared", "zone_opened", "ad_edited"]);
+const PAGE_EVENTS = new Set(["para_viewed", "para_page", "para_left", "para_seconds", "ads_downloaded", "ads_shared", "zone_opened", "ad_edited", "store_edited", "store_order"]);
 const ZONE = { timeZone: "America/Mexico_City" } as const;
 
 function dayKey(iso: string): string {
@@ -20,6 +20,7 @@ function addToPage(entry: PageEntry, item: ConversationItem, pending: { download
   const { event } = item;
   entry.lastAt = event.created_at;
   if (event.type === "para_viewed") entry.visits += 1;
+  else if (event.type === "store_order") entry.orders += 1;
   else if (event.type === "ads_downloaded") {
     entry.downloads += 1;
     pending.downloads += 1;
@@ -61,7 +62,7 @@ export function historyDays(items: ConversationItem[]): HistoryDay[] {
       continue;
     }
     if (!open) {
-      open = { kind: "page", id: item.event.id, visits: 0, seconds: 0, downloads: 0, edits: 0, lines: [], firstAt: item.event.created_at, lastAt: item.event.created_at };
+      open = { kind: "page", id: item.event.id, visits: 0, seconds: 0, downloads: 0, edits: 0, orders: 0, lines: [], firstAt: item.event.created_at, lastAt: item.event.created_at };
       day.entries.push(open);
     }
     addToPage(open, item, pending);
@@ -70,7 +71,8 @@ export function historyDays(items: ConversationItem[]): HistoryDay[] {
   for (const day of days) {
     for (const entry of day.entries) {
       if (entry.kind !== "page") continue;
-      entry.visits = Math.max(entry.visits, entry.lines.length, 1);
+      // One visit can go through several pages, so the pages it left do not count as visits.
+      entry.visits = Math.max(entry.visits, 1);
       entry.lines.reverse();
     }
     day.entries.reverse();
