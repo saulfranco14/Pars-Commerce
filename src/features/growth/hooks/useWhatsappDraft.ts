@@ -6,8 +6,9 @@ import { createWhatsappDraft, fetchAiDraft } from "@/features/growth/services/gr
 import { warmParaPreview } from "@/features/growth/services/paraPreviewClient";
 import { AI_TYPE_CHARS } from "@/features/growth/constants/aiWriting";
 
+import type { ParaPage } from "@/features/growth/interfaces/paraPages";
 import type { TemplateVariant } from "@/features/growth/interfaces/template";
-import type { SentWhatsapp, WhatsappDraft, WhatsappStep } from "@/features/growth/interfaces/whatsapp";
+import type { SentWhatsapp, WhatsappDraft, WhatsappDraftInput, WhatsappStep } from "@/features/growth/interfaces/whatsapp";
 
 /** Reveals the AI's text a few characters per frame, as if it were being written; instant with reduced motion. */
 function typeOut(body: string, setText: (text: string) => void): Promise<void> {
@@ -28,8 +29,8 @@ function typeOut(body: string, setText: (text: string) => void): Promise<void> {
 }
 
 /**
- * Loads the suggested message; the operator can edit it, and WhatsApp opens with exactly that text.
- * Picking another step or variant re-renders it with the lead's same "Para ti" link.
+ * Loads the suggested message and the page its link opens; the operator can edit it, and WhatsApp opens with
+ * exactly that text. Picking another step, variant or page brings the text written for it.
  */
 export function useWhatsappDraft(leadId: string) {
   const [draft, setDraft] = useState<WhatsappDraft | null>(null);
@@ -39,11 +40,11 @@ export function useWhatsappDraft(leadId: string) {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiWritten, setAiWritten] = useState(false);
 
-  const load = useCallback(async (selection: { step?: WhatsappStep; variant?: TemplateVariant } = {}) => {
+  const load = useCallback(async (selection: WhatsappDraftInput = {}) => {
     setLoading(true);
     setError(null);
     try {
-      const prefetched = !selection.step && !selection.variant ? takePrefetchedDraft(leadId) : null;
+      const prefetched = Object.keys(selection).length ? null : takePrefetchedDraft(leadId);
       const next = await (prefetched ?? createWhatsappDraft(leadId, selection));
       setDraft(next);
       setText(next.body);
@@ -72,9 +73,10 @@ export function useWhatsappDraft(leadId: string) {
     error,
     /** What was really sent, for the conversation and so the next step never repeats it. */
     sent: (): SentWhatsapp | undefined =>
-      draft ? { body: text.trim(), templateId: draft.templateId, step: draft.step, variant: draft.variant, edited } : undefined,
+      draft ? { body: text.trim(), templateId: draft.templateId, step: draft.step, variant: draft.variant, edited, page: draft.page } : undefined,
     selectStep: (step: WhatsappStep) => load({ step }),
-    selectVariant: (variant: TemplateVariant) => load({ step: draft?.step, variant }),
+    selectPage: (page: ParaPage) => load({ step: draft?.step, page }),
+    selectVariant: (variant: TemplateVariant) => load({ step: draft?.step, variant, page: draft?.page ?? undefined }),
     resetText: () => draft && setText(draft.body),
     reload: () => load(),
     aiBusy,
@@ -85,7 +87,7 @@ export function useWhatsappDraft(leadId: string) {
       setAiWritten(false);
       setError(null);
       try {
-        const { body } = await fetchAiDraft(leadId);
+        const { body } = await fetchAiDraft(leadId, draft?.page ?? null);
         setAiWritten(true);
         await typeOut(body, setText);
       } catch (err) {

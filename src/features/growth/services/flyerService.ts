@@ -1,6 +1,7 @@
 import { TLACO_WORKSPACE_ID } from "@/features/growth/constants/workspace";
 import { FLYER_CALLBACK_DAYS, FLYER_LEAD_SOURCE, FLYER_UNKNOWN_MUNICIPIO } from "@/features/growth/constants/flyer";
 import { GIRO_COPY, giroCopy } from "@/features/growth/constants/giroCopy";
+import { PARA_PAGE_PATH } from "@/features/growth/constants/paraPages";
 import { flyerCode, parseFlyerCode } from "@/features/growth/helpers/flyer";
 import { createLeadLink } from "@/features/growth/services/leadLinkService";
 import { isGrowthEnabled } from "@/features/growth/services/growthDb";
@@ -93,5 +94,5 @@ export async function startFromFlyer(db: GrowthDb, raw: unknown): Promise<Servic
     const target = await leadAlertTarget(db, leadId);
     await notifyOperators(db, { text: `<b>Escanearon tu volante</b> · ${escapeHtml(name)} (${escapeHtml(giroCopy(giro).label)}), WhatsApp ${phone.slice(3)}. Ya está viendo su tienda.` }, target);
   }
-  return { ok: true, data: { path: `/para/${token}` } };
+  return { ok: true, data: { path: `/para/${token}${PARA_PAGE_PATH.tienda}` } };
 }

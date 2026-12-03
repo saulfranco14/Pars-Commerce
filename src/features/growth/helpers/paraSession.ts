@@ -1,4 +1,5 @@
 import { PARA_ITEM_NAME_MAX, PARA_OBJECTION_LABEL, PARA_PLACEMENT_LABEL, PARA_REPORTED_ITEMS, PARA_SECTION_LABEL, PARA_VISIT_SLOT_LABEL } from "@/features/growth/constants/para";
+import { parsePage } from "@/features/growth/helpers/paraPages";
 import { parseObjection, visitDayLong } from "@/features/growth/helpers/paraVisit";
 
 import type { ParaAction, ParaPlacement, ParaSection, ParaSessionPayload } from "@/features/growth/interfaces/para";
@@ -8,7 +9,7 @@ const PLACEMENTS = Object.keys(PARA_PLACEMENT_LABEL) as ParaPlacement[];
 
 export type ParaOutcome = "claim" | "help" | "left";
 
-const ACTION_LABEL = { claim: "Activar", help: "WhatsApp", visit: "Pedir visita" };
+const ACTION_LABEL = { claim: "Guardar", help: "WhatsApp", visit: "Pedir visita" };
 
 export function parsePlacement(raw: unknown): ParaPlacement | null {
   return PLACEMENTS.includes(raw as ParaPlacement) ? (raw as ParaPlacement) : null;
@@ -33,7 +34,9 @@ export function sanitizeParaSession(raw: unknown): ParaSessionPayload {
     .filter((item): item is string => typeof item === "string")
     .map((item) => item.trim().slice(0, PARA_ITEM_NAME_MAX))
     .filter(Boolean);
+  const page = parsePage(source.page);
   return {
+    ...(page ? { page } : {}),
     sections: SECTIONS.filter((section) => seen.has(section)),
     actions: [...new Set(actions)],
     items: [...new Set(items)].slice(0, PARA_REPORTED_ITEMS),

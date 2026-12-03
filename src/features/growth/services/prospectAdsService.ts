@@ -1,4 +1,5 @@
 import { AD_BACKGROUND_BUCKET } from "@/features/growth/constants/prospectAds";
+import { sanitizeStorePrefs } from "@/features/growth/helpers/paraStore";
 import { adFieldValues, buildLeadAds, pickBackground, sanitizeAdEdits } from "@/features/growth/helpers/prospectAds";
 import { hashPreviewToken } from "@/features/preview/previewLinks";
 import { internalError } from "@/features/growth/services/growthDb";
@@ -8,7 +9,7 @@ import type { GrowthDb } from "@/features/growth/services/growthDb";
 import type { AdBackgroundKind, AdContent, AdEdit, AdEdits, AdKind, LeadAdsSource } from "@/features/growth/interfaces/prospectAds";
 import type { ServiceResult } from "@/features/qr/services/tablePaymentService";
 
-export const AD_LEAD_COLUMNS = "id, business_name, giro, colonia, municipio, address, lat, lng, ad_edits, ad_seed, workspace_id, owner_user_id, phone_e164, stage";
+export const AD_LEAD_COLUMNS = "id, business_name, giro, colonia, municipio, address, lat, lng, ad_edits, ad_seed, store_prefs, workspace_id, owner_user_id, phone_e164, stage";
 
 export interface AdLead {
   id: string;
@@ -21,6 +22,7 @@ export interface AdLead {
   lng: number | null;
   ad_edits: AdEdits;
   ad_seed: number;
+  store_prefs?: unknown;
   workspace_id: string;
   owner_user_id: string | null;
   phone_e164: string | null;
@@ -55,7 +57,9 @@ export async function approvedBackgrounds(db: GrowthDb, giro: string): Promise<R
 
 /** What the four ads are drawn from: the lead, its edits and the backgrounds it got. */
 export async function adSourceFor(db: GrowthDb, lead: AdLead): Promise<LeadAdsSource> {
-  const backgrounds = await approvedBackgrounds(db, lead.giro);
+  // «Sin foto»: the giro's photos would show something this business does not sell.
+  const photos = sanitizeStorePrefs(lead.store_prefs).photos !== false;
+  const backgrounds = photos ? await approvedBackgrounds(db, lead.giro) : { giro: [], producto: [] };
   return {
     businessName: lead.business_name,
     giro: lead.giro,
@@ -96,6 +100,21 @@ export async function saveAdEdits(db: GrowthDb, token: string, kind: AdKind, raw
   const { error } = await db.from("growth_leads").update({ ad_edits: merged, updated_at: new Date().toISOString() }).eq("id", current.lead.id);
   if (error) return internalError(error.message);
   return { ok: true, data: await adsForLead(db, { ...current.lead, ad_edits: merged }) };
+}
+
+/** The color the owner picked for their store; the page is public, so only the offered ones are kept. */
+export async function saveStoreColor(db: GrowthDb, token: string, color: unknown): Promise<ServiceResult<{ saved: boolean }>> {
+  const link = await findLinkLead(db, token, "para");
+  if (!link) return { ok: false, error: { code: "not_found", message: "Este enlace ya no está disponible." } };
+  const { color: chosen } = sanitizeStorePrefs({ color });
+  if (!chosen) return { ok: false, error: { code: "validation", message: "Elija uno de los colores." } };
+  const { data: lead } = await db.from("growth_leads").select("store_prefs").eq("id", link.leadId).maybeSingle();
+  const { error } = await db
+    .from("growth_leads")
+    .update({ store_prefs: { ...sanitizeStorePrefs(lead?.store_prefs), color: chosen }, updated_at: new Date().toISOString() })
+    .eq("id", link.leadId);
+  if (error) return internalError(error.message);
+  return { ok: true, data: { saved: true } };
 }
 
 /** Operator side: the prospect's price from a WhatsApp reply goes into the product ad. */

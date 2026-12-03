@@ -26,7 +26,7 @@ export function VariantStatsPanel({ step }: { step: TemplateStep }) {
     <div className="grid gap-2">
       <p className="text-xs text-muted-foreground">
         {winner
-          ? `La ${winner} es la que más gente lleva a abrir su tienda: el barrido se la manda a 7 de cada 10 negocios y sigue probando las demás.`
+          ? `La ${winner} es la que más gente lleva a abrir su página: el barrido se la manda a 7 de cada 10 negocios y sigue probando las demás.`
           : `Cada versión necesita ${VARIANT_MIN_SAMPLE} envíos antes de elegir la mejor; mientras, el barrido reparte primero las que van atrás.`}
       </p>
       <div className="overflow-x-auto rounded-xl border border-border">
@@ -35,7 +35,7 @@ export function VariantStatsPanel({ step }: { step: TemplateStep }) {
             <tr>
               <th className="px-3 py-2">Versión</th>
               <th className="px-3 py-2 text-right">Enviados</th>
-              <th className="px-3 py-2 text-right">Abrieron su tienda</th>
+              <th className="px-3 py-2 text-right">Abrieron su página</th>
               <th className="px-3 py-2 text-right">Respondieron</th>
               <th className="px-3 py-2 text-right">Activaron</th>
             </tr>

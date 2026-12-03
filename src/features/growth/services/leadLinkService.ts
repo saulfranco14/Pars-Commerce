@@ -2,10 +2,12 @@ import { randomBytes } from "crypto";
 
 import { hashPreviewToken } from "@/features/preview/previewLinks";
 import { isLeadLinkToken, leadLinkSlug } from "@/features/growth/helpers/leadLinkToken";
+import { PARA_PAGE_PATH } from "@/features/growth/constants/paraPages";
 import { getPublicAppUrl } from "@/lib/env/appUrl";
 import { deriveKey, open, seal } from "@/lib/crypto/secretBox";
 
 import type { GrowthDb } from "@/features/growth/services/growthDb";
+import type { ParaPage } from "@/features/growth/interfaces/paraPages";
 
 export const LEAD_LINK_DAYS = 60;
 /** A link this close to expiring is not handed out again. */
@@ -70,8 +72,9 @@ export async function ensureParaLink(
   return createLeadLink(db, { leadId: input.leadId, purpose: "para", channel: input.channel, templateId: input.templateId, businessName: input.businessName });
 }
 
-export function leadLinkUrl(token: string, purpose: "para" | "baja"): string {
-  return `${getPublicAppUrl()}/${purpose}/${token}`;
+/** One token per prospect; the page it opens goes at the end of the path. */
+export function leadLinkUrl(token: string, purpose: "para" | "baja", page: ParaPage | null = null): string {
+  return `${getPublicAppUrl()}/${purpose}/${token}${purpose === "para" && page ? PARA_PAGE_PATH[page] : ""}`;
 }
 
 export async function findLinkLead(db: GrowthDb, token: string, purpose: "para" | "baja"): Promise<{ leadId: string; linkId: string; channel: string | null } | null> {

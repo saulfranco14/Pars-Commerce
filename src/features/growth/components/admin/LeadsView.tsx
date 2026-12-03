@@ -15,7 +15,7 @@ import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { PlatformPagination } from "@/features/platform/components/PlatformPagination";
 import { PipelineDots } from "@/features/growth/components/admin/PipelineDots";
 
-import { buildMapsLink, buildMapsSearchLink } from "@/features/growth/helpers/buildWaLink";
+import { buildDirectionsLink, buildMapsSearchLink } from "@/features/growth/helpers/buildWaLink";
 import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName";
 import { leadLastTouch } from "@/features/growth/helpers/leadLastTouch";
 import { sweepFiltersQuery } from "@/features/growth/helpers/sweepFilters";
@@ -86,8 +86,8 @@ export function LeadsView({ counts }: LeadsViewProps) {
     }
     if (stage === "volantes") return call ? <div className="grid sm:flex sm:justify-end">{call}</div> : null;
     if (stage === "cita") {
-      const maps = lead.lat != null && lead.lng != null ? buildMapsLink(lead.lat, lead.lng) : buildMapsSearchLink(lead);
-      return <a href={maps} target="_blank" rel="noopener noreferrer" className={`${adminActionButtonPrimary} w-full sm:ml-auto sm:w-auto`}><MapPin className="h-4 w-4" aria-hidden />Cómo llegar</a>;
+      const maps = lead.lat != null && lead.lng != null ? buildDirectionsLink(lead.lat, lead.lng) : buildMapsSearchLink(lead);
+      return <a href={maps} target="_blank" rel="noopener noreferrer" className={`${adminActionButtonPrimary} w-full sm:ml-auto sm:w-auto`}><MapPin className="h-4 w-4" aria-hidden />Llegar</a>;
     }
     return null;
   };

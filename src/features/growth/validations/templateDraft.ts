@@ -1,5 +1,6 @@
 import { GIRO_COPY } from "@/features/growth/constants/giroCopy";
 import { TEMPLATE_STEPS } from "@/features/growth/constants/templateVariables";
+import { parsePage } from "@/features/growth/helpers/paraPages";
 
 import type { TemplateChannel, TemplateDraft, TemplateVariant } from "@/features/growth/interfaces/template";
 
@@ -22,5 +23,6 @@ export function normalizeTemplateDraft(input: unknown): TemplateDraft | null {
     giro,
     subject: typeof raw.subject === "string" ? raw.subject : null,
     body: raw.body,
+    page: parsePage(raw.page),
   };
 }

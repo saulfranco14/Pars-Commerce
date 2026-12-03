@@ -6,7 +6,10 @@ import { sql } from "@/test/integration/setup";
 
 import type { TransactionSql } from "postgres";
 
-const ROLLBACK = readFileSync(fileURLToPath(new URL("../../../../supabase/snippets/growth_next_action_rollback.sql", import.meta.url)), "utf8")
+// Newest first, the way they would be undone.
+const ROLLBACK = ["growth_pages_visits_search", "growth_next_action"]
+  .map((name) => readFileSync(fileURLToPath(new URL(`../../../../supabase/snippets/${name}_rollback.sql`, import.meta.url)), "utf8"))
+  .join("\n")
   .replace(/^\s*(BEGIN|COMMIT);\s*$/gim, "");
 
 class RolledBack extends Error {}
@@ -120,5 +123,5 @@ describe("growth: next message from the prospect's history", () => {
       const [steps] = await tx`select count(*)::int as n from growth_templates where step = 'vio_tienda'`;
       expect(steps.n).toBe(0);
     });
-  });
+  }, 30_000);
 });

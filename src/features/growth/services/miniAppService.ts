@@ -1,6 +1,6 @@
 import { GIRO_COPY, GIRO_KEYS, giroCopy } from "@/features/growth/constants/giroCopy";
 import { ZONES, zoneByMunicipio, zoneBySlug } from "@/features/growth/constants/zoneCopy";
-import { buildMapsLink, buildWaLink } from "@/features/growth/helpers/buildWaLink";
+import { buildDirectionsLink, buildWaLink } from "@/features/growth/helpers/buildWaLink";
 import { adBusinessName, adDefaultPlace } from "@/features/growth/helpers/prospectAds";
 import { internalError } from "@/features/growth/services/growthDb";
 import { ensureParaLink } from "@/features/growth/services/leadLinkService";
@@ -132,7 +132,7 @@ export async function miniAppRoute(db: GrowthDb, actor: GrowthActor, lat: number
       giroLabel: giroCopy(lead.giro).label,
       address: [lead.address, lead.colonia, zoneByMunicipio(lead.municipio)?.label ?? lead.municipio].filter(Boolean).join(", "),
       distanceM: lead.distance_m,
-      mapsUrl: buildMapsLink(lead.lat, lead.lng),
+      mapsUrl: buildDirectionsLink(lead.lat, lead.lng),
     })),
   };
 }

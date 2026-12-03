@@ -1,5 +1,6 @@
 import type { AdContent, AdKind, LeadAdsSource } from "@/features/growth/interfaces/prospectAds";
 import type { ParaSender } from "@/features/growth/interfaces/para";
+import type { ParaStoreData } from "@/features/growth/interfaces/paraStore";
 import type { useParaAds } from "@/features/growth/hooks/useParaAds";
 
 export interface ParaZoneTeaser {
@@ -8,19 +9,8 @@ export interface ParaZoneTeaser {
   plural: string;
 }
 
-/** The store a flyer scan opens with: its link and the first products of its giro's starter catalog. */
-export interface ParaStorePreview {
-  slug: string;
-  items: Array<{ name: string; price: number }>;
-}
-
-export interface ParaStoreCardProps {
-  name: string;
-  store: ParaStorePreview;
-}
-
-/** Everything the «Sus anuncios» page needs; the lead id never leaves the server. */
-export interface ParaAdsPageData {
+/** What the four pages of a prospect share; the lead id never leaves the server. */
+export interface ParaProspectData {
   kind: "ads";
   /** Drawn in the browser too, so typing changes the ad at once. */
   source: LeadAdsSource;
@@ -30,8 +20,11 @@ export interface ParaAdsPageData {
   zone: ParaZoneTeaser | null;
   sender: ParaSender | null;
   helpUrl: string | null;
-  /** Only for a business that came from a flyer: its page leads with the store, the ads come as a gift. */
-  store: ParaStorePreview | null;
+  store: ParaStoreData;
+  /** Whether the team visits its municipio. */
+  visits: boolean;
+  /** It already saved its store: the pages stop offering it. */
+  registered: boolean;
   prefill: {
     businessName: string;
     /** 10 digits, or empty when the prospect has no phone. */
@@ -41,9 +34,16 @@ export interface ParaAdsPageData {
   };
 }
 
-export interface ParaAdsViewProps {
+export interface ParaNoticeProps {
+  title: string;
+  text: string;
+  action: { href: string; label: string };
+  helpUrl: string | null;
+}
+
+export interface ParaViewProps {
   token: string;
-  data: ParaAdsPageData;
+  data: ParaProspectData;
 }
 
 /** Where the four ads ended up: Fotos through the iPhone share sheet, or the downloads folder. */
@@ -71,12 +71,33 @@ export interface ParaAdsActionsProps {
   page: ParaAdsState;
   /** The bottom bar on phones, or beside the title on a computer. */
   placement: "bar" | "header";
-  onSave: () => void;
+}
+
+export interface ParaAdsDoneProps {
+  page: ParaAdsState;
+  token: string;
+  data: ParaProspectData;
+  onBack: () => void;
 }
 
 export interface ParaZoneCardProps {
   zone: ParaZoneTeaser;
+  href: string;
   onOpen: () => void;
+}
+
+/** The business right after saving its store. */
+export interface SavedStore {
+  tenantId: string;
+  slug: string;
+  name: string;
+  /** tlaco.app/sitio/… without the protocol. */
+  storeUrl: string;
+}
+
+export interface ParaSavedViewProps {
+  saved: SavedStore;
+  data: ParaProspectData;
 }
 
 export interface ParaSignupValues {
@@ -86,7 +107,6 @@ export interface ParaSignupValues {
   password: string;
 }
 
-export type ParaAdsEvent = "ad_edited" | "ads_downloaded" | "ads_shared" | "zone_opened" | "signup_started";
 
 /** The welcome card of a business that came from its gift ads. */
 export interface ProspectWelcome {

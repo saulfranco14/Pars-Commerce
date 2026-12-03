@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Filter, Search, X } from "lucide-react";
+import { Filter, X } from "lucide-react";
 
 import { adminActionButtonPrimary, adminActionButtonSecondary, adminActionButtonText } from "@/components/admin/actionButtonClasses";
 import { FormSheet } from "@/components/ui/FormSheet";
@@ -24,8 +24,8 @@ const CONTACT_LABEL: Record<LeadContactFilter, string> = {
 
 type Draft = Pick<LeadFilters, "owner" | "municipio" | "giro" | "contact">;
 
-/** Search by name or phone plus «Filtros» with every field named; what is on shows as a chip with ✕. */
-export function ProspectsToolbar({ filters, search, onSearch, onChange, onClear, isCoordinator, people }: ProspectsToolbarProps) {
+/** «Filtros» with every field named; what is on shows as a chip with ✕. Finding one business is the search's job. */
+export function ProspectsToolbar({ filters, onChange, onClear, isCoordinator, people }: ProspectsToolbarProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>({});
   const showContact = filters.vista === "contactar";
@@ -36,7 +36,8 @@ export function ProspectsToolbar({ filters, search, onSearch, onChange, onClear,
     filters.municipio ? { key: "municipio" as const, label: `Municipio: ${zoneByMunicipio(filters.municipio)?.label ?? filters.municipio}` } : null,
     filters.giro ? { key: "giro" as const, label: `Giro: ${giroCopy(filters.giro).label}` } : null,
     showContact && filters.contact ? { key: "contact" as const, label: CONTACT_LABEL[filters.contact] } : null,
-  ].filter((chip): chip is { key: keyof Draft; label: string } => chip !== null);
+    filters.q ? { key: "q" as const, label: `Búsqueda: «${filters.q}»` } : null,
+  ].filter((chip): chip is { key: keyof Draft | "q"; label: string } => chip !== null);
 
   function openSheet() {
     setDraft({ owner: filters.owner, municipio: filters.municipio, giro: filters.giro, contact: filters.contact });
@@ -45,35 +46,17 @@ export function ProspectsToolbar({ filters, search, onSearch, onChange, onClear,
 
   return (
     <div className="grid gap-2">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <label className="relative block min-w-0">
-          <span className="sr-only">Buscar negocio</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
-            placeholder={filters.vista === "mapa" ? "Negocio para ubicarlo en el mapa" : "Nombre o teléfono"}
-            className="input-form min-h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-3 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
-          />
-        </label>
-        <button type="button" onClick={openSheet} className={adminActionButtonSecondary}>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={openSheet} className={`${adminActionButtonSecondary} w-full sm:w-auto`}>
           <Filter className="h-4 w-4" aria-hidden />Filtros
           {chips.length ? <span className="rounded-full bg-accent/10 px-1.5 text-xs font-bold text-accent">{chips.length}</span> : null}
         </button>
       </div>
 
-      {chips.length || search ? (
+      {chips.length ? (
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-muted-foreground">Filtrando:</span>
-          {search ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface py-1 pl-3 pr-1 text-xs font-semibold text-foreground">
-              Búsqueda: «{search}»
-              <button type="button" onClick={() => onSearch("")} aria-label="Quitar la búsqueda" className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-border-soft hover:bg-border">
-                <X className="h-3.5 w-3.5" aria-hidden />
-              </button>
-            </span>
-          ) : null}
+
           {chips.map((chip) => (
             <span key={chip.key} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface py-1 pl-3 pr-1 text-xs font-semibold text-foreground">
               {chip.label}

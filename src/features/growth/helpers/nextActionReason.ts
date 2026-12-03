@@ -40,7 +40,7 @@ function reasonFor(action: NextAction, now: Date): string {
       return "Está dado de baja: no se le vuelve a escribir.";
     case "no_phone":
       return facts.views
-        ? `Abrió su tienda ${times(facts.views)}, pero no tenemos su teléfono: síguelo por correo o visítalo. Si consigues su número, usa «Corregir teléfono».`
+        ? `Abrió su página ${times(facts.views)}, pero no tenemos su teléfono: síguelo por correo o visítalo. Si consigues su número, usa «Corregir teléfono».`
         : "No tenemos su teléfono: síguelo por correo o visítalo. Si consigues su número, usa «Corregir teléfono».";
     case "bad_phone":
       return "Ese número no sirve para WhatsApp. Si encontraste otro, usa «Corregir teléfono».";
@@ -60,7 +60,7 @@ function reasonFor(action: NextAction, now: Date): string {
     }
     case "objection": {
       const label = PARA_OBJECTION_LABEL[facts.objection?.reason as ParaObjection];
-      return label ? `En su tienda marcó «${label}». Respóndele eso primero.` : "Marcó una duda en su tienda. Respóndele eso primero.";
+      return label ? `Marcó «${label}». Respóndele eso primero.` : "Marcó una duda. Respóndele eso primero.";
     }
     case "replied":
       return wait
@@ -70,7 +70,7 @@ function reasonFor(action: NextAction, now: Date): string {
       return "Todavía no le escribes: va el primer mensaje.";
     case "viewed": {
       const last = facts.last_view_at ? `, la última ${timeAgo(facts.last_view_at, now)}` : "";
-      return `Abrió su tienda ${times(facts.views_since_last_send)} desde tu último mensaje${last}. Escríbele hoy.`;
+      return `Abrió su página ${times(facts.views_since_last_send)} desde tu último mensaje${last}. Escríbele hoy.`;
     }
     case "last_call":
       return wait

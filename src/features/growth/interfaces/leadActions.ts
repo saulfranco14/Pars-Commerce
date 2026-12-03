@@ -1,10 +1,10 @@
 import type { StageAction } from "@/features/growth/constants/leadPipeline";
 import type { GrowthLead, LeadDetail } from "@/features/growth/interfaces/lead";
 import type { GrowthMember } from "@/features/growth/interfaces/member";
-import type { ComposerOutcome, SentWhatsapp } from "@/features/growth/interfaces/whatsapp";
+import type { ComposerOutcome, SentWhatsapp, WhatsappSuggestion } from "@/features/growth/interfaces/whatsapp";
 
 /** Everything the lead page can do: the pipeline moves plus fixing its data and who works it. */
-export type LeadSheetAction = StageAction | "whatsapp" | "visit" | "phone" | "giro" | "owner";
+export type LeadSheetAction = StageAction | "whatsapp" | "visit" | "phone" | "giro" | "photos" | "owner";
 
 export interface LeadActionGroup {
   title: string;
@@ -32,8 +32,8 @@ export interface LeadOwnerSheetProps {
 export interface LeadNowCardProps {
   lead: GrowthLead;
   busy: boolean;
-  /** Why this step, in plain words (from growth_lead_next_action). */
-  reason?: string | null;
+  /** The next message, the page it opens and why, in plain words (from growth_lead_next_action). */
+  suggestion: WhatsappSuggestion | null;
   /** «La abrió 8 veces y descargó sus anuncios»: their page activity, when there is any. */
   activity?: string | null;
   /** The WhatsApp message lives in the card; false when there is no usable number. */
@@ -46,8 +46,6 @@ export interface LeadNowCardProps {
 export interface LeadMessageProps {
   leadId: string;
   busy: boolean;
-  /** Follow-ups to someone who never answered: the AI writes a different one instead of polishing. */
-  followUp: boolean;
   shortcuts: React.ReactNode;
   onOpenActions: () => void;
   onOutcome: (outcome: ComposerOutcome, sent?: SentWhatsapp) => Promise<boolean>;
@@ -64,5 +62,7 @@ export interface LeadDataCardProps {
   ownerLabel: string;
   canEdit: boolean;
   canReassign: boolean;
+  /** Giro photos belong to Tlaco's own prospecting. */
+  showPhotos: boolean;
   onAction: (action: LeadSheetAction) => void;
 }

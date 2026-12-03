@@ -9,14 +9,14 @@ import { paraAdImageUrl, removeParaData, saveParaAdEdit } from "@/features/growt
 import { sendParaEvent } from "@/features/growth/services/paraClient";
 
 import type { AdEdit, AdField, AdKind } from "@/features/growth/interfaces/prospectAds";
-import type { ParaAdsPageData, ParaSaved } from "@/features/growth/interfaces/paraAds";
+import type { ParaProspectData, ParaSaved } from "@/features/growth/interfaces/paraAds";
 
 const SAVE_DELAY_MS = 700;
 type Drafts = Record<AdKind, Required<AdEdit>>;
 type Notice = { tone: "success" | "info" | "error"; message: string } | null;
 
 /** The four ads of the page: typing redraws them at once and saves after a pause; files come from the server. */
-export function useParaAds(token: string, data: ParaAdsPageData) {
+export function useParaAds(token: string, data: ParaProspectData) {
   const [drafts, setDrafts] = useState<Drafts>(() => adFieldValues(data.source));
   const [selected, setSelected] = useState<AdKind>("prod");
   const [busy, setBusy] = useState<"download" | "share" | "remove" | null>(null);

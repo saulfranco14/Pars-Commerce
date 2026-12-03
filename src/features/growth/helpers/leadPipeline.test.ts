@@ -32,7 +32,7 @@ describe("nextStepDue", () => {
   });
 
   it("names the step after the stage", () => {
-    expect(nextStepDue({ ...base, stage: "caliente", next_step_at: now.toISOString() }, now)?.label).toBe("Escríbele: vio su tienda");
+    expect(nextStepDue({ ...base, stage: "caliente", next_step_at: now.toISOString() }, now)?.label).toBe("Escríbele: abrió su página");
     expect(nextStepDue({ ...base, stage: "conversando", next_step: "retomar", next_step_at: "2026-11-05T16:00:00Z" }, now)?.label).toBe("Retomar");
     const visit = nextStepDue({ ...base, stage: "cita", next_step: "visita", next_step_at: "2026-10-30T17:00:00Z", appointment_at: "2026-10-30T17:00:00Z" }, now);
     expect(visit?.label).toBe("Visita");

@@ -15,12 +15,16 @@ import type {
 } from "@/features/growth/interfaces/lead";
 import type { GrowthMember, MemberInviteInput, MemberInviteResult, MemberPatch } from "@/features/growth/interfaces/member";
 import type { GrowthMailbox, GrowthSettings, GrowthSettingsPatch, MailboxInput } from "@/features/growth/interfaces/settings";
-import type { GrowthTemplate, TemplateDraft, TemplatePreview, TemplateVariant } from "@/features/growth/interfaces/template";
+import type { GrowthTemplate, TemplateDraft, TemplatePreview } from "@/features/growth/interfaces/template";
 import type { SweepBatch, SweepFilters } from "@/features/growth/interfaces/sweep";
-import type { SentWhatsapp, WhatsappDraft, WhatsappStep } from "@/features/growth/interfaces/whatsapp";
+import type { SentWhatsapp, WhatsappDraft, WhatsappDraftInput } from "@/features/growth/interfaces/whatsapp";
 import type { CsvImportInput, CsvImportResult, GrowthImport, ImportInput, ImportPreview } from "@/features/growth/interfaces/importJob";
 import type { MapQuery } from "@/features/growth/interfaces/map";
 import type { NearbyLead } from "@/features/growth/interfaces/lead";
+import type { PlaceInput } from "@/features/growth/interfaces/leadPlace";
+import type { LeadSearchQuery } from "@/features/growth/interfaces/leadSearch";
+import type { ParaPage } from "@/features/growth/interfaces/paraPages";
+import type { VisitHours, VisitHoursSettings } from "@/features/growth/interfaces/visitHours";
 import type { AskTlacoInput, TlacoAnswer, TodayFacts, TodayPlanText } from "@/features/growth/interfaces/tlacoAi";
 import type { TestProspect } from "@/features/growth/interfaces/testProspect";
 import type { WhatsappPaceInput, WhatsappPauseChoice } from "@/features/growth/interfaces/whatsappPace";
@@ -47,7 +51,7 @@ export const funnelKey = (days: number) => `${BASE}/funnel?days=${days}`;
 /** `keepalive` lets the save finish when a phone leaves the page for WhatsApp right after the tap. */
 export async function patchLead(
   id: string,
-  body: { outcome?: LeadOutcome; reason?: string; reply?: string; sent?: SentWhatsapp; snoozeDays?: number | null; phone?: string; email?: string; giro?: string; skip?: boolean },
+  body: { outcome?: LeadOutcome; reason?: string; reply?: string; sent?: SentWhatsapp; snoozeDays?: number | null; phone?: string; email?: string; giro?: string; photos?: boolean; skip?: boolean },
   options?: { keepalive?: boolean },
 ): Promise<GrowthLead> {
   return (await apiFetch(leadKey(id), { method: "PATCH", body: JSON.stringify(body), keepalive: options?.keepalive })) as GrowthLead;
@@ -77,6 +81,10 @@ export async function setTemplateStatus(id: string, status: "active" | "paused")
   return (await apiFetch(`${templatesKey}/${id}`, { method: "PATCH", body: JSON.stringify({ status }) })) as GrowthTemplate;
 }
 
+export async function setTemplatePage(id: string, page: ParaPage): Promise<GrowthTemplate> {
+  return (await apiFetch(`${templatesKey}/${id}`, { method: "PATCH", body: JSON.stringify({ page }) })) as GrowthTemplate;
+}
+
 export async function previewTemplate(draft: TemplateDraft): Promise<TemplatePreview> {
   return (await apiFetch(`${templatesKey}/preview`, { method: "POST", body: JSON.stringify(draft) })) as TemplatePreview;
 }
@@ -93,7 +101,7 @@ export async function confirmUnsubscribe(token: string): Promise<void> {
   await apiFetch(`/api/growth/unsubscribe?t=${encodeURIComponent(token)}`, { method: "POST" });
 }
 
-export async function createWhatsappDraft(id: string, body: { step?: WhatsappStep; variant?: TemplateVariant }): Promise<WhatsappDraft> {
+export async function createWhatsappDraft(id: string, body: WhatsappDraftInput): Promise<WhatsappDraft> {
   return (await apiFetch(`${leadKey(id)}/whatsapp`, { method: "POST", body: JSON.stringify(body) })) as WhatsappDraft;
 }
 
@@ -153,9 +161,29 @@ export async function uploadCsv(input: CsvImportInput): Promise<CsvImportResult>
   return (await apiFetch(`${importsKey}/csv`, { method: "POST", body: JSON.stringify(input) })) as CsvImportResult;
 }
 
-/** Bounds rounded to ~100 m so small pans reuse the same cached request. */
-export const mapSearchKey = (q: string) => `${BASE}/map/search?q=${encodeURIComponent(q)}`;
+export function searchKey(query: LeadSearchQuery): string {
+  const params = new URLSearchParams({ q: query.q });
+  // ~10 m: walking a few steps should not ask again.
+  if (query.point) {
+    params.set("lat", query.point.lat.toFixed(4));
+    params.set("lng", query.point.lng.toFixed(4));
+  }
+  if (query.contacted !== null) params.set("contactados", query.contacted ? "si" : "no");
+  return `${BASE}/search?${params.toString()}`;
+}
 
+export const visitHoursKey = `${BASE}/visit-hours`;
+
+export async function saveVisitHours(input: { hours: VisitHours; municipios: string[] }): Promise<VisitHoursSettings> {
+  return (await apiFetch(visitHoursKey, { method: "PUT", body: JSON.stringify(input) })) as VisitHoursSettings;
+}
+
+export async function updateLeadPlace(id: string, input: PlaceInput): Promise<GrowthLead> {
+  // Asking for its location leaves for WhatsApp right after the tap.
+  return (await apiFetch(`${leadKey(id)}/place`, { method: "POST", body: JSON.stringify(input), keepalive: input.asked })) as GrowthLead;
+}
+
+/** Bounds rounded to ~100 m so small pans reuse the same cached request. */
 export function mapKey(query: MapQuery): string {
   const params = new URLSearchParams({
     minLat: query.minLat.toFixed(3),
@@ -173,9 +201,9 @@ export async function fetchNearby(lat: number, lng: number): Promise<NearbyLead[
 }
 
 
-/** A follow-up written by the AI from the lead's history; the operator reviews it before sending. */
-export async function fetchAiDraft(id: string): Promise<AiDraft> {
-  return (await apiFetch(`${leadKey(id)}/ai-draft`, { method: "POST" })) as AiDraft;
+/** A follow-up written by the AI from the lead's history and for the page it opens; the operator reviews it before sending. */
+export async function fetchAiDraft(id: string, page: ParaPage | null): Promise<AiDraft> {
+  return (await apiFetch(`${leadKey(id)}/ai-draft`, { method: "POST", body: JSON.stringify({ page }) })) as AiDraft;
 }
 
 /** Tlaco IA's words for the day's plan; the server falls back to the rules' text when the AI is busy. */

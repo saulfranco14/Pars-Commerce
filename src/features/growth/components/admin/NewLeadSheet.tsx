@@ -4,13 +4,13 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Mail, MapPin, Phone, Store } from "lucide-react";
+import { CheckCircle2, LocateFixed, Mail, MapPin, Phone, Store } from "lucide-react";
 
 import { useNewLead } from "@/features/growth/hooks/useNewLead";
 import { FormInput } from "@/components/ui/FormInput";
 import { FormSheet } from "@/components/ui/FormSheet";
 import { Notification } from "@/components/ui/Notification";
-import { adminActionButtonPrimary } from "@/components/admin/actionButtonClasses";
+import { adminActionButtonPrimary, adminActionButtonSecondary } from "@/components/admin/actionButtonClasses";
 
 import { GIRO_COPY, GIRO_KEYS } from "@/features/growth/constants/giroCopy";
 import { LEAD_STAGE_META } from "@/features/growth/constants/leadStages";
@@ -39,21 +39,31 @@ function conflictText(conflict: ContactConflict): string {
 }
 
 /** A business met on the street or by referral; it becomes the person's own prospect. */
-export function NewLeadSheet({ isOpen, onClose }: NewLeadSheetProps) {
+export function NewLeadSheet({ isOpen, onClose, initialName = "" }: NewLeadSheetProps) {
   const router = useRouter();
   const newLead = useNewLead();
-  const { register, handleSubmit, watch, setValue, reset, formState: { errors } } = useForm<NewLeadFormValues>({
+  const { register, handleSubmit, watch, setValue, reset, formState } = useForm<NewLeadFormValues>({
     resolver: yupResolver(newLeadSchema),
-    defaultValues: { business_name: "", phone: "", email: "", giro: GIRO_KEYS[0], municipio: ZONES[0].municipio, colonia: "", source_detail: "visita", note: "" },
+    defaultValues: { business_name: "", phone: "", email: "", giro: GIRO_KEYS[0], municipio: ZONES[0].municipio, colonia: "", address: "", located: false, source_detail: "visita", note: "" },
   });
+  const { errors } = formState;
   const source = watch("source_detail");
   const { reset: resetResult } = newLead;
 
   useEffect(() => {
     if (!isOpen) return;
     reset();
+    if (initialName) setValue("business_name", initialName);
     resetResult();
-  }, [isOpen, reset, resetResult]);
+  }, [isOpen, initialName, reset, resetResult, setValue]);
+
+  async function locate() {
+    const area = await newLead.locate();
+    if (!area) return;
+    setValue("located", true, { shouldValidate: formState.isSubmitted });
+    if (area.municipio && ZONES.some((zone) => zone.municipio === area.municipio)) setValue("municipio", area.municipio);
+    if (area.colonia) setValue("colonia", area.colonia);
+  }
 
   const submit = handleSubmit(async (values) => {
     const id = await newLead.submit(values);
@@ -69,12 +79,20 @@ export function NewLeadSheet({ isOpen, onClose }: NewLeadSheetProps) {
       title="Nuevo prospecto"
       description="Un negocio que viste o te recomendaron. Queda a tu nombre."
       icon={Store}
-      footer={<button type="submit" form="new-lead-form" disabled={newLead.busy} className={`${adminActionButtonPrimary} w-full`}>{newLead.busy ? "Guardando…" : "Guardar prospecto"}</button>}
+      footer={<button type="submit" form="new-lead-form" disabled={newLead.busy} className={`${adminActionButtonPrimary} w-full`}>{newLead.busy ? "Guardando…" : "Guardar"}</button>}
     >
       <form id="new-lead-form" onSubmit={submit} className="grid gap-4" noValidate>
         {newLead.conflict ? <Notification tone="error" title="Este contacto ya existe" message={conflictText(newLead.conflict)} /> : null}
         {newLead.error ? <Notification tone="error" message={newLead.error} /> : null}
         <FormInput label="Nombre del negocio" icon={Store} autoComplete="off" error={errors.business_name?.message} {...register("business_name")} />
+        <div className="grid gap-2 rounded-2xl bg-border-soft/50 p-3.5 sm:flex sm:items-center sm:justify-between">
+          <p className="text-sm text-foreground">{newLead.point ? <span className="inline-flex items-center gap-1.5 font-semibold"><CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />Guardamos este punto en el mapa.</span> : "¿Estás enfrente? Guarda el punto y no necesitas su teléfono todavía."}</p>
+          {!newLead.point ? (
+            <button type="button" disabled={newLead.locating} onClick={() => void locate()} className={`${adminActionButtonSecondary} w-full shrink-0 sm:w-auto`}>
+              <LocateFixed className="h-4 w-4" aria-hidden />{newLead.locating ? "Ubicando…" : "Estoy aquí"}
+            </button>
+          ) : null}
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormInput label="Teléfono" icon={Phone} type="tel" inputMode="tel" optional placeholder="55 1234 5678" error={errors.phone?.message} {...register("phone")} />
           <FormInput label="Correo" icon={Mail} type="email" optional autoComplete="off" error={errors.email?.message} {...register("email")} />
@@ -93,7 +111,10 @@ export function NewLeadSheet({ isOpen, onClose }: NewLeadSheetProps) {
             </select>
           </label>
         </div>
-        <FormInput label="Colonia" icon={MapPin} optional autoComplete="off" error={errors.colonia?.message} {...register("colonia")} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormInput label="Calle y número" icon={MapPin} optional autoComplete="off" error={errors.address?.message} {...register("address")} />
+          <FormInput label="Colonia" icon={MapPin} optional autoComplete="off" error={errors.colonia?.message} {...register("colonia")} />
+        </div>
         <fieldset className="grid gap-2">
           <legend className="pb-1 text-sm font-semibold text-foreground">¿Cómo lo conociste?</legend>
           <div className="flex flex-wrap gap-2">

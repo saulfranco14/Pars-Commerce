@@ -1,4 +1,4 @@
-import { buildMapsLink, buildMapsSearchLink, buildWaLink } from "@/features/growth/helpers/buildWaLink";
+import { buildDirectionsLink, buildMapsSearchLink, buildWaLink } from "@/features/growth/helpers/buildWaLink";
 import { encodeCallback } from "@/features/growth/helpers/parseTelegramUpdate";
 import { giroCopy } from "@/features/growth/constants/giroCopy";
 import { zoneByMunicipio } from "@/features/growth/constants/zoneCopy";
@@ -80,7 +80,7 @@ export async function buildVisitCard(db: GrowthDb, lead: NearbyLead, position: n
   return {
     text,
     buttons: [
-      [{ text: "Cómo llegar", url: buildMapsLink(lead.lat, lead.lng) }, { text: "Su tienda", url: leadLinkUrl(token, "para") }],
+      [{ text: "Llegar", url: buildDirectionsLink(lead.lat, lead.lng) }, { text: "Su tienda", url: leadLinkUrl(token, "para", "tienda") }],
       ...visitOutcomeButtons(lead.id),
     ],
   };

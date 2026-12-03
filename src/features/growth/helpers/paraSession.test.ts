@@ -39,7 +39,7 @@ describe("visit summary", () => {
   it("lists buttons with where they were and then products", () => {
     const { seen, tapped } = describeParaSession({ sections: ["intro", "productos"], actions: ["claim:bar"], items: ["Gringa"] });
     expect(seen).toBe("presentación, productos");
-    expect(tapped).toBe("Activar (arriba), Gringa");
+    expect(tapped).toBe("Guardar (arriba), Gringa");
   });
 
   it("formats the time on the page", () => {

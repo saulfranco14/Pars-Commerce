@@ -71,7 +71,7 @@ export function buildTodayPlan(facts: TodayFacts, now: Date = new Date()): Today
     steps.push({ action: "visits", title: plural(facts.visitsToday, "Tienes 1 visita hoy", "Tienes {n} visitas hoy"), detail: "Revisa la dirección antes de salir", when: null, button: "Ver visitas" });
   }
   if (facts.hot) {
-    steps.push({ action: "hot", title: plural(facts.hot, "Escribe al que abrió su tienda", "Escribe a los {n} que abrieron su tienda"), detail: "Abrieron tu enlace: es cuando más contestan", when: later, button: "Escribirles" });
+    steps.push({ action: "hot", title: plural(facts.hot, "Escribe al que abrió su página", "Escribe a los {n} que abrieron su página"), detail: "Abrieron tu enlace: es cuando más contestan", when: later, button: "Escribirles" });
   }
   if (followUps) {
     steps.push({

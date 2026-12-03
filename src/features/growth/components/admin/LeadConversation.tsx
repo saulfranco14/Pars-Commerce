@@ -11,7 +11,7 @@ import { historyDays } from "@/features/growth/helpers/historyDays";
 import { formatDayTime } from "@/features/growth/helpers/leadPipeline";
 import { formatVisitSeconds, paraEventDetail } from "@/features/growth/helpers/paraSession";
 import { giroCopy } from "@/features/growth/constants/giroCopy";
-import { LEAD_EVENT_LABEL } from "@/features/growth/constants/leadStages";
+import { LEAD_EVENT_LABEL, PROSPECT_EVENT_LABEL } from "@/features/growth/constants/leadStages";
 
 import type { ConversationFilter, ConversationItem, HistoryEntry } from "@/features/growth/interfaces/conversation";
 import type { LeadConversationProps, LeadEvent } from "@/features/growth/interfaces/lead";
@@ -58,7 +58,7 @@ function Row({ item, viewerId }: { item: ConversationItem; viewerId: string | nu
   }
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 border-l-2 border-border-soft pl-3 text-sm">
-      <span className="text-foreground">{LEAD_EVENT_LABEL[event.type] ?? "Actividad"}{detail(event)}</span>
+      <span className="text-foreground">{(event.actor === "prospect" ? PROSPECT_EVENT_LABEL[event.type] : undefined) ?? LEAD_EVENT_LABEL[event.type] ?? "Actividad"}{detail(event)}</span>
       <span className="text-xs text-muted-foreground">{time(event.created_at)}</span>
       <span className="col-span-2 text-xs text-muted-foreground">{who(event, viewerId)}</span>
       {item.text ? <span className="col-span-2 mt-1 rounded-lg bg-border-soft/50 px-2 py-1 text-muted-foreground">“{item.text}”</span> : null}
@@ -72,10 +72,10 @@ function PageVisits({ entry }: { entry: Extract<HistoryEntry, { kind: "page" }> 
   const line = entry.lines[0];
   const title = single
     ? `Abrió su página${line?.seconds ? ` ${formatVisitSeconds(line.seconds)}` : ""}`
-    : `${entry.visits} visitas a su página${entry.seconds ? ` · ${formatVisitSeconds(entry.seconds)}` : ""}`;
+    : `${entry.visits === 1 ? `Vio ${entry.lines.length} de sus páginas` : `${entry.visits} visitas a sus páginas`}${entry.seconds ? ` · ${formatVisitSeconds(entry.seconds)}` : ""}`;
   const facts = single
-    ? [line?.seen ? `vio ${line.seen}` : null, line?.tapped ? `tocó ${line.tapped}` : null, entry.downloads ? "descargó sus anuncios" : null]
-    : [entry.downloads ? `descargó sus anuncios ${entry.downloads === 1 ? "1 vez" : `${entry.downloads} veces`}` : null, entry.edits ? "cambió sus anuncios" : null, `de ${time(entry.firstAt)} a ${time(entry.lastAt)}`];
+    ? [line?.seen ? `vio ${line.seen}` : null, line?.tapped ? `tocó ${line.tapped}` : null, entry.downloads ? "descargó sus anuncios" : null, entry.orders ? "hizo un pedido de prueba" : null]
+    : [entry.downloads ? `descargó sus anuncios ${entry.downloads === 1 ? "1 vez" : `${entry.downloads} veces`}` : null, entry.edits ? "cambió sus anuncios" : null, entry.orders ? "hizo un pedido de prueba" : null, `de ${time(entry.firstAt)} a ${time(entry.lastAt)}`];
   const subtitle = facts.filter(Boolean).join(" · ");
 
   return (
@@ -92,7 +92,7 @@ function PageVisits({ entry }: { entry: Extract<HistoryEntry, { kind: "page" }> 
           <span className="text-xs text-muted-foreground">{time(entry.lastAt)}</span>
         ) : (
           <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-foreground hover:bg-border-soft/60">
-            {open ? "Ocultar" : `Ver las ${entry.visits}`}<ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+            {open ? "Ocultar" : `Ver las ${entry.lines.length}`}<ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
           </button>
         )}
       </div>

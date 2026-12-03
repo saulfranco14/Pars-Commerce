@@ -47,9 +47,8 @@ describe("growth: follow-up pipeline", () => {
       await tx`select growth_record_outcome(${id}, 'whatsapp_sent', 'operator', '{}'::jsonb, null, null)`;
       const contacted = await lead(tx, id);
       expect(contacted.stage).toBe("contactado");
-      expect(contacted.next_step).toBe("whatsapp");
-      const days = (new Date(contacted.next_step_at).getTime() - Date.now()) / 86_400_000;
-      expect(days).toBeGreaterThan(2.9);
+      // Tlaco's prospects wait for an answer without a date; after 7 days they move on by themselves.
+      expect([contacted.next_step, contacted.next_step_at]).toEqual([null, null]);
 
       await tx`select growth_record_outcome(${id}, 'whatsapp_replied', 'operator', '{}'::jsonb, null, null)`;
       const replied = await lead(tx, id);

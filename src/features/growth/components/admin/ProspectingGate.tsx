@@ -9,9 +9,13 @@ import { EmptyState } from "@/components/admin/EmptyState";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { adminActionButtonPrimary } from "@/components/admin/actionButtonClasses";
 import { ProspectsSkeleton } from "@/features/growth/components/admin/ProspectsSkeleton";
+import { LeadSearch } from "@/features/growth/components/admin/search/LeadSearch";
 
 import { PROSPECTING_PATH } from "@/features/growth/constants/routes";
 import { registerInterest } from "@/services/featureInterestService";
+
+// Prospectos and the lead page place the search in their own header; a visit in progress stays without it.
+const OWN_SEARCH = new RegExp(`^${PROSPECTING_PATH}(/[0-9a-f-]{36}(/visita)?)?/?$`);
 
 /** A business without «prospecting» in its plan sees what it is and can say it wants it. */
 export function ProspectingGate({ children }: { children: React.ReactNode }) {
@@ -21,7 +25,14 @@ export function ProspectingGate({ children }: { children: React.ReactNode }) {
 
   // Prospectos keeps one skeleton from the first paint until its data is in.
   if (!loaded) return pathname === PROSPECTING_PATH ? <ProspectsSkeleton /> : <LoadingBlock message="Cargando prospección…" variant="skeleton" />;
-  if (actor) return <>{children}</>;
+  if (actor) {
+    return (
+      <>
+        {OWN_SEARCH.test(pathname) ? null : <LeadSearch className="mb-4" />}
+        {children}
+      </>
+    );
+  }
 
   const tenantId = choice && choice !== "tlaco" ? choice : null;
   if (!tenantId) {

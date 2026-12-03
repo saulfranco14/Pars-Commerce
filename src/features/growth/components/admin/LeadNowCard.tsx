@@ -8,6 +8,7 @@ import { LeadActionBar } from "@/features/growth/components/admin/LeadActionBar"
 import { LeadMessage } from "@/features/growth/components/admin/LeadMessage";
 
 import { canFollowUp, formatDayTime, nextStepDue } from "@/features/growth/helpers/leadPipeline";
+import { nowTitle } from "@/features/growth/helpers/nowTitle";
 import { LEAD_ACTION_ICON, LEAD_ACTION_LABEL, LEAD_ACTION_SHORT } from "@/features/growth/constants/leadActions";
 import { OPEN_STAGES, STAGE_ACTIONS } from "@/features/growth/constants/leadPipeline";
 
@@ -15,7 +16,7 @@ import type { StageAction } from "@/features/growth/constants/leadPipeline";
 import type { LeadNowCardProps, LeadSheetAction } from "@/features/growth/interfaces/leadActions";
 
 /** What to do with this prospect now: one main move, two shortcuts for its stage and the rest behind «Acciones». */
-export function LeadNowCard({ lead, busy, reason, activity, showMessage, onAction, onOpenActions, onOutcome }: LeadNowCardProps) {
+export function LeadNowCard({ lead, busy, suggestion, activity, showMessage, onAction, onOpenActions, onOutcome }: LeadNowCardProps) {
   const now = new Date();
   const due = nextStepDue(lead, now);
   const paused = Boolean(lead.snoozed_until && new Date(lead.snoozed_until) > now);
@@ -24,7 +25,9 @@ export function LeadNowCard({ lead, busy, reason, activity, showMessage, onActio
   const actions = [...STAGE_ACTIONS[lead.stage], ...(paused ? (["resume"] as StageAction[]) : [])].filter((action) => action !== "note" && canFollowUp(lead, action, now));
   const primary = showMessage ? null : actions[0] ?? null;
   const rest = showMessage ? actions : actions.slice(1);
-  const picks: LeadSheetAction[] = followUp && open ? [rest[0] ?? "replied", "not_interested"] : rest.slice(0, 2);
+  // «Agendar» already sits next to the name.
+  const extra = showMessage ? rest.filter((action) => action !== "schedule_visit" && action !== "reschedule_visit") : rest;
+  const picks: LeadSheetAction[] = followUp && open ? [extra[0] ?? "replied", "not_interested"] : extra.slice(0, 2);
   const PrimaryIcon = primary ? LEAD_ACTION_ICON[primary] : null;
 
   const shortcuts = (
@@ -59,17 +62,17 @@ export function LeadNowCard({ lead, busy, reason, activity, showMessage, onActio
   }
 
   return (
-    <section className="grid gap-3 rounded-2xl border border-accent/30 bg-surface p-4 sm:p-5" aria-label="Ahora">
+    <section className="grid grid-cols-1 gap-3 rounded-2xl border border-accent/30 bg-surface p-4 sm:p-5" aria-label="Ahora">
       <div className="flex items-center justify-between gap-2">
         <p className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-bold text-accent">Ahora</p>
         {due ? <StatusBadge tone={due.tone} label={due.when} compact dot={false} /> : null}
       </div>
       <div className="grid gap-0.5">
         <p className="text-lg font-bold tracking-tight text-foreground">
-          {due ? due.label : open ? "Mándale el primer mensaje" : "Ya no tiene pasos pendientes"}
+          {(showMessage ? nowTitle(suggestion) : null) ?? (due ? due.label : open ? "Mándale el primer mensaje" : "Ya no tiene pasos pendientes")}
         </p>
         {activity ? <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{activity}</p> : null}
-        {reason ? <p className="text-sm text-muted-foreground">{reason}</p> : null}
+        {suggestion?.reason ? <p className="text-sm text-muted-foreground">{suggestion.reason}</p> : null}
         {lead.stage === "cita" && lead.appointment_at ? <p className="text-sm text-foreground">Cita: <b>{formatDayTime(lead.appointment_at)}</b></p> : null}
         {paused ? <p className="text-sm text-muted-foreground">En pausa hasta el {formatDayTime(lead.snoozed_until as string)}.</p> : null}
       </div>
@@ -80,7 +83,6 @@ export function LeadNowCard({ lead, busy, reason, activity, showMessage, onActio
           key={`${lead.phone_e164}-${lead.whatsapp_attempts}-${lead.phone_status}-${lead.stage}`}
           leadId={lead.id}
           busy={busy}
-          followUp={followUp}
           shortcuts={shortcuts}
           onOpenActions={onOpenActions}
           onOutcome={onOutcome}

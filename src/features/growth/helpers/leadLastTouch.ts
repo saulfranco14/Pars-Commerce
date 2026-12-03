@@ -16,7 +16,7 @@ export function timeAgo(iso: string, now: Date = new Date()): string {
 
 /** What happened last with this prospect, so a row says "WhatsApp enviado hace 2 h" without opening it. */
 export function leadLastTouch(lead: TouchLead, now: Date = new Date()): LeadLastTouch | null {
-  if (lead.para_viewed_at) return { label: `Abrió su tienda ${timeAgo(lead.para_viewed_at, now)}`, tone: "warning" };
+  if (lead.para_viewed_at) return { label: `Abrió su página ${timeAgo(lead.para_viewed_at, now)}`, tone: "warning" };
   if (lead.phone_status === "respondio") return { label: "Respondió por WhatsApp", tone: "success" };
   if (lead.phone_status === "sin_whatsapp") return { label: "Sin WhatsApp", tone: "neutral" };
   if (lead.phone_status === "equivocado") return { label: "Número equivocado", tone: "danger" };

@@ -23,6 +23,7 @@ import {
   IMPORT_PATH,
   PROSPECTING_PATH,
   TEAM_PATH,
+  VISIT_HOURS_PATH,
 } from "@/features/growth/constants/routes";
 import { isPlatformRoute, isProspectingRoute } from "@/lib/platformRoutes";
 import { studioBusinessVisible } from "@/features/studio/helpers/visibility";
@@ -35,6 +36,7 @@ import {
   Users,
   ShieldCheck,
   Building2,
+  CalendarClock,
   ListChecks,
   Sparkles,
   Plus,
@@ -179,6 +181,7 @@ function SidebarContent(props: SidebarContentProps) {
     IMPORT_PATH,
     ENGINE_PATH,
     FUNNEL_PATH,
+    VISIT_HOURS_PATH,
   ].find((path) => pathname.startsWith(path));
   const showTenantMenu = hasTenant && !onPlatform;
 
@@ -481,6 +484,16 @@ function SidebarContent(props: SidebarContentProps) {
             >
               Prospectos
             </NavLink>
+            {!growthActor.tenantId && (
+              <NavLink
+                href={VISIT_HOURS_PATH}
+                active={prospectingSection === VISIT_HOURS_PATH}
+                icon={CalendarClock}
+                onNavigate={onNavigate}
+              >
+                Horarios
+              </NavLink>
+            )}
             {growthActor.tenantId && isPlatformAdmin ? (
               <NavLink
                 href={`${PROSPECTING_PATH}?ws=tlaco`}
