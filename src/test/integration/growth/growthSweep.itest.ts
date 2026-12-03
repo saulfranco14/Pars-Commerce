@@ -69,7 +69,7 @@ describe("growth: WhatsApp sweep", () => {
     const live = await sql`
       select step, body from growth_templates
       where channel = 'whatsapp' and giro is null and status = 'active' and created_by is null and step in ('m1', 'seguimiento', 'si')`;
-    expect(live.map((row) => row.step).sort()).toEqual(["m1", "m1", "seguimiento", "si"]);
+    expect(live.map((row) => row.step).sort()).toEqual(["m1", "seguimiento", "si"]);
     const first = live.filter((row) => row.step === "m1");
     expect(first.every((row) => row.body.includes("sin costo") && row.body.includes("No usé fotos de su local") && row.body.includes("no le vuelvo a escribir"))).toBe(true);
     expect(live.find((row) => row.step === "si")?.body).toContain("{link}");

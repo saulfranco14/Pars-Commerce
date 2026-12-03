@@ -69,12 +69,10 @@ describe("growth: cold leads, bulk drop and variant stats", () => {
     });
   });
 
-  it("splits the first message: A asks the price without a link, B brings the link", async () => {
+  it("the first message brings the link to its page", async () => {
     const rows = await sql`select variant, body from growth_templates where workspace_id = ${TLACO} and channel = 'whatsapp' and step = 'm1' and giro is null and status = 'active' and created_by is null`;
     const byVariant = Object.fromEntries(rows.map((row) => [row.variant as string, row.body as string]));
-    expect(Object.keys(byVariant).sort()).toEqual(["A", "B"]);
-    expect(byVariant.A).toContain("{pregunta_precio}");
-    expect(byVariant.A).not.toContain("{link}");
+    expect(Object.keys(byVariant)).toEqual(["B"]);
     expect(byVariant.B).toContain("{link}");
   });
 
@@ -83,8 +81,6 @@ describe("growth: cold leads, bulk drop and variant stats", () => {
       await tx.unsafe(ROLLBACK);
       const [fns] = await tx`select count(*)::int as n from pg_proc where proname in ('growth_cold_leads', 'growth_bulk_drop', 'growth_variant_stats')`;
       expect(fns.n).toBe(0);
-      const [linkless] = await tx`select count(*)::int as n from growth_templates where workspace_id = ${TLACO} and channel = 'whatsapp' and step = 'm1' and variant = 'A' and status = 'active'`;
-      expect(linkless.n).toBe(1);
     });
   });
 });

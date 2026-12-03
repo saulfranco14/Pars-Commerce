@@ -4,6 +4,7 @@ import { adBusinessName } from "@/features/growth/helpers/prospectAds";
 import { REPLY_SYSTEM, isRejection, parseReplyAnalysis, priceIn, replyPrompt } from "@/features/growth/helpers/replyAssist";
 import { canActOn, recordOutcome } from "@/features/growth/services/leadService";
 import { ensureParaLink, leadLinkUrl } from "@/features/growth/services/leadLinkService";
+import { usesPages } from "@/features/growth/services/linkPageService";
 import { loadAdLead, setLeadAdPrice } from "@/features/growth/services/prospectAdsService";
 import { getSettings } from "@/features/growth/services/settingsService";
 import { generateText } from "@/lib/ai/gemini";
@@ -27,7 +28,8 @@ export async function assistReply(db: GrowthDb, actor: GrowthActor, leadId: stri
   }
   const name = adBusinessName(lead.business_name, lead.giro) ?? `su ${giroCopy(lead.giro).label.toLowerCase()}`;
   const token = await ensureParaLink(db, { leadId, channel: "whatsapp", businessName: lead.business_name });
-  const link = leadLinkUrl(token, "para");
+  // They already have their ads: an answer is the moment to show them the store.
+  const link = leadLinkUrl(token, "para", usesPages(actor.workspaceId) ? "tienda" : null);
   const signer = actor.signature ?? (await getSettings(db, actor.workspaceId)).signature;
 
   let analysis: { intent: ReplyIntent; price: string | null; reply: string } | null = null;
@@ -45,7 +47,7 @@ export async function assistReply(db: GrowthDb, actor: GrowthActor, leadId: stri
       console.error("[growth] reply assist failed:", error);
     }
     const price = analysis?.price ?? priceIn(message);
-    analysis ??= { intent: price ? "precio" : "otro", price, reply: `¡Gracias! Aquí están sus anuncios, son suyos: ${link}` };
+    analysis ??= { intent: price ? "precio" : "otro", price, reply: `¡Gracias por contestar! También le armé su tienda. Haga un pedido de prueba y vea cómo le llega: ${link}` };
     if (analysis.intent === "rechazo") analysis = { ...analysis, intent: "duda" };
     analysis.price = price;
   }

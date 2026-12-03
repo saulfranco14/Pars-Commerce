@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarClock, ChevronRight, Clock, Eye, Footprints, MapPin, MessageSquareReply, Phone, Rocket } from "lucide-react";
 
-import { buildMapsLink, buildMapsSearchLink } from "@/features/growth/helpers/buildWaLink";
+import { buildDirectionsLink, buildMapsSearchLink } from "@/features/growth/helpers/buildWaLink";
 import { formatBusinessName } from "@/features/growth/helpers/formatBusinessName";
 import { calendarDaysBetween, nextStepDue } from "@/features/growth/helpers/leadPipeline";
 import { pageActivityPhrase } from "@/features/growth/helpers/pageActivity";
@@ -92,8 +92,8 @@ export function FollowUpRow({ lead, action, now, showOwner, viewerId, onOpen }: 
       ) : action === "call" ? (
         phone ?? <Link href={visitPath(lead.id)} className={primaryAction}><Footprints className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Visitar</span></Link>
       ) : action === "directions" ? (
-        <a href={lead.lat != null && lead.lng != null ? buildMapsLink(lead.lat, lead.lng) : buildMapsSearchLink(lead)} target="_blank" rel="noopener noreferrer" className={primaryAction}>
-          <MapPin className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Cómo llegar</span>
+        <a href={lead.lat != null && lead.lng != null ? buildDirectionsLink(lead.lat, lead.lng) : buildMapsSearchLink(lead)} target="_blank" rel="noopener noreferrer" className={primaryAction}>
+          <MapPin className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Llegar</span>
         </a>
       ) : null}
     </div>

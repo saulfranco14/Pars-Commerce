@@ -1,6 +1,7 @@
 import type { GrowthLead } from "@/features/growth/interfaces/lead";
 
-export type VisitResult = "registered" | "thinking" | "flyer_left" | "absent" | "not_interested";
+/** `closed` comes from «No lo encontré»; the rest are the answers to «¿Cómo te fue?». */
+export type VisitResult = "registered" | "thinking" | "flyer_left" | "absent" | "closed" | "not_interested";
 
 export type VisitStep = "datos" | "ensenar" | "resultado";
 

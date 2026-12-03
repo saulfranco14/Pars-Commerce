@@ -8,7 +8,7 @@ export const STAGE_MAP_GROUP: Record<LeadStage, { label: string; color: string }
   nuevo: { label: "Sin contactar", color: MAP_NEUTRAL },
   sin_contacto: { label: "Sin contactar", color: MAP_NEUTRAL },
   contactado: { label: "Contactado", color: MAP_SERIES[0] },
-  caliente: { label: "Vio su tienda", color: MAP_SERIES[1] },
+  caliente: { label: "Abrió su página", color: MAP_SERIES[1] },
   conversando: { label: "Respondió o cita", color: MAP_SERIES[2] },
   cita: { label: "Respondió o cita", color: MAP_SERIES[2] },
   registrado: { label: "Registrado", color: MAP_SERIES[3] },

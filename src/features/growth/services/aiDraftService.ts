@@ -7,7 +7,10 @@ import { giroCopy } from "@/features/growth/constants/giroCopy";
 import { PARA_OBJECTION_LABEL, PARA_SECTION_LABEL } from "@/features/growth/constants/para";
 import { zoneByMunicipio } from "@/features/growth/constants/zoneCopy";
 import { internalError } from "@/features/growth/services/growthDb";
+import { openedPages } from "@/features/growth/helpers/paraPages";
 import { canActOn } from "@/features/growth/services/leadService";
+import { suggestedLeadPage, usesPages } from "@/features/growth/services/linkPageService";
+import { nextAction } from "@/features/growth/services/nextActionService";
 import { ensureParaLink, leadLinkUrl } from "@/features/growth/services/leadLinkService";
 import { getSettings } from "@/features/growth/services/settingsService";
 
@@ -16,12 +19,16 @@ import type { AiDraft } from "@/features/growth/interfaces/aiDraft";
 import type { GrowthLead, LeadEvent } from "@/features/growth/interfaces/lead";
 import type { GrowthActor } from "@/features/growth/interfaces/member";
 import type { ParaObjection, ParaSection } from "@/features/growth/interfaces/para";
+import type { ParaPage } from "@/features/growth/interfaces/paraPages";
 import type { ServiceResult } from "@/features/qr/services/tablePaymentService";
 
 const PREVIOUS_MESSAGES = 3;
 
-/** A follow-up written by Gemini from the lead's own history; the operator reviews it before sending. */
-export async function buildAiFollowUp(db: GrowthDb, actor: GrowthActor, leadId: string): Promise<ServiceResult<AiDraft>> {
+/**
+ * A follow-up written by Gemini from the lead's own history and for the page its link opens; the operator
+ * reviews it before sending.
+ */
+export async function buildAiFollowUp(db: GrowthDb, actor: GrowthActor, leadId: string, chosen: ParaPage | null = null): Promise<ServiceResult<AiDraft>> {
   const [{ data: lead, error }, { data: events }] = await Promise.all([
     db.from("growth_leads").select("id, business_name, giro, municipio, colonia, phone_e164, stage").eq("id", leadId).eq("workspace_id", actor.workspaceId).maybeSingle(),
     db.from("growth_lead_events").select("id, type, actor, payload, created_at").eq("lead_id", leadId).order("created_at", { ascending: false }).limit(100),
@@ -31,6 +38,8 @@ export async function buildAiFollowUp(db: GrowthDb, actor: GrowthActor, leadId: 
   const row = lead as Pick<GrowthLead, "id" | "business_name" | "giro" | "municipio" | "colonia" | "stage">;
   if (row.stage === "descartado") return { ok: false, error: { code: "validation", message: "Está dado de baja: no se le escribe." } };
 
+  const pages = usesPages(actor.workspaceId);
+  const page = pages ? chosen ?? (await suggestedLeadPage(db, row, (await nextAction(db, leadId))?.step ?? null, actor.workspaceId)) ?? "tienda" : null;
   const history = (events ?? []) as LeadEvent[];
   const summary = buildLeadSummary(history);
   const sections = new Set<string>();
@@ -53,7 +62,9 @@ export async function buildAiFollowUp(db: GrowthDb, actor: GrowthActor, leadId: 
     senderName: actor.displayName.split(" ")[0] ?? actor.displayName,
     signature,
     greeting: greetingFor(mexicoHour(new Date())),
-    link: leadLinkUrl(token, "para"),
+    page,
+    openedPages: pages ? [...openedPages(history)] : [],
+    link: leadLinkUrl(token, "para", page),
     sentCount: summary.sent,
     views: summary.views,
     averageSeconds: summary.averageSeconds,

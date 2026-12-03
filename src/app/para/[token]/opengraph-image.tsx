@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 import { buildLeadAds } from "@/features/growth/helpers/prospectAds";
 import { renderAdCard } from "@/features/growth/services/adImageService";
-import { getParaPage } from "@/features/growth/services/paraService";
+import { getParaPage } from "@/features/growth/services/paraPageService";
 import { BRAND_LOGO_RATIO, brandLogoDataUri } from "@/lib/og/brandLogo";
 
 export const runtime = "nodejs";

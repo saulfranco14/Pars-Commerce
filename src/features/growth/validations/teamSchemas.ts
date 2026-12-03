@@ -28,10 +28,13 @@ export const newLeadSchema = yup.object({
   giro: yup.string().oneOf(GIRO_KEYS, "Elige un giro.").required("Elige un giro."),
   municipio: yup.string().trim().max(80).required("Escribe el municipio."),
   colonia: yup.string().trim().max(80).default(""),
+  address: yup.string().trim().max(160, "Máximo 160 caracteres.").default(""),
+  /** Set by «Estoy ahí»: with its point, a business can be added without a phone yet. */
+  located: yup.boolean().default(false),
   source_detail: yup.mixed<"visita" | "referido" | "redes" | "otro">().oneOf(["visita", "referido", "redes", "otro"]).required(),
   note: yup.string().trim().max(280, "Máximo 280 caracteres.").default(""),
 }).test("contact", "Escribe al menos el teléfono o el correo.", function (value) {
-  return Boolean(value.phone || value.email) || this.createError({ path: "phone", message: "Escribe al menos el teléfono o el correo." });
+  return Boolean(value.phone || value.email || value.located) || this.createError({ path: "phone", message: "Escribe al menos el teléfono o el correo." });
 });
 
 export type NewLeadFormValues = yup.InferType<typeof newLeadSchema>;

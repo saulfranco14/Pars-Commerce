@@ -35,7 +35,7 @@ function stepLabel(lead: DueLead): string {
   if (lead.next_step === "retomar") return "Retomar";
   if (lead.stage === "cita") return "Visita";
   if (lead.next_step === "visita") return "Visitar o esperar";
-  if (lead.stage === "caliente") return "Escríbele: vio su tienda";
+  if (lead.stage === "caliente") return "Escríbele: abrió su página";
   if (lead.stage === "conversando") return "Contestar o agendar cita";
   return "Mandar seguimiento";
 }

@@ -5,6 +5,8 @@ import { after, NextResponse } from "next/server";
 import type { Database, Json } from "@/types/database.types";
 import { HEARD_FROM_VALUES } from "@/features/auth/constants/heardFromOptions";
 import { attributeRegistration } from "@/features/growth/services/attributionService";
+import { growthDb } from "@/features/growth/services/growthDb";
+import { applyProspectStore } from "@/features/growth/services/prospectStoreService";
 import { getAdditionalBusinessAccess } from "@/features/billing/businessExpansion";
 import type { RegistrationIntent } from "@/features/auth/registrationIntent";
 import { ensureCatalogTemplates } from "@/features/catalog/catalogBootstrap";
@@ -280,7 +282,7 @@ export async function POST(request: Request) {
   if (registration_intent && storedIntent?.tenant_id) {
     const { data: existingMembership } = await admin
       .from("tenant_memberships")
-      .select("tenant:tenants(id, slug)")
+      .select("tenant:tenants(id, slug, site_slug)")
       .eq("user_id", user.id)
       .eq("tenant_id", storedIntent.tenant_id)
       .eq("status", "active")
@@ -353,8 +355,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: tenantError.message }, { status: 500 });
   }
 
+  let siteSlug: string | null = null;
   if (tenant?.id) {
-    await admin
+    const { data: prepared } = await admin
       .from("tenants")
       .update({
         catalog_review_status: effectiveCatalogKey ? "pending" : "not_required",
@@ -396,7 +399,11 @@ export async function POST(request: Request) {
         },
         updated_at: new Date().toISOString(),
       } as never)
-      .eq("id", tenant.id);
+      .eq("id", tenant.id)
+      .select("site_slug" as never)
+      .maybeSingle();
+    siteSlug =
+      (prepared as { site_slug?: string | null } | null)?.site_slug ?? null;
     await admin.auth.admin.updateUserById(user.id, {
       user_metadata: {
         ...user.user_metadata,
@@ -424,10 +431,17 @@ export async function POST(request: Request) {
       heardFrom:
         heardFrom && HEARD_FROM_VALUES.has(heardFrom) ? heardFrom : null,
     };
-    after(() => attributeRegistration(admin, attribution));
+    after(async () => {
+      await applyProspectStore(
+        growthDb(admin),
+        tenant.id,
+        attribution.prospectToken,
+      );
+      await attributeRegistration(admin, attribution);
+    });
   }
 
-  return NextResponse.json(tenant);
+  return NextResponse.json({ ...tenant, site_slug: siteSlug });
 }
 
 export async function PATCH(request: Request) {

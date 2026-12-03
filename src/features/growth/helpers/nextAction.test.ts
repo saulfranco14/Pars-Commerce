@@ -14,12 +14,12 @@ describe("describeNextAction", () => {
       { ...base, step: "vio_tienda", code: "viewed", facts: { ...base.facts, attempts: 1, views: 3, views_since_last_send: 3, last_view_at: "2026-10-30T16:00:00Z" } },
       NOW,
     );
-    expect(suggestion).toEqual({ step: "vio_tienda", wait: false, reason: "Abrió su tienda 3 veces desde tu último mensaje, la última hace 2 h. Escríbele hoy." });
+    expect(suggestion).toEqual({ step: "vio_tienda", wait: false, reason: "Abrió su página 3 veces desde tu último mensaje, la última hace 2 h. Escríbele hoy." });
   });
 
   it("names the doubt the owner picked in the store", () => {
     const suggestion = describeNextAction({ ...base, step: "objecion_costo", code: "objection", facts: { ...base.facts, objection: { reason: "costo", at: "2026-10-30T10:00:00Z" } } }, NOW);
-    expect(suggestion.reason).toBe("En su tienda marcó «¿Cuánto me va a costar?». Respóndele eso primero.");
+    expect(suggestion.reason).toBe("Marcó «¿Cuánto me va a costar?». Respóndele eso primero.");
   });
 
   it("asks to wait when the follow-up is too soon", () => {

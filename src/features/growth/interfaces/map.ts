@@ -44,8 +44,6 @@ export interface ProspectMapProps {
   route: Array<{ id: string; name: string; lat: number; lng: number }>;
   colorOf: (point: MapPoint) => string;
   onBoundsChange: (bounds: MapBounds) => void;
-  /** A business picked in the search: the map flies to it and opens its card. */
-  focus?: MapPoint | null;
 }
 
 export interface MapLegendItem {
@@ -58,6 +56,4 @@ export interface MapViewProps {
   giro?: string;
   owner?: string;
   people: GrowthMember[];
-  /** The header search: on the map it lists matches to fly to instead of filtering points. */
-  q?: string;
 }

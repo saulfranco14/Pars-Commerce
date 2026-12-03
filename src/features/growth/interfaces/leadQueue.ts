@@ -11,6 +11,5 @@ export interface LeadQueue {
 
 export interface LeadQueueBarProps {
   leadId: string;
-  /** True once something was done with this prospect: «Siguiente» becomes the main button. */
-  done: boolean;
+  className?: string;
 }

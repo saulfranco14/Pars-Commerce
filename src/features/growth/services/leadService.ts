@@ -3,10 +3,13 @@ import { SWEEP_SKIP_HOURS, SWEEP_SKIPPED_KIND } from "@/features/growth/constant
 import { TEMPLATE_STEPS } from "@/features/growth/constants/templateVariables";
 import { GIRO_COPY } from "@/features/growth/constants/giroCopy";
 import { daysFromToday } from "@/features/growth/helpers/leadPipeline";
+import { searchWords } from "@/features/growth/helpers/leadSearch";
 import { internalError, rpcError } from "@/features/growth/services/growthDb";
+import { suggestedLeadPage } from "@/features/growth/services/linkPageService";
 import { memberNames } from "@/features/growth/services/memberService";
 import { nextAction } from "@/features/growth/services/nextActionService";
 import { describeNextAction } from "@/features/growth/helpers/nextActionReason";
+import { parsePoint } from "@/features/growth/helpers/geoPoint";
 import { normalizeMexicanPhone } from "@/lib/phone";
 
 import type { GrowthDb } from "@/features/growth/services/growthDb";
@@ -29,7 +32,7 @@ import type { GrowthTemplate } from "@/features/growth/interfaces/template";
 import type { ServiceResult } from "@/features/qr/services/tablePaymentService";
 
 export const LEAD_COLUMNS =
-  "id, denue_id, business_name, giro, catalog_template_key, municipio, colonia, address, lat, lng, phone_e164, email, staff_range, phone_status, email_status, visit_status, stage, next_channel, whatsapp_attempts, visit_attempts, last_whatsapp_at, revisit_at, snoozed_until, drop_reason, registered_tenant_id, owner_user_id, owned_at, last_activity_at, created_at, next_step, next_step_at, next_step_note, appointment_at";
+  "id, denue_id, business_name, giro, catalog_template_key, municipio, colonia, address, lat, lng, phone_e164, email, staff_range, phone_status, email_status, visit_status, stage, next_channel, whatsapp_attempts, visit_attempts, last_whatsapp_at, revisit_at, snoozed_until, drop_reason, registered_tenant_id, owner_user_id, owned_at, last_activity_at, created_at, next_step, next_step_at, next_step_note, appointment_at, reference, contact_name, store_prefs";
 
 const SENT_OUTCOMES: LeadOutcome[] = ["whatsapp_sent", "email_sent"];
 const SOURCE_DETAILS: LeadSourceDetail[] = ["visita", "referido", "redes", "otro"];
@@ -80,19 +83,11 @@ export async function canActOn(db: GrowthDb, actor: GrowthActor, leadId: string)
   return data === true;
 }
 
-function sanitizeSearch(value: string): string {
-  return value.replace(/[%_,()*]/g, " ").trim().slice(0, 60);
-}
+type Searchable<Q> = { like(column: string, pattern: string): Q };
 
-type Searchable<Q> = { or(filter: string): Q; ilike(column: string, pattern: string): Q };
-
-/** Name, or phone when the text has four digits or more ("8923 7209" finds the business too). */
+/** Every word somewhere in its name, address, reference or phone, whatever the accents (growth_leads.search_text). */
 export function applyLeadSearch<Q extends Searchable<Q>>(query: Q, raw: string | undefined): Q {
-  const term = raw ? sanitizeSearch(raw) : "";
-  const digits = term.replace(/\D/g, "");
-  if (digits.length >= 4) return query.or(`business_name.ilike.%${term}%,phone_e164.ilike.%${digits}%`);
-  if (term.length >= 2) return query.ilike("business_name", `%${term}%`);
-  return query;
+  return searchWords(raw ?? "").reduce((current, word) => current.like("search_text", `%${word}%`), query);
 }
 
 type ListRow = GrowthLead & { growth_lead_links: Array<{ purpose: string; last_viewed_at: string | null }> | null };
@@ -209,7 +204,10 @@ export async function getLeadDetail(db: GrowthDb, actor: GrowthActor, leadId: st
   const rows = (events ?? []) as LeadEvent[];
   if (!canAct && !rows.some((event) => event.actor_user_id === actor.userId)) return NOT_FOUND;
 
-  const names = await memberNames(db, actor.workspaceId, [lead.owner_user_id ?? "", ...rows.map((event) => event.actor_user_id ?? "")]);
+  const [names, page] = await Promise.all([
+    memberNames(db, actor.workspaceId, [lead.owner_user_id ?? "", ...rows.map((event) => event.actor_user_id ?? "")]),
+    suggestedLeadPage(db, lead, action?.step ?? null, actor.workspaceId),
+  ]);
   const named = rows.map((event) => ({ ...event, actor_name: event.actor_user_id ? names[event.actor_user_id] ?? null : null }));
   return {
     ok: true,
@@ -217,7 +215,7 @@ export async function getLeadDetail(db: GrowthDb, actor: GrowthActor, leadId: st
       lead: { ...(lead as GrowthLead), owner_name: lead.owner_user_id ? names[lead.owner_user_id] ?? null : null },
       events: await labelTemplates(db, named),
       canAct,
-      suggestion: action ? describeNextAction(action) : null,
+      suggestion: action ? { ...describeNextAction(action), page } : null,
       acquisition: acquisition ?? null,
     },
   };
@@ -270,7 +268,7 @@ async function contactOwner(db: GrowthDb, workspaceId: string, phone: string | n
   return row ? { leadId: row.lead_id, ownerName: row.owner_name, stage: row.stage, since: row.since, suppressed: row.suppressed } : null;
 }
 
-function takenMessage(what: "telÃ©fono" | "correo", conflict: ContactConflict | null): string {
+function takenMessage(what: "teléfono" | "correo", conflict: ContactConflict | null): string {
   if (!conflict?.ownerName) return `Ese ${what} ya es de otro prospecto.`;
   const since = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", timeZone: "America/Mexico_City" }).format(new Date(conflict.since));
   return `Ese ${what} ya lo trabaja ${conflict.ownerName} desde el ${since}.`;
@@ -279,10 +277,10 @@ function takenMessage(what: "telÃ©fono" | "correo", conflict: ContactConflict 
 /** Swaps in a better number (e.g. from Google Maps); the SQL side resets the WhatsApp state and the cascade. */
 export async function updateLeadPhone(db: GrowthDb, actor: GrowthActor, leadId: string, rawPhone: string): Promise<ServiceResult<GrowthLead>> {
   const phone = normalizeMexicanPhone(rawPhone);
-  if (!phone) return { ok: false, error: { code: "validation", message: "Escribe los 10 dÃ­gitos del telÃ©fono." } };
+  if (!phone) return { ok: false, error: { code: "validation", message: "Escribe los 10 dígitos del teléfono." } };
   const { data, error } = await db.rpc("growth_update_lead_phone", { p_lead_id: leadId, p_phone: phone, p_actor_id: actor.userId });
   if (error?.message.includes("PHONE_TAKEN")) {
-    return { ok: false, error: { code: "conflict", message: takenMessage("telÃ©fono", await contactOwner(db, actor.workspaceId, phone, null)) } };
+    return { ok: false, error: { code: "conflict", message: takenMessage("teléfono", await contactOwner(db, actor.workspaceId, phone, null)) } };
   }
   if (error) return rpcError(error.message);
   return { ok: true, data: data as GrowthLead };
@@ -324,9 +322,10 @@ export async function addLead(db: GrowthDb, actor: GrowthActor, input: NewLeadIn
   const name = input.business_name?.trim() ?? "";
   if (name.length < 2 || name.length > 160) return { ok: false, error: { code: "validation", message: "Escribe el nombre del negocio." } };
   const phone = input.phone?.trim() ? normalizeMexicanPhone(input.phone) : null;
-  if (input.phone?.trim() && !phone) return { ok: false, error: { code: "validation", message: "Escribe los 10 dÃ­gitos del telÃ©fono." } };
+  if (input.phone?.trim() && !phone) return { ok: false, error: { code: "validation", message: "Escribe los 10 dígitos del teléfono." } };
   const email = input.email?.trim().toLowerCase() || null;
-  if (!phone && !email) return { ok: false, error: { code: "validation", message: "Escribe al menos el telÃ©fono o el correo." } };
+  const point = parsePoint(input.lat, input.lng);
+  if (!phone && !email && !point) return { ok: false, error: { code: "validation", message: "Escribe al menos el teléfono o el correo." } };
   if (!GIRO_COPY[input.giro]) return { ok: false, error: { code: "validation", message: "Elige un giro de la lista." } };
   if (!input.municipio?.trim()) return { ok: false, error: { code: "validation", message: "Escribe el municipio." } };
 
@@ -340,6 +339,9 @@ export async function addLead(db: GrowthDb, actor: GrowthActor, input: NewLeadIn
       giro: input.giro,
       municipio: input.municipio.trim().slice(0, 80),
       colonia: input.colonia?.trim().slice(0, 80) || null,
+      address: input.address?.trim().slice(0, 160) || null,
+      lat: point?.lat ?? null,
+      lng: point?.lng ?? null,
       source_detail: SOURCE_DETAILS.includes(input.source_detail) ? input.source_detail : "otro",
       note: input.note?.trim().slice(0, 280) || null,
     },

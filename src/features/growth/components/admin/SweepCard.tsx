@@ -36,7 +36,7 @@ function typingTarget(target: EventTarget | null): boolean {
 export function SweepCard({ lead, next, pace, onSend, onSkip, onPhoneChanged }: SweepCardProps) {
   const composer = useWhatsappDraft(lead.id);
   const { draft } = composer;
-  const showAds = useGiftAdsVisible(draft?.step);
+  const showAds = useGiftAdsVisible(draft?.page);
   const [editing, setEditing] = useState(false);
   const [editingPhone, setEditingPhone] = useState(false);
   const [phoneBusy, setPhoneBusy] = useState(false);

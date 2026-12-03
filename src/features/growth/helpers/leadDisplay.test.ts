@@ -39,7 +39,7 @@ describe("leadLastTouch", () => {
 
   it("puts an opened store first", () => {
     const touch = leadLastTouch({ ...base, phone_status: "enviado", whatsapp_attempts: 1, last_whatsapp_at: "2026-10-28T10:00:00Z", para_viewed_at: "2026-10-28T17:30:00Z" }, now);
-    expect(touch).toEqual({ label: "Abrió su tienda hace 30 min", tone: "warning" });
+    expect(touch).toEqual({ label: "Abrió su página hace 30 min", tone: "warning" });
   });
 
   it("tells a first message from a follow-up", () => {

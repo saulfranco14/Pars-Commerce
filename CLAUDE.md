@@ -323,6 +323,8 @@ bot de Telegram, WhatsApp a un toque, correo desde Gmail y embudo en
   (estado, cascada de canales y bajas en una transacción).
 - Un rechazo, por cualquier canal y aunque sea grosero, es baja en todos.
 - WhatsApp nunca se envía en automático: el dueño da Enviar en su app.
+- Cada mensaje lleva a una página distinta del mismo link (`anuncios`,
+  `tienda`, `visita`, `guardar`); el texto debe hablar de esa página.
 - La página `/para/[token]` cuenta visitas sólo desde el navegador
   (beacon), porque las vistas previas de WhatsApp abren el link.
 

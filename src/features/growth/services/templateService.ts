@@ -3,11 +3,13 @@ import { renderTemplate } from "@/features/growth/helpers/renderTemplate";
 import { buildTemplateVars } from "@/features/growth/helpers/templateVars";
 import type { TemplateExtra } from "@/features/growth/helpers/templateVars";
 import { validateTemplate } from "@/features/growth/helpers/validateTemplate";
+import { PARA_PAGE_PATH, STEP_PAGE } from "@/features/growth/constants/paraPages";
 import { TLACO_WORKSPACE_ID } from "@/features/growth/constants/workspace";
 import { internalError } from "@/features/growth/services/growthDb";
 
 import type { GrowthDb } from "@/features/growth/services/growthDb";
 import type { GrowthLead } from "@/features/growth/interfaces/lead";
+import type { ParaPage } from "@/features/growth/interfaces/paraPages";
 import type {
   GrowthTemplate,
   TemplateChannel,
@@ -19,7 +21,7 @@ import type {
 } from "@/features/growth/interfaces/template";
 import type { ServiceResult } from "@/features/qr/services/tablePaymentService";
 
-const COLUMNS = "id, channel, giro, step, variant, version, subject, body, status, created_at";
+const COLUMNS = "id, channel, giro, step, variant, version, subject, body, page, status, created_at";
 
 export async function listTemplates(db: GrowthDb, workspaceId: string): Promise<ServiceResult<GrowthTemplate[]>> {
   const { data, error } = await db
@@ -105,6 +107,7 @@ export async function saveTemplateVersion(db: GrowthDb, workspaceId: string, dra
     p_body: draft.body.trim(),
     p_created_by: userId,
     p_workspace_id: workspaceId,
+    p_page: draft.page ?? null,
   });
   if (error) return internalError(error.message);
   return { ok: true, data: data as GrowthTemplate };
@@ -114,6 +117,21 @@ export async function setTemplateStatus(db: GrowthDb, workspaceId: string, id: s
   const { data, error } = await db
     .from("growth_templates")
     .update({ status })
+    .eq("id", id)
+    .eq("workspace_id", workspaceId)
+    .neq("status", "archived")
+    .select(COLUMNS)
+    .maybeSingle();
+  if (error) return internalError(error.message);
+  if (!data) return { ok: false, error: { code: "not_found", message: "Esa versión ya está archivada." } };
+  return { ok: true, data: data as GrowthTemplate };
+}
+
+/** «Lleva a»: the page a message opens changes without a new version of its text. */
+export async function setTemplatePage(db: GrowthDb, workspaceId: string, id: string, page: ParaPage): Promise<ServiceResult<GrowthTemplate>> {
+  const { data, error } = await db
+    .from("growth_templates")
+    .update({ page })
     .eq("id", id)
     .eq("workspace_id", workspaceId)
     .neq("status", "archived")
@@ -136,6 +154,8 @@ export async function previewTemplate(db: GrowthDb, workspaceId: string, draft: 
     colonia: "Xochitenco",
     address: "Calle Hidalgo 12",
   };
-  const rendered = renderForLead({ subject: draft.subject, body: draft.body }, lead, { link: `https://tlaco.app/para/${leadLinkSlug(lead.business_name)}-7Kq2Xm9aTzPb`, firma, ...(await workspaceCopy(db, workspaceId)) });
+  const page = draft.page ?? STEP_PAGE[draft.step];
+  const link = `https://tlaco.app/para/${leadLinkSlug(lead.business_name)}-7Kq2Xm9aTzPb${page ? PARA_PAGE_PATH[page] : ""}`;
+  const rendered = renderForLead({ subject: draft.subject, body: draft.body }, lead, { link, firma, ...(await workspaceCopy(db, workspaceId)) });
   return { ok: true, data: { ...rendered, leadName: lead.business_name } };
 }

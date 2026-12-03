@@ -6,7 +6,7 @@ import { TemplateEditorView } from "@/features/growth/components/admin/TemplateE
 export default function MensajesPage() {
   return (
     <div className="grid grid-cols-1 gap-5">
-      <PageHeader eyebrow="Motor" title="Mensajes" description="Edita cada WhatsApp y cada correo por giro y paso. Guardar crea una versión nueva; nada se borra." />
+      <PageHeader eyebrow="Motor" title="Mensajes" description="Cada mensaje con la página a la que lleva. Abajo editas su texto; guardar crea una versión nueva y nada se borra. Aplica a todo el equipo." />
       <TemplateEditorView />
     </div>
   );

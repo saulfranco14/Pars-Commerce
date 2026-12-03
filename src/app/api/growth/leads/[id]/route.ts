@@ -5,6 +5,7 @@ import { requireGrowthMember } from "@/app/api/growth/_lib";
 
 import { serviceErrorToResponse } from "@/features/qr/services/serviceErrorToResponse";
 import { DROP_REASONS } from "@/features/growth/constants/dropReasons";
+import { parsePage } from "@/features/growth/helpers/paraPages";
 import {
   getLeadDetail,
   recordOutcome,
@@ -14,6 +15,7 @@ import {
   updateLeadGiro,
   updateLeadPhone,
 } from "@/features/growth/services/leadService";
+import { setLeadPhotos } from "@/features/growth/services/leadPlaceService";
 
 import { WHATSAPP_STEPS } from "@/features/growth/constants/templateVariables";
 
@@ -24,7 +26,7 @@ const OPERATOR_OUTCOMES: LeadOutcome[] = ["whatsapp_sent", "whatsapp_replied", "
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type LeadPatch = { outcome?: LeadOutcome; reason?: string; reply?: string; sent?: Partial<SentWhatsapp>; snoozeDays?: number | null; phone?: string; email?: string; giro?: string; skip?: boolean };
+type LeadPatch = { outcome?: LeadOutcome; reason?: string; reply?: string; sent?: Partial<SentWhatsapp>; snoozeDays?: number | null; phone?: string; email?: string; giro?: string; photos?: boolean; skip?: boolean };
 
 /** The exact text, step and variant sent, so the conversation shows what the prospect read and the next step never repeats it. */
 function sentPayload(sent: Partial<SentWhatsapp> | undefined): { payload: Record<string, unknown>; templateId: string | null } {
@@ -34,6 +36,8 @@ function sentPayload(sent: Partial<SentWhatsapp> | undefined): { payload: Record
   if (sent.step && WHATSAPP_STEPS.includes(sent.step)) payload.step = sent.step;
   if (sent.variant === "A" || sent.variant === "B" || sent.variant === "C") payload.variant = sent.variant;
   if (typeof sent.edited === "boolean") payload.edited = sent.edited;
+  // null is kept: that message had no link, so it did not open any page.
+  if (sent.page !== undefined) payload.page = parsePage(sent.page);
   return { payload, templateId: typeof sent.templateId === "string" && UUID.test(sent.templateId) ? sent.templateId : null };
 }
 
@@ -88,6 +92,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
   if (typeof body.giro === "string") {
     const result = await updateLeadGiro(db, actor, id, body.giro);
+    if (!result.ok) return serviceErrorToResponse(result.error);
+    return NextResponse.json(result.data);
+  }
+  if (typeof body.photos === "boolean") {
+    const result = await setLeadPhotos(db, actor, id, body.photos);
     if (!result.ok) return serviceErrorToResponse(result.error);
     return NextResponse.json(result.data);
   }

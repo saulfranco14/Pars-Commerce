@@ -228,6 +228,26 @@ debe tocarla:
 - **Mensajes:** `growth_templates` son versiones inmutables; guardar usa
   `growth_save_template_version` (archiva la anterior). Variables en
   `constants/templateVariables.ts`.
+- **Páginas por mensaje:** un prospecto tiene un solo token y cuatro páginas:
+  `/para/[token]` (anuncios), `/tienda`, `/visita` y `/guardar`. La página de un
+  mensaje sale de `growth_templates.page` o, si es nula, de `STEP_PAGE`
+  (`constants/paraPages.ts`); `suggestPage` avanza a la siguiente que no ha
+  visto y nunca ofrece la visita fuera de `visit_municipios`. Cuando la página
+  no es la del mensaje, el texto sale del paso `mandar_<página>`
+  (`prepareWhatsappMessage`). Todo link se arma con `leadLinkUrl(token, "para",
+  page)`, nunca a mano. Pasar de una página a otra es `para_page`, no otra visita.
+- **Tienda de muestra:** `buildParaStore` (fotos del giro, `GIRO_STORE` y lo que
+  el dueño cambió en `ad_edits.prod` y `store_prefs`). Sin foto va con su color.
+  Al registrarse, `applyProspectStore` pasa ese color y ese precio a la tienda
+  real. Una tienda nueva queda en línea pero sin abrir pedidos: no prometas
+  «ya recibe pedidos».
+- **Visitas:** cada quien tiene sus `growth_members.visit_hours`
+  (`/dashboard/prospeccion/horarios`); el calendario es `visitCalendar` y quien
+  aparta la hora es `growth_book_visit`, que no deja dos negocios en la misma.
+- **Buscar y ubicar:** `growth_search_leads` busca en `growth_leads.search_text`
+  (nombre, calle, colonia, municipio, referencia y teléfono, sin acentos) y
+  decide quién ve qué. Un punto corregido a mano lleva `place_fixed_at` y la
+  importación ya no lo mueve.
 - **Cron:** `growth_cron_tick()` existe tras la migración pero no se agenda;
   se activa con `supabase/snippets/growth_cron_schedule.sql`.
 - **Variables:** `GROWTH_ENABLED`, `GROWTH_CRON_SECRET`,

@@ -1,16 +1,19 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, Eye, Pause, Play } from "lucide-react";
 
+import { useGrowthMe } from "@/features/growth/hooks/useGrowthMe";
 import { useTemplateEditor } from "@/features/growth/hooks/useTemplateEditor";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { StatusBadge } from "@/components/admin/StatusBadge";
-import { adminActionButtonPrimary, adminActionButtonSecondary } from "@/components/admin/actionButtonClasses";
+import { actionPair, adminActionButtonPrimary, adminActionButtonSecondary } from "@/components/admin/actionButtonClasses";
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import { FormInput } from "@/components/ui/FormInput";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { Notification } from "@/components/ui/Notification";
+import { TemplatePagesCard } from "@/features/growth/components/admin/TemplatePagesCard";
 import { VariantStatsPanel } from "@/features/growth/components/admin/VariantStatsPanel";
 
 import { GIRO_COPY, GIRO_KEYS } from "@/features/growth/constants/giroCopy";
@@ -24,7 +27,9 @@ const VARIANT_TABS = [{ value: "A", label: "Variante A" }, { value: "B", label: 
 const selectClass = "input-form min-h-11 w-full rounded-xl border border-border bg-surface-raised px-3 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
 export function TemplateEditorView() {
+  const { actor } = useGrowthMe();
   const editor = useTemplateEditor();
+  const editorBox = useRef<HTMLElement>(null);
   const { selection, live, inherited } = editor;
 
   if (editor.isLoading) return <LoadingBlock message="Cargando mensajes…" variant="skeleton" />;
@@ -37,7 +42,19 @@ export function TemplateEditorView() {
       </Link>
       {editor.notice ? <Notification tone={editor.notice.tone} message={editor.notice.message} onDismiss={editor.clearNotice} /> : null}
 
-      <section className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+      {actor && !actor.tenantId ? (
+        <TemplatePagesCard
+          templates={editor.templates}
+          busy={editor.busy}
+          onPage={(ids, page) => void editor.changePage(ids, page)}
+          onEdit={(step) => {
+            editor.select({ channel: "whatsapp", giro: "", step });
+            editorBox.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        />
+      ) : null}
+
+      <section ref={editorBox} aria-label="Editar un mensaje" className="grid scroll-mt-20 gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
         <FilterTabs tabs={CHANNEL_TABS} activeValue={selection.channel} onTabChange={(value) => editor.select({ channel: value as TemplateChannel })} ariaLabel="Canal" />
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1.5 text-xs font-bold text-muted-foreground">
@@ -97,10 +114,10 @@ export function TemplateEditorView() {
           <p className="text-xs text-muted-foreground">El pie con el link de baja, tu dirección y el aviso de privacidad lo agrega el sistema y no se puede quitar.</p>
         ) : null}
         {editor.errors.length ? <Notification tone="warning" message={editor.errors.join(" ")} /> : null}
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={editor.runPreview} disabled={!editor.body} className={adminActionButtonSecondary}><Eye className="h-4 w-4" aria-hidden />Vista previa</button>
+        <div className={actionPair}>
+          <button type="button" onClick={editor.runPreview} disabled={!editor.body} className={adminActionButtonSecondary}><Eye className="h-4 w-4" aria-hidden />Probar</button>
           <button type="button" onClick={editor.save} disabled={editor.busy || !editor.dirty || editor.errors.length > 0} className={adminActionButtonPrimary}>
-            {editor.busy ? "Guardando…" : `Guardar versión ${(editor.versions[0]?.version ?? 0) + 1}`}
+            {editor.busy ? "Guardando…" : "Guardar"}
           </button>
         </div>
         {editor.preview ? (

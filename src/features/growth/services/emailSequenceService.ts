@@ -1,4 +1,5 @@
 import { EMAIL_STEP_GAPS_DAYS, EMAIL_STEPS, emailFooter, replySubject } from "@/features/growth/helpers/emailFooter";
+import { templatePage } from "@/features/growth/helpers/paraPages";
 import { warmupCap } from "@/features/growth/helpers/warmupCap";
 import { createLeadLink, leadLinkUrl } from "@/features/growth/services/leadLinkService";
 import { recordOutcome } from "@/features/growth/services/leadService";
@@ -94,7 +95,7 @@ async function sendOne(db: GrowthDb, item: DueEnrollment, slot: Slot, settings: 
     createLeadLink(db, { leadId: item.lead_id, purpose: "baja", channel: "correo" }),
   ]);
   const appUrl = getPublicAppUrl();
-  const rendered = renderForLead(template, item, { link: leadLinkUrl(paraToken, "para"), firma: settings.signature });
+  const rendered = renderForLead(template, item, { link: leadLinkUrl(paraToken, "para", templatePage(template)), firma: settings.signature });
   const unsubscribeUrl = leadLinkUrl(bajaToken, "baja");
   const text = rendered.body + "\n" + emailFooter({ unsubscribeUrl, postalAddress: process.env.GROWTH_POSTAL_ADDRESS ?? null, privacyUrl: `${appUrl}/privacidad` });
   const threadSubject = item.thread_message_id ? await firstSubject(db, item.enrollment_id) : null;

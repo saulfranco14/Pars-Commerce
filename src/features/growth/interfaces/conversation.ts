@@ -29,6 +29,8 @@ export type HistoryEntry =
       seconds: number;
       downloads: number;
       edits: number;
+      /** Test orders in their sample store. */
+      orders: number;
       /** Newest first. */
       lines: PageVisitLine[];
       firstAt: string;

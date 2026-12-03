@@ -1,7 +1,7 @@
 import type { ConversationFilter, ConversationItem } from "@/features/growth/interfaces/conversation";
 import type { LeadEvent } from "@/features/growth/interfaces/lead";
 
-const STORE_EVENTS = new Set(["para_viewed", "para_left", "para_seconds", "ads_downloaded", "ads_shared", "zone_opened", "ad_edited", "signup_started", "claim_clicked", "help_clicked", "objection_chosen", "visit_requested"]);
+const STORE_EVENTS = new Set(["para_viewed", "para_page", "store_edited", "store_order", "para_left", "para_seconds", "ads_downloaded", "ads_shared", "zone_opened", "ad_edited", "signup_started", "claim_clicked", "help_clicked", "objection_chosen", "visit_requested"]);
 const MESSAGE_EVENTS = new Set(["whatsapp_sent", "email_sent", "whatsapp_replied", "email_replied", "whatsapp_no_answer", "email_no_answer", "no_whatsapp", "wrong_number", "email_bounced"]);
 
 /** Turns the event log into a conversation: what we sent, what they answered, and what happened around it. */
@@ -16,7 +16,7 @@ export function conversationItems(events: LeadEvent[], filter: ConversationFilte
       if (event.type === "whatsapp_replied" || event.type === "email_replied") return { event, kind: "in", filter: "mensajes", text: reply };
       if (STORE_EVENTS.has(event.type)) return { event, kind: "event", filter: "tienda", text: null };
       if (MESSAGE_EVENTS.has(event.type)) return { event, kind: "event", filter: "mensajes", text: null };
-      return { event, kind: "event", filter: "notas", text: note };
+      return { event, kind: "event", filter: "notas", text: note ?? (event.type === "reference_set" ? reply : null) };
     })
     .filter((item) => filter === "todo" || item.filter === filter);
 }

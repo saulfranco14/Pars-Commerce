@@ -1,7 +1,13 @@
 
+import type { ParaPage } from "@/features/growth/interfaces/paraPages";
+
 /** `para_seconds` only arrives from pages cached before `para_left` replaced it. */
 export type ParaLinkEvent =
   | "para_viewed"
+  /** Moved to another page of the same visit; does not count as a new one. */
+  | "para_page"
+  | "store_edited"
+  | "store_order"
   | "para_seconds"
   | "para_left"
   | "claim_clicked"
@@ -14,35 +20,12 @@ export type ParaLinkEvent =
   | "zone_opened"
   | "signup_started";
 
-export type ParaSection = "anuncios" | "zona" | "intro" | "tienda" | "productos" | "dudas" | "cierre";
+export type ParaSection = "anuncios" | "zona" | "intro" | "tienda" | "productos" | "dudas" | "cierre" | "pedido" | "calendario" | "lugar" | "letrero";
 
 export type ParaObjection = "costo" | "tiempo" | "duda" | "whatsapp";
 
+/** Visits asked for before the calendar existed only had a day and a part of it. */
 export type ParaVisitSlot = "manana" | "tarde";
-
-export interface ParaVisitDay {
-  /** YYYY-MM-DD in the business's time zone. */
-  value: string;
-  label: string;
-}
-
-export interface ParaVisitRequest {
-  day: string;
-  slot: ParaVisitSlot;
-}
-
-export interface ParaVisitOffer {
-  days: ParaVisitDay[];
-  label: string;
-}
-
-export interface ParaObjectionOption {
-  id: ParaObjection;
-  label: string;
-  /** `who` is the sender's first name, or a generic «alguien de Tlaco». */
-  answer: (who: string) => string;
-  next: "claim" | "visit" | "help";
-}
 
 export type ParaPlacement = "bar" | "intro" | "dudas" | "final";
 
@@ -50,6 +33,7 @@ export type ParaAction = `claim:${ParaPlacement}` | `help:${ParaPlacement}` | `v
 
 /** What one visit saw and tapped, reported when the prospect leaves the page. */
 export interface ParaSessionPayload {
+  page?: ParaPage;
   sections: ParaSection[];
   actions: ParaAction[];
   items: string[];

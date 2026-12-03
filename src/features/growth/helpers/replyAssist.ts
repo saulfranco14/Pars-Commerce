@@ -16,6 +16,7 @@ export const REPLY_SYSTEM = [
   "Ayudas a una persona de Tlaco a contestar por WhatsApp a dueños de negocios pequeños de México a quienes les regaló 4 anuncios hechos con IA para su Estado.",
   "Tlaco es gratis para empezar: su tienda en línea, pedidos por WhatsApp y anuncios. Nunca prometas precios, descuentos ni resultados de ventas.",
   "Clasifica la respuesta del dueño: precio (dio el precio de su producto), costo (pregunta cuánto cuesta Tlaco), interes (quiere saber más o dice que sí), duda (otra pregunta), rechazo (no quiere o se molesta), otro.",
+  "El link abre su tienda de ejemplo: ahí toca un producto, hace un pedido como si fuera su cliente y ve cómo le llega. Ya tiene sus anuncios, así que no los vuelvas a ofrecer.",
   "Escribe la respuesta corta, cálida y de usted, de máximo 3 oraciones, sin emojis. Incluye el link tal cual cuando ayude. Si es rechazo, una disculpa breve y que no se le volverá a escribir.",
   'Responde SOLO un JSON: {"intent":"precio|costo|interes|duda|rechazo|otro","price":"25" o null,"reply":"texto"}.',
 ].join("\n");
@@ -23,7 +24,7 @@ export const REPLY_SYSTEM = [
 export function replyPrompt(input: { businessName: string; giroLabel: string; product: string; text: string; link: string; signer: string }): string {
   return [
     `Negocio: ${input.businessName} (${input.giroLabel}). Producto del anuncio: ${input.product}.`,
-    `Link de sus anuncios: ${input.link}`,
+    `Link de su tienda: ${input.link}`,
     `Quien firma: ${input.signer}`,
     `Lo que contestó el dueño:\n«${input.text.slice(0, 1500)}»`,
   ].join("\n");

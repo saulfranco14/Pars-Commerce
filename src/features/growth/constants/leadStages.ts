@@ -6,7 +6,7 @@ export const LEAD_STAGE_META: Record<LeadStage, { label: string; tone: StatusTon
   nuevo: { label: "Por contactar", tone: "neutral" },
   contactado: { label: "Contactado", tone: "info" },
   conversando: { label: "Respondió", tone: "info" },
-  caliente: { label: "Vio su tienda", tone: "warning" },
+  caliente: { label: "Abrió su página", tone: "warning" },
   cita: { label: "Cita agendada", tone: "info" },
   registrado: { label: "Registrado", tone: "success" },
   sin_respuesta: { label: "Sin respuesta", tone: "neutral" },
@@ -71,6 +71,13 @@ export const LEAD_EVENT_LABEL: Record<string, string> = {
   zone_opened: "Vio su zona",
   ad_edited: "Cambió sus anuncios",
   signup_started: "Empezó a crear su cuenta",
+  para_page: "Pasó a otra de sus páginas",
+  store_edited: "Le puso su color a la tienda",
+  store_order: "Hizo un pedido de prueba",
+  place_moved: "Moviste su ubicación",
+  reference_set: "Pusiste una referencia",
+  location_asked: "Le pediste su ubicación",
+  photos_changed: "Cambiaste sus fotos",
   claim_clicked: "Tocó «Guardar»",
   help_clicked: "Pidió ayuda por WhatsApp",
   objection_chosen: "Dijo qué le falta",
@@ -90,6 +97,12 @@ export const LEAD_EVENT_LABEL: Record<string, string> = {
   flyer_scanned: "Escaneó tu volante",
   assigned: "Cambió quién lo trabaja",
   lead_added: "Lo diste de alta",
+};
+
+/** Same events when the business did them from its link. */
+export const PROSPECT_EVENT_LABEL: Record<string, string> = {
+  visit_scheduled: "Agendó una visita",
+  visit_rescheduled: "Cambió su visita",
 };
 
 /** «Prospectar»: one tab per thing to do, each with its one move; the rest under «Más». */

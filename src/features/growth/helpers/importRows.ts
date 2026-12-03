@@ -39,7 +39,7 @@ export function denueToLead(record: DenueRecord, cursor: Pick<ImportCursor, "gir
   });
 }
 
-const HEADER_ALIASES: Record<keyof Omit<NewLeadInput, "source_detail">, string[]> = {
+const HEADER_ALIASES: Record<keyof Omit<NewLeadInput, "source_detail" | "address" | "lat" | "lng">, string[]> = {
   business_name: ["negocio", "nombre", "nombre del negocio", "empresa"],
   phone: ["telefono", "teléfono", "celular", "whatsapp", "tel"],
   email: ["correo", "email", "e-mail", "mail"],
