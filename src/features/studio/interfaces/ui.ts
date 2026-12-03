@@ -451,5 +451,7 @@ export interface StudioHomeInvite {
   first: boolean;
   tlacos: number;
   href: string;
+  /** The business's own gift ad, when it came with one. */
+  sampleUrl: string | null;
   close: () => void;
 }

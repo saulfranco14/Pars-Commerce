@@ -14,7 +14,10 @@ import Link from "next/link";
 import useSWR from "swr";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { PeriodSelector } from "@/components/admin/PeriodSelector";
-import { pageHeaderCta } from "@/components/admin/actionButtonClasses";
+import {
+  adminActionButtonSecondary,
+  pageHeaderCta,
+} from "@/components/admin/actionButtonClasses";
 import {
   useActiveTenant,
   useCanOpenSection,
@@ -779,27 +782,24 @@ export default function DashboardPage() {
               ]}
             />
             {canTakeOrders && (
-              <>
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setCreateQuoteOpen(true)}
+                  className={adminActionButtonSecondary}
+                >
+                  <ClipboardList className="h-4 w-4 shrink-0" aria-hidden />
+                  Cotizar
+                </button>
                 <button
                   type="button"
                   onClick={() => setCreateOrderOpen(true)}
                   className={`${pageHeaderCta} whitespace-nowrap`}
                 >
                   <Plus className="h-4 w-4 shrink-0" aria-hidden />
-                  Nueva Orden
+                  Nueva orden
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setCreateQuoteOpen(true)}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-bold text-foreground transition-colors hover:border-accent/40 hover:bg-accent/5 sm:w-auto"
-                >
-                  <ClipboardList
-                    className="h-4 w-4 shrink-0 text-accent"
-                    aria-hidden
-                  />
-                  Nueva cotización
-                </button>
-              </>
+              </div>
             )}
           </div>
         </div>

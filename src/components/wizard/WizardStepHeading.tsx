@@ -5,16 +5,16 @@ export function WizardStepHeading({
   subtitle,
 }: {
   titleId: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   subtitle: string;
 }) {
   return (
     <div>
-      <p className="text-sm font-semibold text-muted-foreground">{eyebrow}</p>
+      {eyebrow ? <p className="text-sm font-semibold text-muted-foreground">{eyebrow}</p> : null}
       <h1
         id={titleId}
-        className="mt-2 max-w-[22ch] text-balance text-[1.75rem] font-bold leading-[1.1] tracking-tight text-foreground sm:text-4xl"
+        className="mt-2 max-w-[22ch] first:mt-0 text-balance text-[1.75rem] font-bold leading-[1.1] tracking-tight text-foreground sm:text-4xl"
       >
         {title}
       </h1>

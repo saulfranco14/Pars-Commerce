@@ -3,14 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
-import { ArrowDown, CheckCircle2, ExternalLink, FileText, Landmark, Loader2, LockKeyhole, MapPin, Phone, Search, ShieldCheck } from "lucide-react";
+import { FileText, Landmark, LockKeyhole, MapPin, Phone, Search, ShieldCheck } from "lucide-react";
 
 import { TlacoLogo } from "@/components/brand/TlacoLogo";
 import { FormInput } from "@/components/ui/FormInput";
 import { Notification } from "@/components/ui/Notification";
 import { WizardShell } from "@/components/wizard/WizardShell";
 import { WizardStepHeading } from "@/components/wizard/WizardStepHeading";
+import { LegalAgreementStep } from "@/features/legal/components/LegalAgreementStep";
+import { LegalCongrats } from "@/features/legal/components/LegalCongrats";
+import { useReviewedDocuments } from "@/features/legal/hooks/useReviewedDocuments";
 import { usePlaceSearch } from "@/hooks/usePlaceSearch";
+import { useTenantStore } from "@/stores/useTenantStore";
 import { formatMexicanPhoneInput } from "@/lib/phone";
 import {
   getLegalProfileFieldErrors,
@@ -19,76 +23,20 @@ import {
   type LegalProfileForm,
 } from "@/features/legal/legalProfileSchema";
 
+import type { LegalDocumentVersion } from "@/features/legal/interfaces/legalOpening";
 import type { PlaceOption } from "@/types/places";
 
-type LegalDocument = { id: string; title: string; version: string; content: string };
 type Stage = "why" | "details" | "agreement" | "done";
 
 const TITLE_ID = "legal-opening-title";
 const REPRESENTATION_DECLARATION = "Acepto el acuerdo de Tlaco y declaro que puedo representar este negocio.";
-const LEGAL_CONFETTI = Array.from({ length: 44 }, (_, index) => ({
-  id: index,
-  left: (index * 37) % 100,
-  delay: (index % 11) * 0.06,
-  duration: 2.2 + (index % 7) * 0.12,
-  size: 5 + (index % 4) * 2,
-  color: ["var(--accent)", "#10b981", "#60a5fa", "var(--foreground)"][index % 4],
-  driftLeft: index % 2 === 0,
-}));
 const EMPTY_PROFILE: LegalProfileForm = {
   party_type: "individual", legal_name: "", tax_id: "", address_line1: "", address_line2: "", address_place_id: "", address_latitude: null, address_longitude: null,
   city: "", state: "", postal_code: "", country: "México", contractual_email: "",
   contractual_phone: "", representative_name: "", representative_role: "", public_seller_name: "", public_privacy_contact: "",
 };
 
-function LegalDocumentBody({ content }: { content: string }) {
-  return content.split("\n").map((rawParagraph, index) => {
-    const paragraph = rawParagraph.trim();
-    if (!paragraph) return null;
-    const isHeading = /^\d+\.\s/.test(paragraph) || (paragraph.length < 90 && paragraph === paragraph.toUpperCase());
-    if (index === 0 && isHeading) return null;
-    if (isHeading) return <h3 key={`${index}-${paragraph}`} className="mt-7 text-sm font-bold leading-6 text-foreground first:mt-0">{paragraph}</h3>;
-    return <p key={`${index}-${paragraph.slice(0, 24)}`} className="mt-3 text-sm leading-7 text-muted-foreground">{paragraph}</p>;
-  });
-}
-
-function LegalSuccess() {
-  return (
-    <section className="success-card relative isolate min-h-[26rem] overflow-hidden rounded-[1.75rem] border border-emerald-200 bg-surface px-5 py-12 text-center shadow-card sm:px-10 sm:py-16">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        {LEGAL_CONFETTI.map((piece) => (
-          <span
-            key={piece.id}
-            className="confetti-piece absolute top-0"
-            style={{
-              left: `${piece.left}%`,
-              width: piece.size,
-              height: piece.id % 3 === 0 ? piece.size : Math.max(3, Math.round(piece.size * 0.45)),
-              borderRadius: piece.id % 3 === 0 ? "50%" : 2,
-              backgroundColor: piece.color,
-              animation: `${piece.driftLeft ? "confetti-fall-l" : "confetti-fall-r"} ${piece.duration}s ${piece.delay}s 1 linear both`,
-            }}
-          />
-        ))}
-      </div>
-      <div className="relative mx-auto flex max-w-md flex-col items-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700" style={{ animation: "icon-pop 0.5s 0.15s both" }}>
-          <CheckCircle2 className="h-9 w-9" aria-hidden />
-        </div>
-        <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Ficha de apertura completa</p>
-        <h1 id={TITLE_ID} className="mt-3 text-3xl font-bold tracking-tight text-foreground">¡Gracias por confiar en Tlaco!</h1>
-        <p className="mt-4 text-base leading-7 text-muted-foreground">Tu negocio ya puede abrir pedidos. Guardamos tu aceptación y las versiones exactas de cada documento para que siempre tengas cómo consultarlas.</p>
-        <div className="mt-7 w-full rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-left text-sm leading-6 text-emerald-900">
-          <p className="font-bold">Todo quedó en orden.</p>
-          <p className="mt-1">Encontrarás tu comprobante y tus documentos en Datos legales y contratos.</p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function LegalProfilePreview({ profile, stage }: { profile: LegalProfileForm; stage: Stage }) {
-  const isComplete = stage === "done";
+function LegalProfilePreview({ profile }: { profile: LegalProfileForm }) {
   return (
     <aside className="rounded-[1.6rem] border border-border bg-surface-raised p-1.5 shadow-card" aria-label="Vista previa de tu ficha de apertura">
       <div className="rounded-[1.3rem] bg-surface p-5">
@@ -99,9 +47,9 @@ function LegalProfilePreview({ profile, stage }: { profile: LegalProfileForm; st
           <p className="mt-1 truncate text-sm text-muted-foreground">{profile.address_line1 || "Tu domicilio"}</p>
           <p className="mt-1 text-sm text-muted-foreground">{profile.contractual_phone || "Tu teléfono"}</p>
         </div>
-        <div className={`mt-4 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${isComplete ? "bg-emerald-50 text-emerald-700" : "bg-accent/8 text-accent"}`}>
-          {isComplete ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : <ShieldCheck className="h-4 w-4" aria-hidden />}
-          {isComplete ? "Lista para abrir pedidos" : "Privada: no se muestra en tu tienda"}
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-accent/8 px-3 py-2 text-xs font-semibold text-accent">
+          <ShieldCheck className="h-4 w-4" aria-hidden />
+          Privada: no se muestra en tu tienda
         </div>
         <p className="mt-4 text-xs leading-5 text-muted-foreground">Tus clientes solo verán los datos que tú decidas publicar después.</p>
       </div>
@@ -189,18 +137,17 @@ export function LegalOpeningCard() {
   const tenantId = params.get("tenant") ?? "";
   const returnTo = safeNextPath(params.get("return"));
   const [profile, setProfile] = useState<LegalProfileForm>(EMPTY_PROFILE);
-  const [documents, setDocuments] = useState<LegalDocument[] | null>(null);
+  const [documents, setDocuments] = useState<LegalDocumentVersion[] | null>(null);
   const [stage, setStage] = useState<Stage>("why");
   const [showTaxId, setShowTaxId] = useState(false);
   const [showMoreFields, setShowMoreFields] = useState(false);
-  const [reviewedDocumentIds, setReviewedDocumentIds] = useState<Set<string>>(() => new Set());
+  const review = useReviewedDocuments(documents, stage === "agreement");
+  const tenant = useTenantStore((state) => state.memberships.find((item) => item.tenant_id === tenantId)?.tenant);
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<LegalProfileField, string>>>({});
   const inputRefs = useRef<Partial<Record<LegalProfileField, HTMLInputElement | null>>>({});
-  const documentReaderRef = useRef<HTMLDivElement | null>(null);
-  const acceptanceRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!tenantId) return;
@@ -229,22 +176,6 @@ export function LegalOpeningCard() {
       setError(reason instanceof Error ? reason.message : "No pudimos cargar esta ficha. Intenta de nuevo.");
     });
   }, [tenantId]);
-
-  useEffect(() => {
-    if (stage !== "agreement" || !documents?.length || !documentReaderRef.current) return;
-    const markers = documentReaderRef.current.querySelectorAll<HTMLElement>("[data-legal-document-end]");
-    const observer = new IntersectionObserver((entries) => {
-      const reviewed = entries.filter((entry) => entry.isIntersecting).map((entry) => (entry.target as HTMLElement).dataset.legalDocumentEnd).filter((id): id is string => Boolean(id));
-      if (!reviewed.length) return;
-      setReviewedDocumentIds((current) => {
-        const next = new Set(current);
-        reviewed.forEach((id) => next.add(id));
-        return next.size === current.size ? current : next;
-      });
-    }, { threshold: 0.65, rootMargin: "0px 0px -72px 0px" });
-    markers.forEach((marker) => observer.observe(marker));
-    return () => observer.disconnect();
-  }, [documents, stage]);
 
   const set = <K extends LegalProfileField,>(field: K, value: LegalProfileForm[K]) => {
     const normalized = field === "tax_id" ? String(value).replace(/\s/g, "").toUpperCase() : field === "contractual_phone" ? formatMexicanPhoneInput(String(value)) : value;
@@ -279,7 +210,7 @@ export function LegalOpeningCard() {
   }
 
   async function accept() {
-    if (!accepted || !documentsReady || !allDocumentsReviewed) return;
+    if (!accepted || !review.allReviewed) return;
     setBusy(true); setError(null);
     try {
       const response = await fetch("/api/legal/acceptances", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_id: tenantId, idempotency_key: crypto.randomUUID?.() ?? `${tenantId}-${Date.now()}`, declaration: REPRESENTATION_DECLARATION }) });
@@ -293,30 +224,32 @@ export function LegalOpeningCard() {
   function next() {
     if (stage === "why") { setStage("details"); return; }
     if (stage === "details") { void saveDetails(); return; }
-    if (stage === "agreement") { void accept(); return; }
-    router.replace(returnTo);
+    void accept();
   }
   function back() {
     if (stage === "why") { router.replace("/dashboard?legal_deferred=1"); return; }
     if (stage === "details") { setError(null); setStage("why"); return; }
-    if (stage === "agreement") { setStage("details"); return; }
-    setStage("agreement");
-  }
-
-  function goToAgreementConfirmation() {
-    if (!documents?.length) return;
-    setReviewedDocumentIds(new Set(documents.map((document) => document.id)));
-    requestAnimationFrame(() => acceptanceRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    setStage("details");
   }
 
   if (!tenantId) return <main className="mx-auto flex min-h-dvh max-w-md items-center px-5"><Notification tone="error" message="No encontramos el negocio que quieres abrir." /></main>;
-  const step = stage === "why" ? 0 : stage === "details" ? 1 : 2;
-  const documentsReady = Boolean(documents && documents.length >= 5);
-  const allDocumentsReviewed = documentsReady && documents!.every((document) => reviewedDocumentIds.has(document.id));
-  const nextLabel = stage === "why" ? "Empezar" : stage === "details" ? "Continuar" : stage === "agreement" ? "Aceptar y continuar" : "Ir a mi negocio";
-  const canContinue = stage === "agreement" ? accepted && documentsReady && allDocumentsReviewed && !busy : !busy;
+  if (stage === "done")
+    return (
+      <LegalCongrats
+        titleId={TITLE_ID}
+        name={tenant?.name ?? "Tu negocio"}
+        themeColor={tenant?.theme_color ?? null}
+        agreementHref={tenant ? `/dashboard/${encodeURIComponent(tenant.slug)}/legal` : null}
+        opensOrders={returnTo.includes("resume=activate")}
+        onContinue={() => router.replace(returnTo)}
+      />
+    );
 
-  return <WizardShell titleId={TITLE_ID} step={step} total={3} canContinue={canContinue} nextLabel={busy ? "Guardando…" : nextLabel} backLabel={stage === "why" ? "Salir por ahora" : stage === "done" ? "Ver acuerdo" : "Anterior"} closeLabel={stage === "done" ? "Ir a mi negocio" : "Salir por ahora"} onBack={back} onNext={next} onClose={() => router.replace(stage === "done" ? returnTo : "/dashboard?legal_deferred=1")} header={<TlacoLogo size="md" />}>
+  const step = stage === "why" ? 0 : stage === "details" ? 1 : 2;
+  const nextLabel = stage === "why" ? "Empezar" : stage === "details" ? "Continuar" : "Aceptar";
+  const canContinue = !busy && (stage !== "agreement" || (accepted && review.allReviewed));
+
+  return <WizardShell titleId={TITLE_ID} step={step} total={3} canContinue={canContinue} nextLabel={busy ? "Guardando…" : nextLabel} backLabel={stage === "why" ? "Salir" : "Atrás"} closeLabel="Salir por ahora" onBack={back} onNext={next} onClose={() => router.replace("/dashboard?legal_deferred=1")} header={<TlacoLogo size="md" />}>
     <div className={stage === "why" || stage === "details" ? "lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center lg:gap-12" : "mx-auto max-w-3xl"}>
       <div>
         {error ? <Notification className="mb-5" tone="error" message={error} /> : null}
@@ -375,73 +308,10 @@ export function LegalOpeningCard() {
           </form>
         ) : null}
         {stage === "agreement" ? (
-          <section>
-            <WizardStepHeading titleId={TITLE_ID} eyebrow="Último paso" title="Lee el acuerdo a tu ritmo." subtitle="Todo está aquí, sin abrir otras ventanas. Al llegar al final de cada documento lo marcaremos como revisado." />
-            {documents === null ? <div className="mt-7 flex min-h-28 items-center justify-center gap-3 rounded-2xl border border-border bg-surface text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin text-accent" aria-hidden />Cargando tus documentos…</div> : null}
-            {documents !== null && !documentsReady ? <Notification className="mt-7" tone="error" message="El paquete legal está incompleto. No puedes aceptar hasta que Tlaco cargue el contrato y todos sus anexos." /> : null}
-            {documentsReady ? (
-              <>
-                <div className="sticky top-0 z-10 mt-7 flex items-center justify-between gap-3 rounded-2xl border border-border bg-background/95 px-4 py-3 shadow-sm backdrop-blur" aria-live="polite">
-                  <div>
-                    <p className="text-sm font-bold text-foreground">Tu paquete legal</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{reviewedDocumentIds.size} de {documents!.length} documentos revisados</p>
-                  </div>
-                  <span className={`rounded-full px-3 py-1 text-xs font-bold ${allDocumentsReviewed ? "bg-emerald-100 text-emerald-700" : "bg-accent/10 text-accent"}`}>{allDocumentsReviewed ? "Listo para aceptar" : "Sigue leyendo"}</span>
-                </div>
-                {!allDocumentsReviewed ? (
-                  <button
-                    type="button"
-                    onClick={goToAgreementConfirmation}
-                    aria-label="Ir a la confirmación y marcar el paquete como revisado"
-                    className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-5 z-30 inline-flex min-h-12 items-center gap-2 rounded-full border border-accent/20 bg-accent px-5 text-sm font-bold text-accent-foreground shadow-lg transition-colors hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:right-8"
-                  >
-                    Ir al final
-                    <ArrowDown className="h-4 w-4" aria-hidden />
-                  </button>
-                ) : null}
-                <div ref={documentReaderRef} className="mt-4 space-y-6">
-                  {documents!.map((document, documentIndex) => {
-                    const reviewed = reviewedDocumentIds.has(document.id);
-                    return (
-                      <article key={document.id} className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-                        <header className="border-b border-border-soft bg-background px-5 py-5 sm:px-7">
-                          <div className="flex items-start gap-3">
-                            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${reviewed ? "bg-emerald-100 text-emerald-700" : "bg-accent/10 text-accent"}`}>{reviewed ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : documentIndex + 1}</span>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-start justify-between gap-2">
-                                <h2 className="text-base font-bold leading-6 text-foreground">{document.title}</h2>
-                                <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${reviewed ? "bg-emerald-100 text-emerald-700" : "bg-muted text-muted-foreground"}`}>{reviewed ? "Revisado" : "Por revisar"}</span>
-                              </div>
-                              <p className="mt-1 text-xs text-muted-foreground">Versión {document.version}</p>
-                            </div>
-                          </div>
-                        </header>
-                        <div className="px-5 py-6 sm:px-7 sm:py-8">
-                          <LegalDocumentBody content={document.content} />
-                          <div data-legal-document-end={document.id} className={`mt-8 flex min-h-12 items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${reviewed ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-border bg-muted text-muted-foreground"}`}>
-                            <span className="flex items-center gap-2 font-semibold"><CheckCircle2 className="h-4 w-4" aria-hidden />{reviewed ? "Documento revisado" : "Llegaste al final de este documento"}</span>
-                            <a className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 font-bold text-accent hover:bg-accent/10" href={`/api/legal/documents/${document.id}?tenant_id=${encodeURIComponent(tenantId)}`} target="_blank" rel="noreferrer">Ver PDF <ExternalLink className="h-4 w-4" aria-hidden /></a>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-                <div ref={acceptanceRef} className="mt-7 scroll-mt-24 rounded-2xl border border-border bg-surface p-5">
-                  <p className="text-sm font-bold text-foreground">Confirmación del propietario</p>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">Esta casilla se habilita cuando hayas recorrido el contrato y todos sus anexos.</p>
-                  <label className={`mt-4 flex min-h-14 gap-3 rounded-xl border p-4 text-sm leading-6 ${allDocumentsReviewed ? "cursor-pointer border-accent/30 bg-accent/5 text-foreground" : "border-border bg-muted text-muted-foreground"}`}>
-                    <input disabled={!allDocumentsReviewed} type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)] disabled:opacity-50" />
-                    {allDocumentsReviewed ? REPRESENTATION_DECLARATION : `Aún falta revisar ${documents!.length - reviewedDocumentIds.size} ${documents!.length - reviewedDocumentIds.size === 1 ? "documento" : "documentos"}.`}
-                  </label>
-                </div>
-              </>
-            ) : null}
-          </section>
+          <LegalAgreementStep titleId={TITLE_ID} tenantId={tenantId} documents={documents} review={review} declaration={REPRESENTATION_DECLARATION} accepted={accepted} onAcceptedChange={setAccepted} />
         ) : null}
-        {stage === "done" ? <LegalSuccess /> : null}
       </div>
-      {stage === "why" || stage === "details" ? <div className="hidden lg:block lg:mt-0"><p className="mb-2 text-xs font-semibold text-muted-foreground">Tu ficha de apertura</p><LegalProfilePreview profile={profile} stage={stage} /></div> : null}
+      {stage === "why" || stage === "details" ? <div className="hidden lg:block lg:mt-0"><p className="mb-2 text-xs font-semibold text-muted-foreground">Tu ficha de apertura</p><LegalProfilePreview profile={profile} /></div> : null}
     </div>
   </WizardShell>;
 }
