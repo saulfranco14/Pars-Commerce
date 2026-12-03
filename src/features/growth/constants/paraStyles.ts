@@ -23,6 +23,6 @@ export const PARA_BLUE = "bg-[#2465d3] text-white focus-visible:outline-[#2465d3
 export const PARA_INK = "bg-[#0f1c33] text-white focus-visible:outline-[#0f1c33]";
 export const PARA_SHOP = "bg-(--shop) text-white focus-visible:outline-(--shop)";
 
-/** Where the giro photos keep their subject: upper half, to the right. */
-export const PARA_PHOTO_POSITION = "object-cover object-[78%_40%]";
+/** Where the giro photos keep their subject: the shop's to the right, the product's near the top. */
+export const PARA_PHOTO_POSITION = { shop: "object-cover object-[78%_40%]", product: "object-cover object-[70%_20%]" };
 export const PARA_PHOTO_SHADE = "bg-linear-to-b from-[#140c08]/0 from-30% to-[#140c08]/88";

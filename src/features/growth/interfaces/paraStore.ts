@@ -46,6 +46,15 @@ export interface ParaStoreData {
   note: string | null;
 }
 
+export interface GiroPhotoProps {
+  src: string;
+  alt: string;
+  subject?: "shop" | "product";
+  priority?: boolean;
+  sizes?: string;
+  className?: string;
+}
+
 export interface OrderLine {
   name: string;
   quantity: number;

@@ -40,7 +40,7 @@ export function ParaSavedView({ saved, data }: ParaSavedViewProps) {
               </li>
               <li className="flex items-center gap-4">
                 <div className={stepBox}>
-                  {store.photoUrl ? <GiroPhoto src={store.photoUrl} alt="" sizes="112px" /> : <span className="px-2 text-center text-lg font-extrabold leading-tight">{store.star.name}</span>}
+                  {store.photoUrl ? <GiroPhoto src={store.photoUrl} alt="" subject="product" sizes="112px" /> : <span className="px-2 text-center text-lg font-extrabold leading-tight">{store.star.name}</span>}
                 </div>
                 <div className="grid min-w-0 flex-1 gap-2.5">
                   <p className="text-[17px] font-semibold leading-snug"><b className="font-extrabold">Suba su anuncio a su Estado.</b> Va con el link de su tienda.</p>
