@@ -1,10 +1,9 @@
 "use client";
 import {
-  isStudioBusinessEntry,
+  landsInStudio,
   studioBusinessEntryHref,
 } from "@/features/studio/helpers/entry";
 
-import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,24 +14,20 @@ import {
   CheckCircle2,
   Camera,
   ClipboardCheck,
-  Check,
-  ExternalLink,
-  Link2,
   Loader2,
   PackageCheck,
   ReceiptText,
   Send,
-  Share2,
   ShoppingBag,
   Store,
   Trash2,
-  X,
   WalletCards,
 } from "lucide-react";
 
 import { TlacoLogo } from "@/components/brand/TlacoLogo";
 import { SetupFulfillmentDetails } from "@/features/onboarding/components/SetupFulfillmentDetails";
 import { SetupPaymentDetails } from "@/features/onboarding/components/SetupPaymentDetails";
+import { StoreOpenScreen } from "@/features/onboarding/components/StoreOpenScreen";
 import { deriveSlug } from "@/features/onboarding/helpers/deriveSlug";
 import {
   SETUP_TEST_STEP,
@@ -52,12 +47,6 @@ import { uploadProductImage } from "@/lib/supabase/storage";
 import { publicSitePath } from "@/lib/publicSitePath";
 import { swrFetcher } from "@/lib/swrFetcher";
 import { useTenantStore } from "@/stores/useTenantStore";
-import { PRODUCTION_APP_URL } from "@/lib/env/appUrl";
-import {
-  PLAN_PRESENTATION,
-  planCapabilities,
-} from "@/features/landing/constants/pricing";
-import type { BillingPlan } from "@/features/billing/entitlements";
 import type { PickupPointDraft } from "@/features/configuracion/interfaces/paymentsAndDelivery";
 import type {
   SetupCheckoutSnapshot,
@@ -274,213 +263,6 @@ function PhotoProductDrafts({
   );
 }
 
-function money(value: number) {
-  return value === 0 ? "$0" : `$${value.toLocaleString("es-MX")}`;
-}
-
-function MembershipWelcomeModal({ onClose }: { onClose: () => void }) {
-  const [showPlans, setShowPlans] = useState(false);
-  const { data: plans, isLoading } = useSWR<BillingPlan[]>(
-    "/api/public/billing-plans",
-    swrFetcher,
-  );
-  const paidPlans = (plans ?? []).filter((plan) => plan.code !== "free");
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-5"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="membership-welcome-title"
-    >
-      <section className="flex max-h-[calc(100dvh-0.75rem)] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[min(760px,calc(100dvh-2.5rem))] sm:rounded-3xl">
-        <header className="flex items-start justify-between gap-4 border-b border-border-soft px-5 py-5 sm:px-7">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">
-              Tu operación ya está lista
-            </p>
-            <h2
-              id="membership-welcome-title"
-              className="mt-2 text-2xl font-bold tracking-tight text-foreground"
-            >
-              Empieza con Gratis.
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar información de membresías"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </header>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-7">
-          <p className="text-sm leading-6 text-muted-foreground">
-            La membresía no desbloquea tu tienda: tu sitio, catálogo y pedidos
-            ya funcionan. Sólo se vuelve útil cuando tu operación necesita más
-            capacidad o automatización.
-          </p>
-
-          <article className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-700">
-                  Plan inicial
-                </p>
-                <h3 className="mt-1 text-lg font-bold text-foreground">
-                  Gratis · $0 al mes
-                </h3>
-              </div>
-              <CheckCircle2
-                className="h-6 w-6 shrink-0 text-emerald-600"
-                aria-hidden
-              />
-            </div>
-            <ul className="mt-3 space-y-2 text-sm text-foreground">
-              <li className="flex gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                Tu sitio, catálogo, clientes y pedidos.
-              </li>
-              <li className="flex gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                Sin tarjeta ni cobro automático.
-              </li>
-              <li className="flex gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                Si cambias de plan, tus datos se conservan.
-              </li>
-            </ul>
-          </article>
-
-          <section className="mt-6">
-            <h3 className="text-base font-bold text-foreground">
-              ¿Cuándo te ayuda una membresía?
-            </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Cuando elimina trabajo repetido o te da control sobre más
-              operación.
-            </p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              {[
-                {
-                  icon: Store,
-                  title: "Más negocios",
-                  text: "Coordina sucursales sin separar la información.",
-                },
-                {
-                  icon: ReceiptText,
-                  title: "Más atención",
-                  text: "Activa mesas o un kiosco para tomar pedidos.",
-                },
-                {
-                  icon: WalletCards,
-                  title: "Mejores decisiones",
-                  text: "Consulta reportes y automatiza seguimiento.",
-                },
-              ].map(({ icon: Icon, title, text }) => (
-                <article
-                  key={title}
-                  className="rounded-xl border border-border bg-surface-raised p-3"
-                >
-                  <Icon className="h-5 w-5 text-accent" aria-hidden />
-                  <h4 className="mt-3 text-sm font-bold text-foreground">
-                    {title}
-                  </h4>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                    {text}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <button
-            type="button"
-            onClick={() => setShowPlans((current) => !current)}
-            className="mt-6 flex min-h-12 w-full items-center justify-between rounded-xl border border-border bg-white px-4 text-left text-sm font-bold text-foreground"
-          >
-            <span>
-              {showPlans ? "Ocultar comparación" : "Ver qué cambia al crecer"}
-            </span>
-            <ArrowRight
-              className={`h-4 w-4 transition-transform ${showPlans ? "rotate-90" : ""}`}
-            />
-          </button>
-          {showPlans ? (
-            <div className="mt-3 space-y-3">
-              {isLoading
-                ? [0, 1, 2].map((index) => (
-                    <div
-                      key={index}
-                      className="h-28 animate-pulse rounded-2xl border border-border bg-border-soft/45"
-                    />
-                  ))
-                : paidPlans.map((plan) => {
-                    const copy = PLAN_PRESENTATION[plan.code];
-                    return (
-                      <article
-                        key={plan.code}
-                        className="rounded-2xl border border-border bg-white p-4"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <h4 className="font-bold text-foreground">
-                              {plan.name}
-                            </h4>
-                            <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                              {copy.promise}
-                            </p>
-                          </div>
-                          <p className="shrink-0 text-base font-bold text-foreground">
-                            {money(plan.amount_mxn)}
-                            <span className="text-xs font-medium text-muted-foreground">
-                              /mes
-                            </span>
-                          </p>
-                        </div>
-                        <p className="mt-3 rounded-lg bg-border-soft/55 px-3 py-2 text-xs font-semibold text-foreground">
-                          {copy.fit}
-                        </p>
-                        <ul className="mt-3 space-y-1.5">
-                          {planCapabilities(plan)
-                            .slice(0, 2)
-                            .map((capability) => (
-                              <li
-                                key={capability}
-                                className="flex gap-2 text-xs leading-5 text-muted-foreground"
-                              >
-                                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                                {capability}
-                              </li>
-                            ))}
-                        </ul>
-                      </article>
-                    );
-                  })}
-            </div>
-          ) : null}
-        </div>
-
-        <footer className="border-t border-border-soft bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-7">
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-12 w-full rounded-xl bg-accent px-4 text-sm font-bold text-white"
-          >
-            Entrar con Gratis
-          </button>
-          <p className="mt-2 text-center text-xs leading-5 text-muted-foreground">
-            Puedes revisar o activar una membresía después, cuando realmente la
-            necesites.
-          </p>
-        </footer>
-      </section>
-    </div>
-  );
-}
-
 export function BusinessSetupWizard() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -545,13 +327,12 @@ export function BusinessSetupWizard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activatedSlug, setActivatedSlug] = useState<string | null>(null);
-  const [showMemberships, setShowMemberships] = useState(false);
   const [resumed, setResumed] = useState(false);
   const returningFromLegal = searchParams.get("resume") === "activate";
   const [autoActivate, setAutoActivate] = useState(false);
   const autoActivationStarted = useRef(false);
 
-  // Back from the legal opening the test was already watched: open orders and go straight to memberships.
+  // Back from the legal opening the test was already watched: open orders right away.
   useEffect(() => {
     if (!autoActivate || !tenantId || autoActivationStarted.current) return;
     autoActivationStarted.current = true;
@@ -559,7 +340,6 @@ export function BusinessSetupWizard() {
       .then(async (result) => {
         if (result.status !== "activated") return;
         setActivatedSlug(result.slug);
-        setShowMemberships(true);
         await mutateGlobal("/api/tenants");
       })
       .catch((value) =>
@@ -693,7 +473,7 @@ export function BusinessSetupWizard() {
         <div className="text-center">
           <Loader2 className="mx-auto h-7 w-7 animate-spin text-accent" />
           <p className="mt-3 text-sm text-muted-foreground">
-            Preparando tu negocio…
+            {autoActivate ? "Abriendo tu tienda…" : "Preparando tu negocio…"}
           </p>
         </div>
       </div>
@@ -1016,7 +796,6 @@ export function BusinessSetupWizard() {
         return;
       }
       setActivatedSlug(result.slug);
-      setShowMemberships(!isStudioBusinessEntry(tenant.settings));
       await mutateGlobal("/api/tenants");
     } catch (value) {
       setError(
@@ -1030,71 +809,19 @@ export function BusinessSetupWizard() {
   }
 
   if (activatedSlug) {
-    const publicUrl = publicSitePath(tenant);
+    const fromStudio = landsInStudio(tenant.settings);
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#f5f7fa] px-4 py-10">
-        {showMemberships ? (
-          <MembershipWelcomeModal onClose={() => setShowMemberships(false)} />
-        ) : null}
-        <div className="w-full max-w-2xl rounded-3xl border border-emerald-200 bg-white p-6 text-center shadow-[0_24px_70px_rgba(25,38,61,0.1)] sm:p-10">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-            <CheckCircle2 className="h-8 w-8" />
-          </span>
-          <p className="mt-6 text-sm font-bold uppercase tracking-[0.12em] text-emerald-700">
-            Negocio operativo
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Tu tienda ya puede recibir pedidos
-          </h1>
-          <p className="mx-auto mt-3 max-w-lg leading-7 text-muted-foreground">
-            El sitio está publicado, el catálogo fue aprobado y los pedidos
-            están activos. Ya no necesitas configurar nada para compartirlo.
-          </p>
-          <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            <Link
-              href={
-                isStudioBusinessEntry(tenant.settings)
-                  ? studioBusinessEntryHref(activatedSlug, tenant.settings)
-                  : `/dashboard/${activatedSlug}`
-              }
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-bold text-white"
-            >
-              {isStudioBusinessEntry(tenant.settings)
-                ? "Entrar a Studio"
-                : "Entrar a mi negocio"}{" "}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href={publicUrl}
-              target="_blank"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-white px-5 text-sm font-bold text-foreground"
-            >
-              Ver mi tienda <ExternalLink className="h-4 w-4" />
-            </Link>
-            <button
-              type="button"
-              onClick={() =>
-                navigator.clipboard.writeText(
-                  `${window.location.origin}${publicUrl}`,
-                )
-              }
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-white px-5 text-sm font-bold text-foreground"
-            >
-              <Link2 className="h-4 w-4" />
-              Copiar enlace
-            </button>
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(`Conoce ${tenant.name}: ${typeof window !== "undefined" ? window.location.origin : PRODUCTION_APP_URL}${publicUrl}`)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-white px-5 text-sm font-bold text-foreground"
-            >
-              <Share2 className="h-4 w-4" />
-              Compartir por WhatsApp
-            </a>
-          </div>
-        </div>
-      </div>
+      <StoreOpenScreen
+        name={tenant.name}
+        themeColor={tenant.theme_color}
+        sitePath={publicSitePath(tenant)}
+        enterHref={
+          fromStudio
+            ? studioBusinessEntryHref(activatedSlug, tenant.settings)
+            : `/dashboard/${activatedSlug}`
+        }
+        showPlan={!fromStudio}
+      />
     );
   }
 

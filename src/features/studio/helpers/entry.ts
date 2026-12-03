@@ -28,6 +28,14 @@ export function isStudioBusinessEntry(settings: unknown): boolean {
   );
 }
 
+/** After opening, who signed up for Studio goes there; a prospect goes to its home, where its gift ads are. */
+export function landsInStudio(settings: unknown): boolean {
+  const origin = (
+    settings as { registration_intent?: { entry_origin?: string } } | null
+  )?.registration_intent?.entry_origin;
+  return isStudioBusinessEntry(settings) && origin !== "prospecto";
+}
+
 export function studioBusinessEntryHref(
   slug: string,
   settings: unknown,

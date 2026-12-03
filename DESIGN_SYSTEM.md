@@ -306,6 +306,19 @@ Las pantallas internas del dashboard (`/src/app/dashboard/**`) NO usan
 - Toasts de éxito/error post-mutación → `<Toast tone="success|error">`.
   Cero `createPortal` ad-hoc en cada página.
 
+### 4.8 Recorridos por pasos y apertura del negocio
+
+- Recorridos por pasos → `<WizardShell>`. El avance («Paso 2 de 5» y la
+  barra) va arriba, junto al logo; abajo sólo van dos botones iguales de una
+  palabra. Nunca metas el avance entre los botones.
+- Abrir un negocio usa sus piezas de `@/components/opening/`: `<ShopFront>`
+  (la tienda con el nombre del negocio) y `<OpeningConfetti>`, con el color
+  de la tienda vía `openingColors`.
+- Barra de abajo en teléfono → `bottomNavItems`. «Mi trabajo» sólo sale a
+  quien no puede abrir el Inicio (prepara, entrega o cobra).
+- En el Inicio, un solo bloque azul a la vez: Studio. Los demás avisos son
+  tarjetas de un renglón.
+
 ---
 
 ## 5. Input pattern (mandatory)

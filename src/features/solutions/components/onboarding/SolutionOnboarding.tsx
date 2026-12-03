@@ -35,8 +35,8 @@ export function SolutionOnboarding({
       step={flow.step}
       total={ONBOARDING_STEP_COUNT}
       canContinue={flow.canContinue}
-      nextLabel={flow.isLastStep ? "Crear mi cuenta" : "Continuar"}
-      backLabel={flow.step === 0 ? "Volver" : "Anterior"}
+      nextLabel={flow.isLastStep ? "Crear cuenta" : "Continuar"}
+      backLabel={"Atrás"}
       closeLabel="Cerrar preparación"
       onBack={flow.back}
       onNext={flow.next}
