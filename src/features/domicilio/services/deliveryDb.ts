@@ -59,6 +59,9 @@ const MESSAGES: Record<string, [ServiceError["code"], string]> = {
   DELIVERY_COURIER_PAUSED: ["conflict", "Esta persona está en pausa."],
   DELIVERY_NO_SEALS: ["conflict", "Esta persona ya no tiene sellos."],
   DELIVERY_TIP_INVALID: ["validation", "La propina va de $0 a $1,000."],
+  DELIVERY_PAYMENT_IN_REVIEW: ["conflict", "Ya estamos revisando tu transferencia."],
+  DELIVERY_PROOF_REQUIRED: ["validation", "Sube la foto de tu comprobante."],
+  DELIVERY_AMOUNT_INVALID: ["validation", "Revisa la cantidad."],
 };
 
 interface DbError {

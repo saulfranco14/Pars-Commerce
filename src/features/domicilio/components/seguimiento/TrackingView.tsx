@@ -10,19 +10,21 @@ import { NeighborHeader } from "@/features/domicilio/components/vecino/NeighborH
 import { StickyFooter } from "@/features/domicilio/components/comun/StickyFooter";
 import { StepBar } from "@/features/domicilio/components/comun/StepBar";
 import { CancelSheet } from "@/features/domicilio/components/seguimiento/CancelSheet";
+import { CardPanel } from "@/features/domicilio/components/seguimiento/CardPanel";
 import { CourierCard } from "@/features/domicilio/components/seguimiento/CourierCard";
 import { DeliveryCode } from "@/features/domicilio/components/seguimiento/DeliveryCode";
 import { OrderBreakdown } from "@/features/domicilio/components/seguimiento/OrderBreakdown";
 import { PriceQuestion } from "@/features/domicilio/components/seguimiento/PriceQuestion";
 import { RatingCard } from "@/features/domicilio/components/seguimiento/RatingCard";
 import { TrackingSteps } from "@/features/domicilio/components/seguimiento/TrackingSteps";
+import { TransferPanel } from "@/features/domicilio/components/seguimiento/TransferPanel";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { Notification } from "@/components/ui/Notification";
 import { actionPair, adminActionButtonPrimary, adminActionButtonSecondary, adminActionButtonText } from "@/components/admin/actionButtonClasses";
 
 import { bigPrimary, bigSecondary, neighborCard, neighborPage } from "@/features/domicilio/constants/neighborClasses";
 import { DOMICILIO_PATH, LIST_PATH } from "@/features/domicilio/constants/routes";
-import { isFinal, trackingHeadline } from "@/features/domicilio/helpers/trackingCopy";
+import { awaitsPayment, isFinal, paidNote, paymentNotice, trackingHeadline } from "@/features/domicilio/helpers/trackingCopy";
 import { formatPesos } from "@/features/qr/helpers/format";
 import { formatMexicanPhoneInput } from "@/lib/phone";
 
@@ -35,7 +37,7 @@ function payLabel(request: TrackedRequest): string {
   if (request.mode === "recoger") return "Pagas en cada negocio";
   if (request.status === "entregado") return "Pagaste";
   if (request.paymentMethod === "efectivo") return "Pagas en efectivo";
-  return "Vas a pagar";
+  return request.payment?.status === "pagado" ? "Pagado" : "Vas a pagar";
 }
 
 /** V15–V20 and E05: the neighbor follows the request with the link alone. */
@@ -67,6 +69,19 @@ export function TrackingView({ token }: TrackingViewProps) {
   }
 
   const headline = trackingHeadline(request);
+  const notice = paymentNotice(request);
+  const note = paidNote(request);
+  const paying = awaitsPayment(request);
+  const payAction =
+    request.paymentMethod === "tarjeta" ? (
+      <button type="button" disabled={tracking.busy === "tarjeta"} onClick={() => void tracking.payByCard()} className={adminActionButtonPrimary}>
+        {tracking.busy === "tarjeta" ? "Abriendo…" : "Pagar"}
+      </button>
+    ) : (
+      <button type="button" disabled={!tracking.proof || tracking.busy === "comprobante"} onClick={() => void tracking.sendProof()} className={adminActionButtonPrimary}>
+        {tracking.busy === "comprobante" ? "Enviando…" : "Enviar"}
+      </button>
+    );
   const delivered = request.status === "entregado";
   const cancelled = request.status === "cancelado";
   const finish = async () => {
@@ -89,9 +104,13 @@ export function TrackingView({ token }: TrackingViewProps) {
         </div>
 
         {tracking.actionError ? <Notification tone="error" message={tracking.actionError} /> : null}
+        {notice ? <Notification tone={notice.tone} message={notice.message} /> : null}
         {called ? <Notification tone="info" message="Te llamamos en 5 minutos para ver qué hacemos con lo comprado." /> : null}
 
-        {request.status === "por_confirmar" ? (
+        {paying && request.paymentMethod === "transferencia" ? <TransferPanel request={request} proof={tracking.proof} onProof={tracking.setProof} /> : null}
+        {paying && request.paymentMethod === "tarjeta" ? <CardPanel request={request} /> : null}
+
+        {request.status === "por_confirmar" && !paying && request.payment?.status !== "en_revision" ? (
           <div className={`${neighborCard} flex items-center gap-3 p-4`}>
             <PhoneIncoming className="h-6 w-6 shrink-0 text-accent" aria-hidden />
             <p className="text-sm text-foreground">
@@ -136,6 +155,7 @@ export function TrackingView({ token }: TrackingViewProps) {
                   Con {formatPesos(request.cashWith ?? 0)} te dan {formatPesos(request.change)} de cambio.
                 </p>
               ) : null}
+              {note ? <p className="text-sm text-muted-foreground">{note}</p> : null}
               {request.tip > 0 ? <p className="text-sm text-muted-foreground">Propina {formatPesos(request.tip)}, aparte y completa para quien entrega.</p> : null}
             </div>
             <OrderBreakdown request={request} />
@@ -161,7 +181,20 @@ export function TrackingView({ token }: TrackingViewProps) {
         {tracking.saved === "si" ? <Notification tone="success" message="Guardada. La encuentras en «Lo de siempre»." /> : null}
       </main>
 
-      {request.canCancel ? (
+      {paying ? (
+        <StickyFooter>
+          {request.canCancel ? (
+            <div className={actionPair}>
+              <button type="button" onClick={() => setCancelOpen(true)} className={adminActionButtonSecondary}>
+                Cancelar
+              </button>
+              {payAction}
+            </div>
+          ) : (
+            payAction
+          )}
+        </StickyFooter>
+      ) : request.canCancel ? (
         <StickyFooter>
           <button type="button" onClick={() => setCancelOpen(true)} className={bigSecondary}>
             Cancelar

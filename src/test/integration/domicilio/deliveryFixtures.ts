@@ -41,6 +41,7 @@ export async function cleanupDelivery(): Promise<void> {
   await sql.begin(async (tx) => {
     await tx`set local session_replication_role = replica`;
     await tx`delete from delivery_cash_entries where shift_id in (select id from delivery_shifts where zone_id in (select id from delivery_zones where slug like ${`${TAG}%`}))`;
+    await tx`delete from delivery_credit_entries where phone_e164 like '+52551234%'`;
   });
   await sql`delete from delivery_payments where request_id in (select id from delivery_requests where zone_id in (${zones}))`;
   await sql`delete from delivery_stop_seals where roll_id in (select id from delivery_seal_rolls where courier_id in (select user_id from delivery_couriers where display_name like 'ITest%'))`;

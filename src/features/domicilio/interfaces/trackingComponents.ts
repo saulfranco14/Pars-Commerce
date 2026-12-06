@@ -31,6 +31,11 @@ export interface CancelSheetProps extends TrackingSectionProps {
   onDone: (result: { called: boolean }) => void;
 }
 
+export interface PaymentPanelProps extends TrackingSectionProps {
+  proof: File | null;
+  onProof: (file: File | null) => void;
+}
+
 export interface TrackingViewProps {
   token: string;
 }

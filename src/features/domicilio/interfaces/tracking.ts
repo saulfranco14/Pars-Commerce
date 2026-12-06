@@ -1,3 +1,4 @@
+import type { TrackedPayment } from "@/features/domicilio/interfaces/payments";
 import type { ChosenSpec } from "@/features/domicilio/interfaces/productSale";
 import type { CourierVehicle, DeliveryMode, DeliveryPaymentMethod, DeliveryStatus, IfMissing } from "@/features/domicilio/interfaces/request";
 
@@ -71,6 +72,10 @@ export interface TrackedRequest {
   placedTotal: number;
   tip: number;
   paymentMethod: DeliveryPaymentMethod;
+  /** Transfer and card only: what is paid and what is missing before buying. */
+  payment: TrackedPayment | null;
+  /** Credit that paid part of the shipping fee. */
+  creditUsed: number;
   cashWith: number | null;
   change: number | null;
   address: string | null;

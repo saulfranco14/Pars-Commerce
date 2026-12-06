@@ -74,6 +74,7 @@ export interface BoardRequest {
   address: string | null;
   total: number;
   paymentMethod: DeliveryPaymentMethod;
+  paymentStatus: "pendiente" | "en_revision" | "pagado";
   cashWith: number | null;
   firstOrder: boolean;
   scheduledFor: string | null;

@@ -65,3 +65,13 @@ export const LIVE_REFRESH_MS = 8000;
 
 /** «¿Cuándo puedes?» when joining the waiting list. */
 export const COURIER_SHIFTS = ["Comida", "Cena", "Entre semana", "Fin de semana"] as const;
+
+/** G82: what Tlaco tells the neighbor about a transfer that fell short. */
+export const TRANSFER_ISSUES = ["La cantidad no coincide", "No aparece en la cuenta", "El comprobante no se lee", "Ya se usó en otro pedido"] as const;
+
+/** G72: why a cash-up does not add up, in the courier's words. */
+export const CUT_REASONS = ["Di mal un cambio", "Un negocio cobró más", "Se me perdió", "No sé"] as const;
+export type CutReason = (typeof CUT_REASONS)[number];
+
+/** Same limit as delivery_give_credit in SQL. */
+export const MAX_CREDIT = 500;

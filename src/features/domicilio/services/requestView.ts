@@ -7,6 +7,8 @@ import type { IfMissing } from "@/features/domicilio/interfaces/request";
 import type { StopItemStatus, StopStatus, TrackedItem } from "@/features/domicilio/interfaces/tracking";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+const TOKEN = /^[0-9a-f]{64}$/;
+
 /** One row of delivery_requests as the views read it. */
 export interface RequestRow {
   id: string;
@@ -33,6 +35,7 @@ export interface RequestRow {
   tip_amount: number | string;
   payment_method: "efectivo" | "transferencia" | "tarjeta";
   payment_status: string;
+  credit_used: number | string;
   cash_with: number | string | null;
   courier_id: string | null;
   shift_id: string | null;
@@ -147,4 +150,11 @@ export async function requestParts(admin: SupabaseClient, requestIds: string[]):
 
 export function stopSubtotal(items: ItemRow[]): number {
   return cents(items.reduce((sum, item) => sum + currentUnitPrice(item) * item.quantity, 0));
+}
+
+/** The neighbor's link is the only key: a malformed token never reaches the database. */
+export async function requestByToken(admin: SupabaseClient, token: string): Promise<RequestRow | null> {
+  if (!TOKEN.test(token)) return null;
+  const { data } = await deliveryDb(admin).from("delivery_requests").select("*").eq("public_token", token).maybeSingle();
+  return (data as RequestRow | null) ?? null;
 }

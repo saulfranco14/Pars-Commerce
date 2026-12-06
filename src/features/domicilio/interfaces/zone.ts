@@ -46,6 +46,9 @@ export interface DeliveryZone {
   max_float: number;
   cash_enabled: boolean;
   transfer_enabled: boolean;
+  transfer_clabe: string | null;
+  transfer_holder: string | null;
+  transfer_bank: string | null;
   card_enabled: boolean;
   external_couriers_enabled: boolean;
   credit_enabled: boolean;

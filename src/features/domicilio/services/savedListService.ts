@@ -6,7 +6,7 @@ import { findCustomer, ensureCustomer } from "@/features/domicilio/services/cust
 import { deliveryDb, deliveryError } from "@/features/domicilio/services/deliveryDb";
 import { addToList } from "@/features/domicilio/services/listService";
 import { num } from "@/features/domicilio/services/requestView";
-import { requestByToken } from "@/features/domicilio/services/trackingService";
+import { requestByToken } from "@/features/domicilio/services/requestView";
 
 import type { SaleSettings } from "@/features/domicilio/interfaces/business";
 import type { SavedList } from "@/features/domicilio/interfaces/savedList";

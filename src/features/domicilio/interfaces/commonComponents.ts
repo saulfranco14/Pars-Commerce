@@ -30,8 +30,8 @@ export interface StickyFooterProps {
 export interface PhotoInputProps {
   title: string;
   hint?: string;
-  /** «user» opens the front camera (selfie); «environment» the back one. */
-  capture: "user" | "environment";
+  /** «user» opens the front camera (selfie); «environment» the back one; left out, the gallery too. */
+  capture?: "user" | "environment";
   file: File | null;
   onChange: (file: File | null) => void;
 }

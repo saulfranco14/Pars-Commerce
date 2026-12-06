@@ -79,3 +79,9 @@ export function nextSealFolio(rolls: Array<{ prefix: string; first: number; last
   }
   return null;
 }
+
+/** At the door a prepaid request settles in cash: the rest is collected, any extra is given back. Same as delivery_complete. */
+export function doorMoney(request: Pick<CourierRequest, "total" | "prepaid">): { collect: number; giveBack: number } {
+  const gap = Math.round((request.total - request.prepaid) * 100) / 100;
+  return { collect: Math.max(gap, 0), giveBack: Math.max(-gap, 0) };
+}

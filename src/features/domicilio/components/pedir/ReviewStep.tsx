@@ -18,8 +18,8 @@ const IF_MISSING: IfMissing[] = ["llamar", "cambiar", "quitar"];
 function payLine(checkout: CheckoutStepProps["checkout"]): string {
   const { values, cashWith } = checkout;
   if (values.mode === "recoger") return "Pagas a cada negocio cuando recoges";
-  if (values.paymentMethod === "transferencia") return "Por transferencia, antes de comprar";
-  if (values.paymentMethod === "tarjeta") return "Con tarjeta, en Mercado Pago";
+  if (values.paymentMethod === "transferencia") return "Por transferencia. Al pedir te damos la cuenta";
+  if (values.paymentMethod === "tarjeta") return "Con tarjeta. Al pedir pagas en Mercado Pago";
   return cashWith ? `En efectivo, pagas con ${formatPesos(cashWith)}` : "En efectivo, pago exacto";
 }
 
@@ -37,6 +37,7 @@ export function ReviewStep({ checkout }: CheckoutStepProps) {
       <div className="text-center">
         <p className="text-5xl font-bold tracking-tight tabular-nums text-foreground">{formatPesos(checkout.total)}</p>
         <p className="mt-1 text-sm text-muted-foreground">{payLine(checkout)}</p>
+        {checkout.credit > 0 ? <p className="text-sm text-muted-foreground">Usas {formatPesos(checkout.credit)} de tu saldo a favor en el envío.</p> : null}
       </div>
 
       <ul className={`${neighborCard} divide-y divide-border-soft`}>

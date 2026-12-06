@@ -73,6 +73,8 @@ export interface CourierRequest {
   total: number;
   cashWith: number | null;
   paymentMethod: "efectivo" | "transferencia" | "tarjeta";
+  /** Paid by transfer or card before buying. */
+  prepaid: number;
   tip: number;
   codeAttemptsLeft: number;
   /** Metres from the first business to the door, along the stops. */
@@ -121,5 +123,7 @@ export interface CourierActionResult {
   needsApproval?: boolean;
   attemptsLeft?: number;
   collect?: number;
+  /** Paid over what arrived: the courier hands it back in cash. */
+  giveBack?: number;
   sealsLeft?: number;
 }

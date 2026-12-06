@@ -16,25 +16,30 @@ import type { CourierScreenProps } from "@/features/domicilio/interfaces/courier
 /** R10: what to collect, the change to give, and the tip, which is the courier's alone. */
 export function CollectScreen({ courier }: CourierScreenProps) {
   const collecting = courier.collecting!;
-  const { request, collect } = collecting;
+  const { request, collect, giveBack } = collecting;
   const [tip, setTip] = useState<number>(request.tip);
   const [other, setOther] = useState<string | null>(null);
   const tipValue = other !== null ? Number(other.replace(/[^\d.]/g, "")) || 0 : tip;
-  const cash = request.paymentMethod === "efectivo";
-  const change = changeOf(request.cashWith, collect);
+  const change = request.paymentMethod === "efectivo" ? changeOf(request.cashWith, collect) : 0;
+  const title = collect > 0 ? `Cobra a ${request.firstName}` : giveBack > 0 ? `Devuélvele a ${request.firstName}` : `${request.firstName} ya pagó`;
 
   return (
     <>
       <main className={`${neighborPage} grid max-w-xl gap-5 pb-8 pt-5`}>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Cobra a {request.firstName}</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">{title}</h1>
         {courier.actionError ? <Notification tone="error" message={courier.actionError} /> : null}
 
         <section className={`${neighborCard} grid gap-3 p-4`}>
           <p className="flex items-baseline justify-between">
-            <span className="text-sm text-muted-foreground">{cash ? "Cobra" : "Ya pagó"}</span>
-            <span className="text-5xl font-bold tracking-tight tabular-nums">{formatPesos(cash ? collect : 0)}</span>
+            <span className="text-sm text-muted-foreground">{collect > 0 ? "Cobra" : giveBack > 0 ? "Devuélvele" : "Ya pagó"}</span>
+            <span className="text-5xl font-bold tracking-tight tabular-nums">{formatPesos(collect > 0 ? collect : giveBack > 0 ? giveBack : request.prepaid)}</span>
           </p>
-          {cash && change > 0 ? (
+          {request.prepaid > 0 && (collect > 0 || giveBack > 0) ? (
+            <p className="text-sm text-muted-foreground">
+              Pagó {formatPesos(request.prepaid)} antes y lo comprado costó {formatPesos(request.total)}. {giveBack > 0 ? "Sale de tu fondo." : "Entra a tu corte."}
+            </p>
+          ) : null}
+          {change > 0 ? (
             <p className="flex items-baseline justify-between border-t border-border-soft pt-3">
               <span className="text-sm text-muted-foreground">Te paga con {formatPesos(request.cashWith ?? 0)}, dale de cambio</span>
               <span className="text-3xl font-bold tracking-tight tabular-nums">{formatPesos(change)}</span>
@@ -63,7 +68,7 @@ export function CollectScreen({ courier }: CourierScreenProps) {
       </main>
       <StickyFooter>
         <button type="button" disabled={courier.busy !== null || tipValue < 0 || tipValue > MAX_TIP} onClick={() => void courier.finishCollect(tipValue)} className={bigPrimary}>
-          Cobrado
+          {giveBack > 0 && collect === 0 ? "Devuelto" : "Cobrado"}
         </button>
       </StickyFooter>
     </>

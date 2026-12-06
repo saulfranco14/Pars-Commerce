@@ -6,6 +6,7 @@ import { deliveryFee } from "@/features/domicilio/helpers/pricing";
 import { ensureCustomer, findCustomer, listAddresses, ownedAddress, toProfile } from "@/features/domicilio/services/customerService";
 import { deliveryDb } from "@/features/domicilio/services/deliveryDb";
 import { getList } from "@/features/domicilio/services/listService";
+import { creditBalance } from "@/features/domicilio/services/paymentService";
 import { placeRequest } from "@/features/domicilio/services/requestService";
 import { normalizeMexicanPhone } from "@/lib/phone";
 
@@ -43,7 +44,8 @@ async function phoneTrust(admin: SupabaseClient, phone: string | null): Promise<
   return (data as { trust: string } | null)?.trust ?? "nuevo";
 }
 
-function checkoutZone(zone: DeliveryZone, stops: number, onShift: number, trusted: boolean, now: Date): CheckoutZone {
+function checkoutZone(zone: DeliveryZone, stops: number, onShift: number, trusted: boolean, balance: number, now: Date): CheckoutZone {
+  const fee = deliveryFee(zone, Math.max(stops, 1), "domicilio");
   return {
     id: zone.id,
     name: zone.name,
@@ -55,9 +57,10 @@ function checkoutZone(zone: DeliveryZone, stops: number, onShift: number, truste
     maxStops: maxListStopsAt(zone.windows, zone.trip_limits, zone.max_list_stops, now) || zone.max_list_stops,
     minPurchase: Number(zone.min_purchase),
     cap: Number(trusted ? zone.order_cap : zone.first_order_cap),
-    fee: deliveryFee(zone, Math.max(stops, 1), "domicilio"),
+    fee,
+    credit: zone.credit_enabled ? Math.min(balance, fee) : 0,
     cash: zone.cash_enabled,
-    transfer: zone.transfer_enabled,
+    transfer: zone.transfer_enabled && Boolean(zone.transfer_clabe),
     card: zone.card_enabled,
     slots: deliverySlots(zone.windows, now),
     arrival: arrivalPhrase(now, USUAL_MINUTES),
@@ -83,7 +86,8 @@ export async function getCheckout(admin: SupabaseClient, owner: string, now: Dat
   const customer = await findCustomer(admin, owner);
   const trust = await phoneTrust(admin, customer?.phone_e164 ?? null);
   const { zone, blocker } = await zoneOfList(admin, list.data.businesses.map((business) => business.tenantId));
-  const shaped = zone ? checkoutZone(zone, list.data.businesses.length, await couriersOnShift(admin, zone.id), trust === "confiable", now) : null;
+  const balance = zone?.credit_enabled ? await creditBalance(admin, customer?.phone_e164 ?? null) : 0;
+  const shaped = zone ? checkoutZone(zone, list.data.businesses.length, await couriersOnShift(admin, zone.id), trust === "confiable", balance, now) : null;
 
   let reason = blocker;
   if (!reason && shaped && shaped.status === "armando") reason = "Todavía no abrimos pedidos en esta colonia.";
@@ -161,5 +165,7 @@ export async function placeCheckout(admin: SupabaseClient, owner: string, input:
     now,
   );
   if (!placed.ok) return placed;
+  // Credit only lowers the fee; if it fails the request stands at its full price.
+  if (zone.credit_enabled && input.mode === "domicilio" && !placed.data.repeated) await deliveryDb(admin).rpc("delivery_apply_credit", { p_request_id: placed.data.id });
   return { ok: true, data: { token: placed.data.publicToken, number: placed.data.number } };
 }

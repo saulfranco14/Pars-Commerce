@@ -100,7 +100,8 @@ export function useCheckout() {
   }, [canNow, values.when, form]);
 
   const fee = values.mode === "domicilio" ? (data?.zone?.fee ?? 0) : 0;
-  const total = (data?.list.total ?? 0) + fee;
+  const credit = values.mode === "domicilio" ? (data?.zone?.credit ?? 0) : 0;
+  const total = (data?.list.total ?? 0) + fee - credit;
   const cashWith = cashWithOf(values, total);
   const address = data?.addresses.find((item) => item.id === values.addressId) ?? null;
 
@@ -156,6 +157,7 @@ export function useCheckout() {
       return previous !== null;
     },
     fee,
+    credit,
     total,
     cashWith,
     change: changeOf(cashWith, total),

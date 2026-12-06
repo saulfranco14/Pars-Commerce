@@ -4,7 +4,8 @@ import { TLACO_HELP_PHONE } from "@/features/domicilio/constants/delivery";
 import { firstName, initials } from "@/features/domicilio/helpers/deliveryTime";
 import { changeToCarry } from "@/features/domicilio/helpers/pricing";
 import { deliveryDb, deliveryError } from "@/features/domicilio/services/deliveryDb";
-import { num, requestParts, stopSubtotal, toTrackedItem } from "@/features/domicilio/services/requestView";
+import { trackedPayment } from "@/features/domicilio/services/paymentService";
+import { num, requestByToken, requestParts, stopSubtotal, toTrackedItem } from "@/features/domicilio/services/requestView";
 import { cancelSchema } from "@/features/domicilio/validations/checkoutSchemas";
 
 import type { RequestRow } from "@/features/domicilio/services/requestView";
@@ -15,12 +16,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 const TOKEN = /^[0-9a-f]{64}$/;
 const fail = (code: "not_found" | "validation" | "conflict", message: string): ServiceResult<never> => ({ ok: false, error: { code, message } });
-
-export async function requestByToken(admin: SupabaseClient, token: string): Promise<RequestRow | null> {
-  if (!TOKEN.test(token)) return null;
-  const { data } = await deliveryDb(admin).from("delivery_requests").select("*").eq("public_token", token).maybeSingle();
-  return (data as RequestRow | null) ?? null;
-}
 
 async function eventTimes(admin: SupabaseClient, requestId: string): Promise<Map<string, string>> {
   const { data } = await deliveryDb(admin).from("delivery_events").select("type, created_at").eq("request_id", requestId).order("id");
@@ -50,12 +45,13 @@ export async function getTracking(admin: SupabaseClient, token: string): Promise
   const request = await requestByToken(admin, token);
   if (!request) return fail("not_found", "No encontramos este pedido.");
   const db = deliveryDb(admin);
-  const [parts, events, courierRow, cancelRow, ratingRow] = await Promise.all([
+  const [parts, events, courierRow, cancelRow, ratingRow, payment] = await Promise.all([
     requestParts(admin, [request.id]),
     eventTimes(admin, request.id),
     request.courier_id ? db.from("delivery_couriers").select("display_name, vehicle, plates, phone_e164").eq("user_id", request.courier_id).maybeSingle() : { data: null },
     db.from("delivery_cancellations").select("id, reason, created_at").eq("request_id", request.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     db.from("delivery_ratings").select("score").eq("request_id", request.id).limit(1).maybeSingle(),
+    trackedPayment(admin, request),
   ]);
 
   const stops = parts.stops.map((stop) => {
@@ -105,6 +101,8 @@ export async function getTracking(admin: SupabaseClient, token: string): Promise
       placedTotal: Math.round(placedTotal * 100) / 100,
       tip: num(request.tip_amount),
       paymentMethod: request.payment_method,
+      payment,
+      creditUsed: num(request.credit_used),
       cashWith,
       change: request.payment_method === "efectivo" ? changeToCarry(total, cashWith) : null,
       address: request.address_text,

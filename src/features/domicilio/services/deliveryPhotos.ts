@@ -11,7 +11,7 @@ const BUCKET = "delivery-private";
 const MAX_BYTES = 8 * 1024 * 1024;
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
 
-export type PhotoKind = "selfie" | "sello" | "ticket" | "puerta" | "sin-sello";
+export type PhotoKind = "selfie" | "sello" | "ticket" | "puerta" | "sin-sello" | "comprobante";
 
 /** Selfies, seals, tickets and doors stay private: only Tlaco reads them. */
 export async function storePhoto(admin: SupabaseClient, kind: PhotoKind, ownerId: string, file: File | null): Promise<ServiceResult<string>> {

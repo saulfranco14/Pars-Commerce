@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { BUSINESSES_PATH, COURIERS_PATH, DISPATCH_PATH } from "@/features/domicilio/constants/routes";
+import { BUSINESSES_PATH, COURIERS_PATH, CUTS_PATH, DISPATCH_PATH, PAYMENTS_PATH, SETTINGS_PATH } from "@/features/domicilio/constants/routes";
 
 const TABS = [
   { href: DISPATCH_PATH, label: "Pedidos" },
+  { href: PAYMENTS_PATH, label: "Pagos" },
+  { href: CUTS_PATH, label: "Cortes" },
   { href: BUSINESSES_PATH, label: "Negocios" },
   { href: COURIERS_PATH, label: "Repartidores" },
+  { href: SETTINGS_PATH, label: "Ajustes" },
 ];
 
 /** The sections of «A domicilio» for the Tlaco team. */

@@ -8,11 +8,19 @@ import { Notification } from "@/components/ui/Notification";
 import { actionPair, adminActionButtonPrimary, adminActionButtonSecondary } from "@/components/admin/actionButtonClasses";
 
 import { neighborCard, neighborPage } from "@/features/domicilio/constants/neighborClasses";
-import { mapsLink } from "@/features/domicilio/helpers/courierStop";
+import { doorMoney, mapsLink } from "@/features/domicilio/helpers/courierStop";
 import { formatPesos } from "@/features/qr/helpers/format";
 
-import type { CourierStop } from "@/features/domicilio/interfaces/courier";
+import type { CourierRequest, CourierStop } from "@/features/domicilio/interfaces/courier";
 import type { CourierStopProps } from "@/features/domicilio/interfaces/courierComponents";
+
+/** What changes hands at the door, so the courier knows before ringing. */
+function doorLabel(request: CourierRequest): string {
+  const { collect, giveBack } = doorMoney(request);
+  if (collect > 0) return `Cobra ${formatPesos(collect)}`;
+  if (giveBack > 0) return `Devuelve ${formatPesos(giveBack)}`;
+  return "Pagado";
+}
 
 function stopState(stop: CourierStop): string {
   if (stop.status === "comprado") return `Pagado ${formatPesos(stop.paidAmount ?? stop.estimate)}`;
@@ -65,7 +73,7 @@ export function RouteScreen({ courier, request, stop }: CourierStopProps) {
               <span className="truncate text-sm font-semibold">{request.firstName}</span>
               <span className="truncate text-xs text-muted-foreground">{request.address}</span>
             </span>
-            <span className="text-sm tabular-nums">{formatPesos(request.total)}</span>
+            <span className="text-right text-sm tabular-nums">{doorLabel(request)}</span>
           </li>
         </ol>
         {hot ? <p className="text-sm text-muted-foreground">{hot.name} va al final para que llegue caliente.</p> : null}

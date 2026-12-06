@@ -2,7 +2,7 @@
 
 import { Copy, MessageCircle, Sparkles, X } from "lucide-react";
 
-import { useCopyText } from "@/features/growth/hooks/useCopyText";
+import { useCopyText } from "@/hooks/useCopyText";
 import { adminActionButtonAi, adminActionButtonIcon, adminActionButtonPrimary, adminActionButtonText } from "@/components/admin/actionButtonClasses";
 import { TlacoMascot } from "@/components/brand/TlacoMascot";
 import { FormSheet } from "@/components/ui/FormSheet";

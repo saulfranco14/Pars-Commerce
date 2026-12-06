@@ -17,6 +17,7 @@ import { formatPesos } from "@/features/qr/helpers/format";
 import type { DispatchSheetProps } from "@/features/domicilio/interfaces/operationComponents";
 
 const PAYMENT: Record<string, string> = { efectivo: "Efectivo", transferencia: "Transferencia", tarjeta: "Tarjeta" };
+const PAYMENT_STATUS: Record<string, string> = { pendiente: "todavía no paga", en_revision: "comprobante por revisar en Pagos", pagado: "pagado" };
 
 /** T01 detail: who ordered, confirm, «¿Quién va?» with the suggested person first, and cancel. */
 export function DispatchSheet({ dispatch }: DispatchSheetProps) {
@@ -25,6 +26,7 @@ export function DispatchSheet({ dispatch }: DispatchSheetProps) {
   if (!request) return null;
   const canAssign = ["confirmado", "comprando"].includes(request.status) && request.mode === "domicilio";
   const busy = dispatch.busy !== null;
+  const unpaid = request.paymentMethod !== "efectivo" && request.paymentStatus !== "pagado";
 
   const footer =
     request.status === "por_confirmar" ? (
@@ -32,7 +34,7 @@ export function DispatchSheet({ dispatch }: DispatchSheetProps) {
         <button type="button" onClick={() => setCancelling(true)} className={adminActionButtonDanger}>
           Cancelar
         </button>
-        <button type="button" disabled={busy} onClick={() => void dispatch.act({ action: "confirmar" })} className={adminActionButtonPrimary}>
+        <button type="button" disabled={busy || unpaid} onClick={() => void dispatch.act({ action: "confirmar" })} className={adminActionButtonPrimary}>
           Confirmar
         </button>
       </div>
@@ -75,6 +77,7 @@ export function DispatchSheet({ dispatch }: DispatchSheetProps) {
             <p className="text-sm text-foreground">
               {PAYMENT[request.paymentMethod]}
               {request.cashWith ? `, paga con ${formatPesos(request.cashWith)}` : ""}
+              {request.paymentMethod !== "efectivo" ? `, ${PAYMENT_STATUS[request.paymentStatus] ?? request.paymentStatus}` : ""}
             </p>
             <a href={`tel:+52${request.contactPhone.replace(/\D/g, "")}`} className={`${adminActionButtonSecondary} w-full sm:w-auto`}>
               <Phone className="h-4 w-4" aria-hidden />

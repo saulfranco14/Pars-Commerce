@@ -2,7 +2,7 @@
 
 import { Copy } from "lucide-react";
 
-import { useCopyText } from "@/features/growth/hooks/useCopyText";
+import { useCopyText } from "@/hooks/useCopyText";
 import { adminActionButtonSecondary } from "@/components/admin/actionButtonClasses";
 import { Notification } from "@/components/ui/Notification";
 import { TlacoMascot } from "@/components/brand/TlacoMascot";

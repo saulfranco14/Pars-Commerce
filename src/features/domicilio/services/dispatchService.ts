@@ -64,6 +64,7 @@ export async function getDispatchBoard(admin: SupabaseClient, now: Date = new Da
           address: row.address_text ? `${row.address_text}${row.address_reference ? ` · ${row.address_reference}` : ""}` : null,
           total: num(row.total),
           paymentMethod: row.payment_method,
+          paymentStatus: row.payment_status as BoardRequest["paymentStatus"],
           cashWith: row.cash_with === null ? null : num(row.cash_with),
           firstOrder: !delivered.get(row.contact_phone),
           scheduledFor: row.scheduled_for,

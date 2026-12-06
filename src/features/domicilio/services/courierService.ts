@@ -75,7 +75,14 @@ async function requestsInHand(admin: SupabaseClient, userId: string): Promise<Co
   const { data } = await db.from("delivery_requests").select("*").eq("courier_id", userId).in("status", IN_HAND).order("created_at");
   const requests = (data ?? []) as RequestRow[];
   if (!requests.length) return [];
-  const parts = await requestParts(admin, requests.map((request) => request.id));
+  const [parts, { data: payments }] = await Promise.all([
+    requestParts(admin, requests.map((request) => request.id)),
+    db.from("delivery_payments").select("request_id, amount, received_amount").eq("status", "aprobado").in("request_id", requests.map((request) => request.id)),
+  ]);
+  const prepaidOf = (requestId: string) =>
+    ((payments ?? []) as Array<{ request_id: string; amount: number | string; received_amount: number | string | null }>)
+      .filter((row) => row.request_id === requestId)
+      .reduce((sum, row) => sum + num(row.received_amount ?? row.amount), 0);
   const tenantIds = [...new Set(parts.stops.map((stop) => stop.tenant_id))];
   const productIds = [...new Set(parts.items.map((item) => item.product_id))];
   const [{ data: businesses }, { data: products }] = await Promise.all([
@@ -150,6 +157,7 @@ async function requestsInHand(admin: SupabaseClient, userId: string): Promise<Co
       total: num(request.total),
       cashWith: request.cash_with === null ? null : num(request.cash_with),
       paymentMethod: request.payment_method,
+      prepaid: prepaidOf(request.id),
       tip: num(request.tip_amount),
       codeAttemptsLeft: Math.max(0, MAX_CODE_ATTEMPTS - request.code_attempts),
       routeMetres: Math.round(routeLength(stops.map((stop) => ({ lat: stop.lat, lng: stop.lng })), door)),
@@ -371,6 +379,14 @@ export async function courierAct(
   if (input.tip !== null && (!Number.isFinite(input.tip) || input.tip < 0 || input.tip > 1000)) return fail("validation", "La propina va de $0 a $1,000.");
   const { data, error } = await db.rpc("delivery_complete", { p_request_id: requestId, p_courier_id: userId, p_code: code, p_tip: input.tip });
   if (error) return deliveryError(error);
-  const result = data as { ok: boolean; attempts_left?: number; collect?: number };
-  return { ok: true, data: { ok: result.ok, attemptsLeft: result.attempts_left, collect: result.collect === undefined ? undefined : num(result.collect) } };
+  const result = data as { ok: boolean; attempts_left?: number; collect?: number; give_back?: number };
+  return {
+    ok: true,
+    data: {
+      ok: result.ok,
+      attemptsLeft: result.attempts_left,
+      collect: result.collect === undefined ? undefined : num(result.collect),
+      giveBack: result.give_back === undefined ? undefined : num(result.give_back),
+    },
+  };
 }

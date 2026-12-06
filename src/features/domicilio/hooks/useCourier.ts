@@ -5,6 +5,7 @@ import useSWR from "swr";
 
 import { LIVE_REFRESH_MS } from "@/features/domicilio/constants/delivery";
 import { COURIER_API } from "@/features/domicilio/constants/routes";
+import { doorMoney } from "@/features/domicilio/helpers/courierStop";
 import { closeShift, courierAct, courierActWithPhoto, fetchCourierHome, openShift, resumeShift } from "@/features/domicilio/services/courierApi";
 
 import type { CourierJsonAction, CourierPhotoAction } from "@/features/domicilio/services/courierApi";
@@ -14,6 +15,7 @@ import type { CourierActionResult, CourierRequest } from "@/features/domicilio/i
 export interface Collecting {
   request: CourierRequest;
   collect: number;
+  giveBack: number;
 }
 
 /** R11 after closing: the shift is gone from the server, the receipt stays. */
@@ -70,7 +72,10 @@ export function useCourier() {
     actWithPhoto: (requestId: string, input: CourierPhotoAction) => run<CourierActionResult>(input.action, () => courierActWithPhoto(requestId, input)),
     deliver: async (request: CourierRequest, code: string) => {
       const result = await run<CourierActionResult>("entregar", () => courierAct(request.id, { action: "entregar", code, tip: null }));
-      if (result?.ok) setCollecting({ request, collect: result.collect ?? request.total });
+      if (result?.ok) {
+        const expected = doorMoney(request);
+        setCollecting({ request, collect: result.collect ?? expected.collect, giveBack: result.giveBack ?? expected.giveBack });
+      }
       return result;
     },
     finishCollect: async (tip: number) => {

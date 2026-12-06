@@ -463,7 +463,8 @@ La línea del carrito y la del repartidor guardan `grams`, `specs` y `note`. Una
 | 3. Alta de negocios, giros, catálogos y lona | Hecho, con pruebas (`deliveryBusinessVisit.itest.ts`). Plataforma → A domicilio: lista con la mezcla de cada zona y la visita en 5 pasos. Giros nuevos: pollería, tortillería, frutería, carnicería y purificadora, con catálogo inicial. Lona 2 × 1 m en PDF. Migración `20261206000001` sin aplicar en producción |
 | 4. Páginas del vecino y SEO | Hecho, con pruebas (`neighborList.itest.ts`, `neighborPages.itest.ts`). `/a-domicilio`, municipio, colonia, giro, negocio con su información, hoja de producto por peso, por dinero o por pieza, «¿Falta tu negocio?», Mi lista en `/mandado` y `/cerca`. Tiendas `/sitio` con canónica y en el sitemap |
 | 5. Pedido, negocio y repartidor | Hecho, con pruebas (`deliveryCounter.itest.ts`). Vecino: pedir en 4 pasos (`/mandado/pedir`) con direcciones guardadas, seguimiento con código en `/mandado/{token}`, cambio de precio, cancelar, calificar, «Mis negocios» y «Lo de siempre». Negocio: liga `/surtir/{token}`. Repartidor: `/repartidores` para unirse y `/reparto` con turno, pedido nuevo, ruta, mostrador con sello y ticket, puerta con código, cobro y corte. Tú: Pedidos y Repartidores en Plataforma → A domicilio, con sellos. Migración `20261207000001` sin aplicar en producción |
-| 6 a 8 | Pendiente |
+| 6. Pagos, saldo y cortes | Hecho, con pruebas (`deliveryPayments.itest.ts`). Vecino: transferencia con CLABE, concepto y comprobante, y tarjeta con Mercado Pago, los dos en `/mandado/{token}` después de «Pedir». Tú: Pagos (revisar y rechazar con opciones, por devolver, dar saldo), Cortes (turnos y sellos) y Ajustes por zona. Repartidor: cobra o devuelve la diferencia en la puerta y explica un corte que no cuadra. Migración `20261208000001` sin aplicar en producción |
+| 7 y 8 | Pendiente |
 
 - Reparten el dueño, su esposa y sus papás, en auto. Por eso el vehículo puede ser a pie, bici, moto o auto.
 - En producción va **primero el código y después** `20261204000001`: el código anterior leía los carritos con la llave pública.
@@ -477,7 +478,19 @@ La línea del carrito y la del repartidor guardan `grams`, `specs` y `note`. Una
 - Para el paso 8: límite de envíos a «¿Falta tu negocio?» por teléfono o IP.
 - `20261207000001` agrega sellos (rollos por repartidor, un folio una vez, a menos de 250 m del negocio), «Listo», «llegó» y «Recibí» del negocio, la pausa tras 3 rechazos seguidos y la propina después del código. Con `seals_required` encendido nadie abre turno con menos de 10 sellos. Reversa en `supabase/snippets/delivery_counter_rollback.sql`.
 - Las fotos de turno, sello, ticket y puerta van al bucket privado `delivery-private`.
-- Quedan para después, a propósito: la cola sin internet del repartidor (hoy sólo avisa que no hay conexión), «No puedo seguir» (hoy «Ayuda» llama a Tlaco), «Otro precio» en la liga del negocio, «Pausar» a mano del repartidor y «Avísame» cuando no hay quien entregue. Transferencia y tarjeta entran en el paso 6.
+- Quedan para después, a propósito: la cola sin internet del repartidor (hoy sólo avisa que no hay conexión), «No puedo seguir» (hoy «Ayuda» llama a Tlaco), «Otro precio» en la liga del negocio, «Pausar» a mano del repartidor y «Avísame» cuando no hay quien entregue.
+- `20261208000001` agrega la cuenta para transferencias por zona, la revisión de transferencias (`delivery_review_transfer`: si falta, se dice qué está mal y se elige mandar la diferencia, pagarla en efectivo o cancelar y devolver), el pago con tarjeta que cuenta una vez por id de Mercado Pago (`delivery_card_paid`), el saldo a favor (`delivery_give_credit`, `delivery_apply_credit`, que vuelve solo si se cancela) y la revisión de cortes. `delivery_complete` ahora cobra lo que falte o devuelve lo que sobre de un pedido pagado antes. Reversa en `supabase/snippets/delivery_payments_rollback.sql`.
+- Nada se compra hasta que el dinero está: `delivery_confirm` ya rechazaba un pedido sin pagar. Un teléfono confiable se confirma solo al aprobarse el pago; uno nuevo sigue con la llamada.
+- La tarjeta es **un solo pago a Tlaco** con referencia `mandado:{id}` y la comisión la pone Tlaco (`fee_absorbed_by: "platform"`). Cobrar directo a la cuenta de Mercado Pago de un negocio queda para después: sirve sólo con un negocio por pedido y exige la conexión de cada negocio.
+- El pago se lee siempre de Mercado Pago (webhook o regreso del vecino), nunca de la URL. El módulo de Mercado Pago se carga al usarse, para que el seguimiento funcione aunque falte su llave.
+- El saldo a favor sólo paga envío, hasta $500 por vez, y sólo lo da Tlaco. Con envío en $0 no se ve.
+- Quedan para el paso 7: «Por entrega» al repartidor, horario y WhatsApp en Ajustes.
+
+**Orden para producción** (nada se aplica sin tu visto bueno):
+1. Sube el código con `DELIVERY_ENABLED` apagado. `/sitio` sigue vendiendo igual.
+2. En el SQL Editor, en orden: `20261204000001`, `20261204000002`, `20261204000003`, `20261205000001`, `20261206000001`, `20261207000001`, `20261208000001`.
+3. Prueba una compra en `/sitio` y el alta asistida de Prospección.
+4. Enciende `DELIVERY_ENABLED` el día de abrir.
 
 ## 11. Verificación
 

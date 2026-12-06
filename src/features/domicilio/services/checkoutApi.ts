@@ -1,4 +1,4 @@
-import { apiFetch } from "@/services/apiFetch";
+import { apiFetch, apiFetchForm } from "@/services/apiFetch";
 import { ADDRESSES_API, CHECKOUT_API, EXTRAS_API, PROFILE_API, trackingApi } from "@/features/domicilio/constants/routes";
 
 import type { AddressInput, CheckoutContext, CheckoutInput, NeighborProfile, PlacedCheckout, SavedAddress } from "@/features/domicilio/interfaces/checkout";
@@ -26,3 +26,11 @@ export const fetchTracking = (token: string) => apiFetch(trackingApi(token)) as 
 export const answerPrice = (token: string, itemId: string, accepts: boolean) => apiFetch(trackingApi(token), send("POST", { action: "precio", itemId, accepts }));
 export const cancelRequest = (token: string, input: CancelInput) => apiFetch(trackingApi(token), send("POST", { action: "cancelar", ...input }));
 export const rateRequest = (token: string, input: RatingInput) => apiFetch(trackingApi(token), send("POST", { action: "calificar", ...input }));
+
+export function sendTransferProof(token: string, proof: File) {
+  const form = new FormData();
+  form.append("comprobante", proof);
+  return apiFetchForm(trackingApi(token), form);
+}
+export const startCardPayment = (token: string) => apiFetch(trackingApi(token), send("POST", { action: "tarjeta" })) as Promise<{ url: string }>;
+export const confirmCardReturn = (token: string, paymentId: string) => apiFetch(trackingApi(token), send("POST", { action: "tarjeta_volvio", paymentId }));

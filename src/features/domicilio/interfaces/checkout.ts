@@ -63,6 +63,8 @@ export interface CheckoutZone {
   /** What a phone may order: lower until its first request arrives. */
   cap: number;
   fee: number;
+  /** Credit that pays part of the fee, when the zone has credit on. */
+  credit: number;
   cash: boolean;
   transfer: boolean;
   card: boolean;
