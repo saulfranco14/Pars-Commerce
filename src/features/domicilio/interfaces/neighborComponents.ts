@@ -1,5 +1,6 @@
 import type { NeighborBusiness, PopularProduct, StorePage, StoreProduct, ZonePage, ZoneRef, ZoneSearchResult, ZoneSummary } from "@/features/domicilio/interfaces/neighborhood";
 import type { DeliveryGiro } from "@/features/domicilio/interfaces/productSale";
+import type { SavedList } from "@/features/domicilio/interfaces/savedList";
 
 export type PickMode = "peso" | "dinero";
 
@@ -14,7 +15,13 @@ export interface NeighborHeaderProps {
   zone?: ZoneRef;
   /** A detail page: back arrow and a centered title. */
   backHref?: string;
+  /** A step inside a flow: the arrow goes back a step instead of leaving. */
+  onBack?: () => void;
   title?: string;
+  /** Hide the list button where the list is the subject (checkout, tracking). */
+  hideList?: boolean;
+  /** Takes the place of the list button, like «Ayuda» on a request. */
+  action?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -113,4 +120,14 @@ export interface SearchBoxProps {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
+}
+
+export interface FavoriteChipProps {
+  tenantId: string;
+}
+
+export interface SavedListsProps {
+  lists: SavedList[];
+  busy: string | null;
+  onRepeat: (listId: string) => void;
 }

@@ -36,3 +36,15 @@ export async function apiFetch(
 export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
 }
+
+/** Same contract as `apiFetch`, for multipart bodies: the browser sets the boundary. */
+export async function apiFetchForm(url: string, form: FormData, method = "POST"): Promise<unknown> {
+  const res = await fetch(url, { method, body: form });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = (data as { error?: unknown }).error;
+    const code = (data as { code?: unknown }).code;
+    throw new ApiFetchError(typeof error === "string" ? error : res.statusText, res.status, typeof code === "string" ? code : undefined);
+  }
+  return data;
+}

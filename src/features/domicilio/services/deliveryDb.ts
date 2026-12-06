@@ -48,6 +48,17 @@ const MESSAGES: Record<string, [ServiceError["code"], string]> = {
   DELIVERY_CODE_LOCKED: ["conflict", "Se acabaron los intentos. Llama a Tlaco."],
   DELIVERY_PHOTO_REQUIRED: ["validation", "Toma la foto de la puerta antes de irte."],
   DELIVERY_TOO_LATE: ["conflict", "Tu pedido ya va en camino. Llámanos para ayudarte."],
+  DELIVERY_SEALS_OVERLAP: ["conflict", "Esos folios ya están en otro rollo."],
+  DELIVERY_SEAL_INVALID: ["validation", "Escribe el folio como viene en el sello, por ejemplo A-416."],
+  DELIVERY_SEAL_NOT_YOURS: ["conflict", "Ese sello no es de tu rollo."],
+  DELIVERY_SEAL_FAR: ["conflict", "Sella la bolsa en el negocio, frente a quien te la da."],
+  DELIVERY_SEAL_USED: ["conflict", "Ese sello ya se usó. Pega otro."],
+  DELIVERY_SEALS_LEFT: ["conflict", "Todavía tienes sellos. Pega uno."],
+  DELIVERY_SELFIE_REQUIRED: ["validation", "Toma tu foto para empezar."],
+  DELIVERY_FEW_SEALS: ["conflict", "Te quedan menos de 10 sellos. Pide otro rollo para empezar."],
+  DELIVERY_COURIER_PAUSED: ["conflict", "Esta persona está en pausa."],
+  DELIVERY_NO_SEALS: ["conflict", "Esta persona ya no tiene sellos."],
+  DELIVERY_TIP_INVALID: ["validation", "La propina va de $0 a $1,000."],
 };
 
 interface DbError {

@@ -1,4 +1,4 @@
-import type { ChoiceCardProps } from "@/features/domicilio/interfaces/visitComponents";
+import type { ChoiceCardProps } from "@/features/domicilio/interfaces/commonComponents";
 
 export function ChoiceCard({ icon: Icon, title, description, selected, onSelect }: ChoiceCardProps) {
   return (

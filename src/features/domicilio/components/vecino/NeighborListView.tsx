@@ -7,14 +7,15 @@ import { useListView } from "@/features/domicilio/hooks/useListView";
 import { BusinessLogo } from "@/features/domicilio/components/vecino/BusinessLogo";
 import { NeighborHeader } from "@/features/domicilio/components/vecino/NeighborHeader";
 import { NeighborPhoto } from "@/features/domicilio/components/vecino/NeighborPhoto";
+import { StickyFooter } from "@/features/domicilio/components/comun/StickyFooter";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { Notification } from "@/components/ui/Notification";
 import { adminActionButtonIcon, pageSecondaryAction } from "@/components/admin/actionButtonClasses";
 
 import { MAX_PIECES, lineDetail } from "@/features/domicilio/helpers/listLine";
-import { neighborCard, neighborPage } from "@/features/domicilio/constants/neighborClasses";
-import { DOMICILIO_PATH, storePath } from "@/features/domicilio/constants/routes";
+import { bigPrimary, neighborCard, neighborPage } from "@/features/domicilio/constants/neighborClasses";
+import { CHECKOUT_PATH, DOMICILIO_PATH, storePath } from "@/features/domicilio/constants/routes";
 import { formatPesos } from "@/features/qr/helpers/format";
 
 const stepper = `${adminActionButtonIcon} rounded-full`;
@@ -27,7 +28,7 @@ export function NeighborListView() {
   return (
     <>
       <NeighborHeader backHref={DOMICILIO_PATH} title="Mi lista" />
-      <main className={`${neighborPage} grid max-w-2xl gap-5 pb-16 pt-4`}>
+      <main className={`${neighborPage} grid max-w-2xl gap-5 pb-8 pt-4`}>
         <h1 className="sr-only">Mi lista</h1>
         {view.error ? <Notification tone="error" message={view.error} /> : null}
         {view.actionError ? <Notification tone="error" message={view.actionError} /> : null}
@@ -95,6 +96,13 @@ export function NeighborListView() {
           </>
         ) : null}
       </main>
+      {list.count > 0 ? (
+        <StickyFooter>
+          <Link href={CHECKOUT_PATH} className={bigPrimary}>
+            Continuar
+          </Link>
+        </StickyFooter>
+      ) : null}
     </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { Clock, Store } from "lucide-react";
+import Link from "next/link";
+import { Clock, Heart, Store } from "lucide-react";
 
 import { useZoneHome } from "@/features/domicilio/hooks/useZoneHome";
 import { BusinessCard } from "@/features/domicilio/components/vecino/BusinessCard";
@@ -11,13 +12,14 @@ import { MissingBusinessCard } from "@/features/domicilio/components/vecino/Miss
 import { NeighborHeader } from "@/features/domicilio/components/vecino/NeighborHeader";
 import { ProductSheet } from "@/features/domicilio/components/vecino/ProductSheet";
 import { ProductTile } from "@/features/domicilio/components/vecino/ProductTile";
+import { SavedLists } from "@/features/domicilio/components/vecino/SavedLists";
 import { SearchBox } from "@/features/domicilio/components/vecino/SearchBox";
 import { ZoneSearchResults } from "@/features/domicilio/components/vecino/ZoneSearchResults";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { Notification } from "@/components/ui/Notification";
 
 import { neighborCard, neighborChip, neighborPage, neighborSectionTitle } from "@/features/domicilio/constants/neighborClasses";
-import { zonePath } from "@/features/domicilio/constants/routes";
+import { requestPath, zonePath } from "@/features/domicilio/constants/routes";
 
 import type { ZoneHomeProps } from "@/features/domicilio/interfaces/neighborComponents";
 
@@ -37,6 +39,10 @@ export function ZoneHome({ page, giro }: ZoneHomeProps) {
       <main className={`${neighborPage} grid gap-8 pb-28 pt-4`}>
         <h1 className="sr-only">{giro ? `${giro.plural} a domicilio en ${zone.name}, ${zone.municipio}` : `Tu mandado a domicilio en ${zone.name}, ${zone.municipio}`}</h1>
         {closed ? <Notification tone="info" message={closed} /> : null}
+        {home.extras.activeToken ? (
+          <Notification tone="info" title="Tienes un pedido en curso" message={<Link href={requestPath(home.extras.activeToken)} className="font-semibold underline">Ver mi pedido</Link>} />
+        ) : null}
+        {home.extras.error ? <Notification tone="error" message={home.extras.error} /> : null}
 
         {home.search.searching ? (
           <ZoneSearchResults
@@ -67,7 +73,15 @@ export function ZoneHome({ page, giro }: ZoneHomeProps) {
 
             <GiroCircles zone={zone} giros={page.giros} activeSlug={giro?.slug} />
 
+            {giro ? null : <SavedLists lists={home.extras.lists} busy={home.extras.busy} onRepeat={(listId) => void home.extras.repeat(listId)} />}
+
             <div className="flex flex-wrap gap-2">
+              {home.hasFavorites ? (
+                <button type="button" aria-pressed={home.mineOnly} onClick={home.toggleMineOnly} className={neighborChip(home.mineOnly)}>
+                  <Heart className={`h-4 w-4 ${home.mineOnly ? "fill-current" : ""}`} aria-hidden />
+                  Mis negocios
+                </button>
+              ) : null}
               <button type="button" aria-pressed={home.openOnly} onClick={home.toggleOpenOnly} className={neighborChip(home.openOnly)}>
                 <Clock className="h-4 w-4" aria-hidden />
                 Abierto ahora

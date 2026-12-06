@@ -420,8 +420,8 @@ function SidebarContent(props: SidebarContentProps) {
               Negocios
             </NavLink>
             <NavLink
-              href="/dashboard/plataforma/reparto/negocios"
-              active={pathname.startsWith("/dashboard/plataforma/reparto/negocios")}
+              href="/dashboard/plataforma/reparto/pedidos"
+              active={pathname.startsWith("/dashboard/plataforma/reparto")}
               icon={Store}
               onNavigate={onNavigate}
             >

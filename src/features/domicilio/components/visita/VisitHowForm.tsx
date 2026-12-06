@@ -5,8 +5,8 @@ import { Footprints, LayoutDashboard, Smartphone, Timer } from "lucide-react";
 import { useBusinessHow } from "@/features/domicilio/hooks/useBusinessHow";
 import { FormInput } from "@/components/ui/FormInput";
 import { Notification } from "@/components/ui/Notification";
-import { ChoiceCard } from "@/features/domicilio/components/visita/ChoiceCard";
-import { ToggleRow } from "@/features/domicilio/components/visita/ToggleRow";
+import { ChoiceCard } from "@/features/domicilio/components/comun/ChoiceCard";
+import { ToggleRow } from "@/features/domicilio/components/comun/ToggleRow";
 import { VisitHeader } from "@/features/domicilio/components/visita/VisitHeader";
 
 import { BUSINESSES_PATH } from "@/features/domicilio/constants/routes";

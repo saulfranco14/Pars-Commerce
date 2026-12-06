@@ -10,7 +10,7 @@ import { FormSheet } from "@/components/ui/FormSheet";
 import { Notification } from "@/components/ui/Notification";
 import { ImageUpload } from "@/components/ImageUpload";
 import { SpecGroupEditor } from "@/features/domicilio/components/visita/SpecGroupEditor";
-import { ToggleRow } from "@/features/domicilio/components/visita/ToggleRow";
+import { ToggleRow } from "@/features/domicilio/components/comun/ToggleRow";
 
 import { KILO_GRAMS } from "@/features/domicilio/constants/deliveryGiros";
 import { visitChip, visitLabel } from "@/features/domicilio/constants/visitClasses";

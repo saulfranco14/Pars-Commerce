@@ -1,4 +1,4 @@
-import type { CourierVehicle } from "@/features/domicilio/interfaces/request";
+import type { CourierVehicle, IfMissing } from "@/features/domicilio/interfaces/request";
 import type { TripLimits } from "@/features/domicilio/interfaces/zone";
 
 /** The neighbor pays what the scale says up to this much over the price they saw. Same as delivery_price_limit in SQL. */
@@ -42,3 +42,26 @@ export const DOOR_MINUTES = 4;
 export const UNKNOWN_PIECE_G = 300;
 /** Knowing the colonia is worth this many minutes when choosing who goes. */
 export const KNOWS_AREA_MINUTES = 5;
+
+/** Tlaco's line for the confirmation call, «Ayuda» and a door without signal. */
+export const TLACO_HELP_PHONE = "+525667047075";
+
+export const IF_MISSING_LABEL: Record<IfMissing, string> = { llamar: "Llámame", cambiar: "Tráeme algo parecido", quitar: "Quítalo" };
+
+export const CANCEL_REASONS = ["Ya no lo necesito", "Me equivoqué en el pedido", "Va a tardar mucho", "Quiero cambiar la dirección u hora", "Otro motivo"] as const;
+
+export const TIP_PRESETS = [10, 15, 20] as const;
+export const MAX_TIP = 1000;
+export const CASH_PRESETS = [300, 500] as const;
+
+/** Five wrong codes lock the door; same as delivery_complete. */
+export const MAX_CODE_ATTEMPTS = 5;
+/** «Nadie abre» only after this long at the door. */
+export const DOOR_WAIT_MS = 5 * 60_000;
+/** Same as delivery_min_seals() in SQL. */
+export const MIN_SEALS = 10;
+/** Courier, business link and tracking refresh this often. */
+export const LIVE_REFRESH_MS = 8000;
+
+/** «¿Cuándo puedes?» when joining the waiting list. */
+export const COURIER_SHIFTS = ["Comida", "Cena", "Entre semana", "Fin de semana"] as const;

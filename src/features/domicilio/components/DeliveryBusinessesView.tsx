@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronRight, Hexagon, Plus } from "lucide-react";
 
 import { useDeliveryBusinesses } from "@/features/domicilio/hooks/useDeliveryBusinesses";
+import { RepartoTabs } from "@/features/domicilio/components/RepartoTabs";
 import { pageHeaderCta } from "@/components/admin/actionButtonClasses";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -21,6 +22,7 @@ export function DeliveryBusinessesView() {
 
   return (
     <div className="grid gap-6">
+      <RepartoTabs />
       <PageHeader
         eyebrow="A domicilio"
         title="Negocios"

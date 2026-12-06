@@ -8,17 +8,16 @@ import { useMissingBusiness } from "@/features/domicilio/hooks/useMissingBusines
 import { NeighborHeader } from "@/features/domicilio/components/vecino/NeighborHeader";
 import { FormInput } from "@/components/ui/FormInput";
 import { Notification } from "@/components/ui/Notification";
-import { adminActionButtonPrimary } from "@/components/admin/actionButtonClasses";
 
 import { MISSING_GIROS } from "@/features/domicilio/constants/neighbor";
-import { neighborChip, neighborPage } from "@/features/domicilio/constants/neighborClasses";
+import { bigPrimary, neighborChip, neighborPage } from "@/features/domicilio/constants/neighborClasses";
 import { DOMICILIO_PATH, zonePath } from "@/features/domicilio/constants/routes";
 
 import type { MissingBusinessFormProps } from "@/features/domicilio/interfaces/neighborComponents";
 
 const PlaceMap = dynamic(() => import("@/features/growth/components/PlaceMap"), { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-border-soft/60" /> });
 const label = "text-xs font-bold uppercase tracking-wider text-muted-foreground";
-const primary = `${adminActionButtonPrimary} min-h-12 w-full rounded-2xl text-base`;
+
 
 /** V19: «¿Falta tu negocio?». Only the team reads it, to go and register the business. */
 export function MissingBusinessForm({ zone }: MissingBusinessFormProps) {
@@ -36,7 +35,7 @@ export function MissingBusinessForm({ zone }: MissingBusinessFormProps) {
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Gracias, ya nos llegó</h1>
           <p className="text-sm text-muted-foreground">Vamos a visitarlo. Si dejaste tu teléfono, te avisamos cuando puedas pedirle.</p>
-          <Link href={back} className={primary}>
+          <Link href={back} className={bigPrimary}>
             Listo
           </Link>
         </main>
@@ -81,7 +80,7 @@ export function MissingBusinessForm({ zone }: MissingBusinessFormProps) {
 
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border-soft bg-surface/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
           <div className={`${neighborPage} max-w-lg`}>
-            <button type="submit" disabled={ask.sending} className={primary}>
+            <button type="submit" disabled={ask.sending} className={bigPrimary}>
               {ask.sending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : null}
               {ask.sending ? "Enviando…" : "Enviar"}
             </button>

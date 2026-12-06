@@ -49,6 +49,7 @@ export interface DeliveryZone {
   card_enabled: boolean;
   external_couriers_enabled: boolean;
   credit_enabled: boolean;
+  seals_required: boolean;
 }
 
 export interface NewZoneInput {

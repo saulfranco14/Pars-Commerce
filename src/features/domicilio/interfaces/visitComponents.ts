@@ -1,6 +1,3 @@
-import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
-
 import type { BusinessDetail, BusinessProduct, ProductFormValues, ZoneAtPoint } from "@/features/domicilio/interfaces/business";
 
 export type VisitStep = "como" | "productos" | "permiso" | "listo";
@@ -16,21 +13,6 @@ export interface VisitHeaderProps {
   step: number;
   title: string;
   backHref: string;
-}
-
-export interface ChoiceCardProps {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  selected: boolean;
-  onSelect: () => void;
-}
-
-export interface ToggleRowProps {
-  title: string;
-  description?: ReactNode;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
 }
 
 export interface VisitStepProps {

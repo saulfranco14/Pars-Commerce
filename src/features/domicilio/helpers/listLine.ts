@@ -5,7 +5,7 @@ import type { SaleSettings } from "@/features/domicilio/interfaces/business";
 import type { ListLineInput, PricedLine } from "@/features/domicilio/interfaces/list";
 
 export const MAX_MONEY = 5000;
-export const MAX_PIECES = 99;
+export const MAX_PIECES = 50;
 
 type Priced = { ok: true; line: PricedLine } | { ok: false; message: string };
 

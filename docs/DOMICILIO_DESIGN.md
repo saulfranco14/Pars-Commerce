@@ -462,7 +462,8 @@ La línea del carrito y la del repartidor guardan `grams`, `specs` y `note`. Una
 | Horarios 5:00–23:00 por vehículo, viajes de hasta 15 negocios, gramos y especificaciones | Base de datos y reglas hechas, con pruebas (`20261205000001`, `deliveryLimits.itest.ts`). Las pantallas entran en los pasos 3 a 5 |
 | 3. Alta de negocios, giros, catálogos y lona | Hecho, con pruebas (`deliveryBusinessVisit.itest.ts`). Plataforma → A domicilio: lista con la mezcla de cada zona y la visita en 5 pasos. Giros nuevos: pollería, tortillería, frutería, carnicería y purificadora, con catálogo inicial. Lona 2 × 1 m en PDF. Migración `20261206000001` sin aplicar en producción |
 | 4. Páginas del vecino y SEO | Hecho, con pruebas (`neighborList.itest.ts`, `neighborPages.itest.ts`). `/a-domicilio`, municipio, colonia, giro, negocio con su información, hoja de producto por peso, por dinero o por pieza, «¿Falta tu negocio?», Mi lista en `/mandado` y `/cerca`. Tiendas `/sitio` con canónica y en el sitemap |
-| 5 a 8 | Pendiente |
+| 5. Pedido, negocio y repartidor | Hecho, con pruebas (`deliveryCounter.itest.ts`). Vecino: pedir en 4 pasos (`/mandado/pedir`) con direcciones guardadas, seguimiento con código en `/mandado/{token}`, cambio de precio, cancelar, calificar, «Mis negocios» y «Lo de siempre». Negocio: liga `/surtir/{token}`. Repartidor: `/repartidores` para unirse y `/reparto` con turno, pedido nuevo, ruta, mostrador con sello y ticket, puerta con código, cobro y corte. Tú: Pedidos y Repartidores en Plataforma → A domicilio, con sellos. Migración `20261207000001` sin aplicar en producción |
+| 6 a 8 | Pendiente |
 
 - Reparten el dueño, su esposa y sus papás, en auto. Por eso el vehículo puede ser a pie, bici, moto o auto.
 - En producción va **primero el código y después** `20261204000001`: el código anterior leía los carritos con la llave pública.
@@ -473,7 +474,10 @@ La línea del carrito y la del repartidor guardan `grams`, `specs` y `note`. Una
 - «$20 de tortilla» se guarda en `money`: la línea cuesta exactamente eso y los gramos son aproximados. `20261205000001` también amplía la llave única del carrito con gramos, dinero, opciones y nota, para que «½ kg entera» y «¾ kg aplanada» sean dos líneas; las líneas de `/sitio` siguen siendo una por producto.
 - La lista del vecino usa sus propios carritos (`mandado:{dispositivo}`), aparte del carrito de `/sitio` del mismo teléfono.
 - `/a-domicilio/negocio/{site_slug}` declara como canónica la tienda `/sitio/{site_slug}/inicio`, que lleva los datos `LocalBusiness`. Colonia con 5 negocios y giro con 3 entran al sitemap; antes llevan `noindex`.
-- Pendiente para el paso 5: el botón «Pedir» en `/mandado`, direcciones guardadas, «Mis negocios» y «Lo de siempre». Para el paso 8: límite de envíos a «¿Falta tu negocio?» por teléfono o IP.
+- Para el paso 8: límite de envíos a «¿Falta tu negocio?» por teléfono o IP.
+- `20261207000001` agrega sellos (rollos por repartidor, un folio una vez, a menos de 250 m del negocio), «Listo», «llegó» y «Recibí» del negocio, la pausa tras 3 rechazos seguidos y la propina después del código. Con `seals_required` encendido nadie abre turno con menos de 10 sellos. Reversa en `supabase/snippets/delivery_counter_rollback.sql`.
+- Las fotos de turno, sello, ticket y puerta van al bucket privado `delivery-private`.
+- Quedan para después, a propósito: la cola sin internet del repartidor (hoy sólo avisa que no hay conexión), «No puedo seguir» (hoy «Ayuda» llama a Tlaco), «Otro precio» en la liga del negocio, «Pausar» a mano del repartidor y «Avísame» cuando no hay quien entregue. Transferencia y tarjeta entran en el paso 6.
 
 ## 11. Verificación
 

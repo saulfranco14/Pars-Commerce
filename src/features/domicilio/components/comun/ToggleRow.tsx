@@ -1,4 +1,4 @@
-import type { ToggleRowProps } from "@/features/domicilio/interfaces/visitComponents";
+import type { ToggleRowProps } from "@/features/domicilio/interfaces/commonComponents";
 
 export function ToggleRow({ title, description, checked, onChange }: ToggleRowProps) {
   return (

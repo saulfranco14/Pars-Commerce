@@ -9,7 +9,7 @@ import { deliveryHours, openStatus, weekRows } from "@/features/domicilio/helper
 import { isOwnPhoto, realPhoto } from "@/features/domicilio/helpers/photo";
 import { defaultSale } from "@/features/domicilio/helpers/productSale";
 import { deliveryDb } from "@/features/domicilio/services/deliveryDb";
-import { DOMICILIO_PATH, giroPath, municipioPath, zonePath } from "@/features/domicilio/constants/routes";
+import { COURIER_JOIN_PATH, DOMICILIO_PATH, giroPath, municipioPath, zonePath } from "@/features/domicilio/constants/routes";
 import { isGiroIndexable, isZoneIndexable } from "@/features/domicilio/helpers/zoneReadiness";
 
 import type { ProductSale } from "@/features/domicilio/interfaces/productSale";
@@ -282,7 +282,7 @@ export async function searchZone(zoneId: string, query: string): Promise<ZoneSea
 /** Public pages worth listing for search engines: zones with 5 businesses, giros with 3. */
 export async function neighborSitemapPaths(): Promise<string[]> {
   const [zones, businesses] = await Promise.all([listZones(), publishedBusinesses({})]);
-  const paths = [DOMICILIO_PATH];
+  const paths = [DOMICILIO_PATH, COURIER_JOIN_PATH];
   for (const municipio of new Set(zones.filter((zone) => isZoneIndexable(zone.businessCount)).map((zone) => zone.municipioSlug))) paths.push(municipioPath(municipio));
   for (const zone of zones) {
     const inZone = businesses.filter((business) => business.zone_id === zone.id);

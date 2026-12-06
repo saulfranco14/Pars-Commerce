@@ -1,4 +1,4 @@
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "crypto";
 
 import { createTestServiceClient, sql } from "@/test/integration/setup";
 import { createZone } from "@/features/domicilio/services/zoneService";
@@ -10,6 +10,8 @@ import type { PlaceRequestInput } from "@/features/domicilio/interfaces/request"
 const TAG = "itest-domicilio";
 export const CENTER = { lat: 19.4299, lng: -98.965 };
 export const FINGERPRINT = `${TAG}-fp`;
+export const OTHER_DEVICE = `${TAG}-otro`;
+const deviceHashes = [FINGERPRINT, OTHER_DEVICE].map((owner) => createHash("sha256").update(`delivery-customer:${owner}`).digest("hex"));
 export const ANA = "5512345678";
 /** Inside the lunch window. */
 export const LUNCH = new Date("2026-12-05T12:40:00-06:00");
@@ -41,7 +43,10 @@ export async function cleanupDelivery(): Promise<void> {
     await tx`delete from delivery_cash_entries where shift_id in (select id from delivery_shifts where zone_id in (select id from delivery_zones where slug like ${`${TAG}%`}))`;
   });
   await sql`delete from delivery_payments where request_id in (select id from delivery_requests where zone_id in (${zones}))`;
+  await sql`delete from delivery_stop_seals where roll_id in (select id from delivery_seal_rolls where courier_id in (select user_id from delivery_couriers where display_name like 'ITest%'))`;
   await sql`delete from delivery_requests where zone_id in (${zones})`;
+  await sql`delete from delivery_seal_rolls where courier_id in (select user_id from delivery_couriers where display_name like 'ITest%')`;
+  await sql`delete from delivery_customers where zone_id in (${zones}) or phone_e164 like '+52551234%' or session_hash in ${sql(deviceHashes)}`;
   await sql`delete from delivery_shifts where zone_id in (${zones})`;
   await sql`delete from order_items where order_id in (select id from orders where tenant_id in (${tenants}))`;
   await sql`delete from inventory_movements where product_id in (select id from products where tenant_id in (${tenants}))`;
@@ -102,7 +107,8 @@ export async function seedDelivery(): Promise<DeliverySeed> {
   if (!zone.ok) throw new Error(zone.error.message);
   const zoneId = zone.data.id;
   // Shifts and assignments check the real clock; one window all day keeps the tests independent of when they run.
-  await sql`update delivery_zones set status = 'abierta', windows = '[{"key":"todo","start":"00:00","end":"24:00"}]'::jsonb where id = ${zoneId}`;
+  // Seals are switched on only by the tests about them.
+  await sql`update delivery_zones set status = 'abierta', seals_required = false, windows = '[{"key":"todo","start":"00:00","end":"24:00"}]'::jsonb where id = ${zoneId}`;
   const courierId = await createUser("luis");
   const otherCourierId = await createUser("marta");
   const operatorId = await createUser("operador");

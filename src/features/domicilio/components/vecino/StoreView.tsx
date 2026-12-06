@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Info, PackageSearch, Store } from "lucide-react";
 
 import { useStoreView } from "@/features/domicilio/hooks/useStoreView";
+import { FavoriteChip } from "@/features/domicilio/components/vecino/FavoriteChip";
 import { BusinessLogo } from "@/features/domicilio/components/vecino/BusinessLogo";
 import { ListBar } from "@/features/domicilio/components/vecino/ListBar";
 import { ListButton } from "@/features/domicilio/components/vecino/ListButton";
@@ -73,6 +74,7 @@ export function StoreView({ page }: StoreViewProps) {
                 {business.giroLabel} · {business.addressText}
               </p>
             </div>
+            <FavoriteChip tenantId={business.tenantId} />
             <dl className="grid grid-cols-3 gap-2 lg:grid-cols-1">
               {facts.map((fact) => (
                 <div key={fact.detail} className={`${neighborCard} grid content-center gap-0.5 p-3 text-center lg:flex lg:items-baseline lg:justify-between lg:text-left`}>

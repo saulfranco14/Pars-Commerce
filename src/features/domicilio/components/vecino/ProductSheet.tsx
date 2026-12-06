@@ -7,10 +7,10 @@ import { NeighborPhoto } from "@/features/domicilio/components/vecino/NeighborPh
 import { FormInput } from "@/components/ui/FormInput";
 import { FormSheet } from "@/components/ui/FormSheet";
 import { Notification } from "@/components/ui/Notification";
-import { adminActionButtonIcon, adminActionButtonPrimary } from "@/components/admin/actionButtonClasses";
+import { adminActionButtonIcon } from "@/components/admin/actionButtonClasses";
 
 import { MONEY_PRESETS } from "@/features/domicilio/constants/neighbor";
-import { neighborChip, roundOnPhoto } from "@/features/domicilio/constants/neighborClasses";
+import { bigPrimary, neighborChip, roundOnPhoto } from "@/features/domicilio/constants/neighborClasses";
 import { priceTag } from "@/features/domicilio/helpers/listLine";
 import { gramsForMoney, gramsLabel, priceForGrams } from "@/features/domicilio/helpers/productSale";
 import { formatPesos } from "@/features/qr/helpers/format";
@@ -43,7 +43,7 @@ function ProductPick({ picked, onClose }: ProductPickProps) {
             <p className={`min-w-0 truncate text-sm ${pick.complete ? "text-muted-foreground" : "font-semibold text-amber-700"}`}>{pick.summary}</p>
             {pick.total !== null ? <p className="text-2xl font-bold tracking-tight tabular-nums text-foreground">{formatPesos(pick.total)}</p> : null}
           </div>
-          <button type="button" onClick={() => void pick.add()} disabled={!pick.complete || pick.saving} className={`${adminActionButtonPrimary} min-h-12 w-full rounded-2xl text-base`}>
+          <button type="button" onClick={() => void pick.add()} disabled={!pick.complete || pick.saving} className={bigPrimary}>
             {pick.saving ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : null}
             {pick.saving ? "Agregando…" : "Agregar"}
           </button>
