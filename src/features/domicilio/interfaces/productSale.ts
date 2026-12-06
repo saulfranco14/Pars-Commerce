@@ -21,6 +21,10 @@ export interface SalePreset {
 
 export interface DeliveryGiro {
   key: string;
+  /** Path segment of its public page: «pollerias». */
+  slug: string;
+  /** «Pollerías a domicilio en Xochitenco». */
+  plural: string;
   label: string;
   businessType: string;
   catalogKey: string | null;

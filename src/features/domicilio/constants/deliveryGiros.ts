@@ -4,14 +4,14 @@ import type { DeliveryGiro, SalePreset } from "@/features/domicilio/interfaces/p
 
 /** Keys match REQUIRED_MIX. The catalog is what the business starts with; the owner corrects it during the visit. */
 export const DELIVERY_GIROS: DeliveryGiro[] = [
-  { key: "tienda", label: "Abarrotes", businessType: "tienda", catalogKey: "tienda", servedHot: false },
-  { key: "polleria", label: "Pollo", businessType: "polleria", catalogKey: "polleria", servedHot: false },
-  { key: "tortilleria", label: "Tortilla", businessType: "tortilleria", catalogKey: "tortilleria", servedHot: true },
-  { key: "fruteria", label: "Fruta y verdura", businessType: "fruteria", catalogKey: "fruteria", servedHot: false },
-  { key: "carniceria", label: "Carne", businessType: "carniceria", catalogKey: "carniceria", servedHot: false },
-  { key: "comida", label: "Comida", businessType: "restaurante", catalogKey: "taqueria", servedHot: true },
-  { key: "panaderia", label: "Pan", businessType: "panaderia", catalogKey: "panaderia", servedHot: false },
-  { key: "purificadora", label: "Agua", businessType: "purificadora", catalogKey: "purificadora", servedHot: false },
+  { key: "tienda", slug: "abarrotes", plural: "Tiendas de abarrotes", label: "Abarrotes", businessType: "tienda", catalogKey: "tienda", servedHot: false },
+  { key: "polleria", slug: "pollerias", plural: "Pollerías", label: "Pollo", businessType: "polleria", catalogKey: "polleria", servedHot: false },
+  { key: "tortilleria", slug: "tortillerias", plural: "Tortillerías", label: "Tortilla", businessType: "tortilleria", catalogKey: "tortilleria", servedHot: true },
+  { key: "fruteria", slug: "fruterias", plural: "Fruterías", label: "Fruta y verdura", businessType: "fruteria", catalogKey: "fruteria", servedHot: false },
+  { key: "carniceria", slug: "carnicerias", plural: "Carnicerías", label: "Carne", businessType: "carniceria", catalogKey: "carniceria", servedHot: false },
+  { key: "comida", slug: "comida", plural: "Comida", label: "Comida", businessType: "restaurante", catalogKey: "taqueria", servedHot: true },
+  { key: "panaderia", slug: "panaderias", plural: "Panaderías", label: "Pan", businessType: "panaderia", catalogKey: "panaderia", servedHot: false },
+  { key: "purificadora", slug: "agua", plural: "Agua purificada", label: "Agua", businessType: "purificadora", catalogKey: "purificadora", servedHot: false },
 ];
 
 export const KILO_GRAMS = [250, 500, 750, 1000, 1500, 2000];
@@ -51,3 +51,4 @@ export const STATUS_LABEL: Record<BusinessStatus, { label: string; tone: StatusT
 };
 
 export const giroLabel = (key: string) => DELIVERY_GIROS.find((giro) => giro.key === key)?.label ?? key;
+export const giroBySlug = (slug: string) => DELIVERY_GIROS.find((giro) => giro.slug === slug) ?? null;

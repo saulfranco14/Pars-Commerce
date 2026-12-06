@@ -20,6 +20,8 @@ import {
   getStoreTenant,
 } from "@/features/sitio/services/storefrontService";
 
+import { storeCanonical } from "@/features/sitio/helpers/storeLinks";
+
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +36,7 @@ export async function generateMetadata({
   const { slug, planSlug } = await params;
   const tenant = await getStoreTenant(slug);
   const plan = tenant ? await getActivePlan(tenant.id, planSlug) : null;
-  return { title: plan?.name ?? "Suscripción" };
+  return { title: plan?.name ?? "Suscripción", alternates: { canonical: storeCanonical(slug, `planes/${planSlug}`) } };
 }
 
 export default async function PlanDetailPage({ params }: PageProps) {

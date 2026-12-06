@@ -12,7 +12,7 @@ import { StoreSectionHeader } from "@/features/sitio/components/StoreSectionHead
 
 import { CATALOG_SORT_VALUES } from "@/features/sitio/constants/catalog";
 import { collectionLayout, groupCatalogByType } from "@/features/sitio/helpers/catalogMedia";
-import { catalogHref } from "@/features/sitio/helpers/storeLinks";
+import { catalogHref, storeCanonical } from "@/features/sitio/helpers/storeLinks";
 import {
   getCatalogIndex,
   getStoreTenant,
@@ -44,8 +44,8 @@ function pageTitle(state: CatalogState): string {
   return "Catálogo";
 }
 
-export async function generateMetadata({ searchParams }: Pick<PageProps, "searchParams">): Promise<Metadata> {
-  return { title: pageTitle(readCatalogState(await searchParams)) };
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  return { title: pageTitle(readCatalogState(await searchParams)), alternates: { canonical: storeCanonical((await params).slug, "productos") } };
 }
 
 export default async function ProductosPage({ params, searchParams }: PageProps) {

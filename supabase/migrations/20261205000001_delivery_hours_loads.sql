@@ -71,13 +71,22 @@ CREATE INDEX delivery_product_details_tenant_idx ON public.delivery_product_deta
 
 -- ── 4. Weight, choices and note travel from the cart to the courier ──────────
 -- Lines by weight keep quantity 1 and price_snapshot is the price of those grams.
+-- «$20 de tortilla» keeps money: the neighbor pays exactly that and grams is what it buys, roughly.
 ALTER TABLE public.public_cart_items
   ADD COLUMN grams integer CHECK (grams IS NULL OR grams BETWEEN 50 AND 20000),
+  ADD COLUMN money numeric(10,2) CHECK (money IS NULL OR (money > 0 AND grams IS NOT NULL)),
   ADD COLUMN specs jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(specs) = 'array'),
   ADD COLUMN note text CHECK (note IS NULL OR char_length(note) <= 200);
 
+-- «½ kg entera» and «¾ kg aplanada» are two lines of one product; plain lines keep one per product.
+ALTER TABLE public.public_cart_items DROP CONSTRAINT public_cart_items_cart_product_variant_key;
+ALTER TABLE public.public_cart_items
+  ADD CONSTRAINT public_cart_items_cart_product_variant_key
+  UNIQUE NULLS NOT DISTINCT (cart_id, product_id, product_variant_id, group_id, grams, money, specs, note);
+
 ALTER TABLE public.delivery_stop_items
   ADD COLUMN grams integer CHECK (grams IS NULL OR grams BETWEEN 50 AND 20000),
+  ADD COLUMN money numeric(10,2) CHECK (money IS NULL OR (money > 0 AND grams IS NOT NULL)),
   ADD COLUMN specs jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(specs) = 'array'),
   ADD COLUMN note text CHECK (note IS NULL OR char_length(note) <= 200);
 
@@ -183,7 +192,7 @@ BEGIN
     FROM public_cart_items c WHERE c.cart_id = (v_stop->>'cart_id')::uuid
     RETURNING id INTO v_stop_id;
 
-    INSERT INTO delivery_stop_items (stop_id, product_id, product_variant_id, name_snapshot, quantity, unit_price, list_unit_price, promotion_id, group_id, if_missing, grams, specs, note)
+    INSERT INTO delivery_stop_items (stop_id, product_id, product_variant_id, name_snapshot, quantity, unit_price, list_unit_price, promotion_id, group_id, if_missing, grams, money, specs, note)
     SELECT v_stop_id, c.product_id, c.product_variant_id,
       pr.name || coalesce(', ' || (
         SELECT string_agg(ov.label, ' ' ORDER BY og.display_order)
@@ -192,7 +201,7 @@ BEGIN
         JOIN product_option_groups og ON og.id = ov.option_group_id
         WHERE vv.variant_id = c.product_variant_id), ''),
       c.quantity, c.price_snapshot, c.list_unit_price, c.promotion_id, c.group_id,
-      coalesce(v_stop->'if_missing'->>(c.id::text), 'llamar'), c.grams, c.specs, c.note
+      coalesce(v_stop->'if_missing'->>(c.id::text), 'llamar'), c.grams, c.money, c.specs, c.note
     FROM public_cart_items c JOIN products pr ON pr.id = c.product_id
     WHERE c.cart_id = (v_stop->>'cart_id')::uuid
     ORDER BY c.added_at;

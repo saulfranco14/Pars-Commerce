@@ -15,11 +15,15 @@ import {
   listCatalogItemsByIds,
 } from "@/features/sitio/services/storefrontService";
 
+import { storeCanonical } from "@/features/sitio/helpers/storeLinks";
+
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Promociones" };
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  return { title: "Promociones", alternates: { canonical: storeCanonical((await params).slug, "promociones") } };
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;

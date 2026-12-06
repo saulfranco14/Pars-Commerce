@@ -74,6 +74,7 @@ export async function repriceCart(
     const product = products.get(line.product_id);
     const variant = line.product_variant_id ? variants.get(line.product_variant_id) : null;
     const base = variant?.price ?? product?.price;
+    if (line.money) return sum + Number(line.money) * line.quantity;
     return sum + (base === undefined ? Number(line.list_unit_price ?? line.price_snapshot) : Number(base) * byWeight(line)) * line.quantity;
   }, 0));
 
@@ -83,6 +84,7 @@ export async function repriceCart(
   const listPriceOf = (line: CartLineRecord): number | null => {
     const product = products.get(line.product_id);
     if (!product || product.is_public !== true || product.deleted_at) return null;
+    if (line.money) return Number(line.money);
     if (line.product_variant_id) {
       const variant = variants.get(line.product_variant_id);
       if (!variant || !variant.is_active || variant.archived_at) return null;
@@ -98,7 +100,8 @@ export async function repriceCart(
       return;
     }
     const product = products.get(line.product_id);
-    const best = bestUnitPromotion(
+    // «$20 de tortilla» costs $20: no promotion turns it into something else.
+    const best = line.money ? null : bestUnitPromotion(
       promotions,
       { id: line.product_id, price: listPrice, subcatalog_id: product?.subcatalog_id ?? null },
       new Date(),

@@ -8,6 +8,7 @@ import { buildBannerPdf } from "@/features/domicilio/services/bannerPdf";
 import { getBusiness } from "@/features/domicilio/services/businessService";
 import { listBusinessProducts } from "@/features/domicilio/services/businessProductService";
 import { hoursPhrase } from "@/features/domicilio/helpers/hoursPhrase";
+import { formatPesos } from "@/features/qr/helpers/format";
 import { getAppUrl } from "@/lib/env/appUrl";
 
 import type { DeliveryDb } from "@/features/domicilio/services/deliveryDb";
@@ -16,8 +17,6 @@ import type { ServiceResult } from "@/features/qr/services/tablePaymentService";
 
 const SHORT_LINK = "tlaco.app/cerca";
 const PHOTO_PX = { width: 1120, height: 1540 };
-
-const money = (value: number) => `$${value.toLocaleString("es-MX", { maximumFractionDigits: 2 })}`;
 
 /** Only photos the business uploaded: catalog pictures are stock and would misrepresent its counter. */
 function ownPhoto(url: string | null): string | null {
@@ -45,7 +44,7 @@ async function photoJpeg(url: string | null): Promise<Uint8Array | null> {
 
 function starLine(product: BusinessProduct | undefined): string | null {
   if (!product) return null;
-  return `${product.name}, ${money(product.price)}${product.sale.sold_by === "kilo" ? " el kilo" : ""}`;
+  return `${product.name}, ${formatPesos(product.price)}${product.sale.sold_by === "kilo" ? " el kilo" : ""}`;
 }
 
 export async function buildBusinessBanner(db: DeliveryDb, tenantId: string): Promise<ServiceResult<{ pdf: Uint8Array; fileName: string }>> {

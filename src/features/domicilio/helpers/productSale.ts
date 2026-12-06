@@ -96,3 +96,10 @@ export function saleProblem(sale: SaleSettings): string | null {
   }
   return null;
 }
+
+/** «Entera, aplanada, en fajitas o molida»: the first question's choices, as the shop would say them. */
+export function choicesPhrase(sale: Pick<SaleSettings, "specs">): string | null {
+  const choices = sale.specs[0]?.choices.map((choice, index) => (index === 0 ? choice : choice.charAt(0).toLowerCase() + choice.slice(1)));
+  if (!choices?.length) return null;
+  return choices.length === 1 ? choices[0] : `${choices.slice(0, -1).join(", ")} o ${choices.at(-1)!.charAt(0).toLowerCase()}${choices.at(-1)!.slice(1)}`;
+}

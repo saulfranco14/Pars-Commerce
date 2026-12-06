@@ -461,14 +461,19 @@ La línea del carrito y la del repartidor guardan `grams`, `specs` y `note`. Una
 | Diseño de mostrador, espera, blindaje y tienda completa en computadora | Hecho |
 | Horarios 5:00–23:00 por vehículo, viajes de hasta 15 negocios, gramos y especificaciones | Base de datos y reglas hechas, con pruebas (`20261205000001`, `deliveryLimits.itest.ts`). Las pantallas entran en los pasos 3 a 5 |
 | 3. Alta de negocios, giros, catálogos y lona | Hecho, con pruebas (`deliveryBusinessVisit.itest.ts`). Plataforma → A domicilio: lista con la mezcla de cada zona y la visita en 5 pasos. Giros nuevos: pollería, tortillería, frutería, carnicería y purificadora, con catálogo inicial. Lona 2 × 1 m en PDF. Migración `20261206000001` sin aplicar en producción |
-| 4 a 8 | Pendiente |
+| 4. Páginas del vecino y SEO | Hecho, con pruebas (`neighborList.itest.ts`, `neighborPages.itest.ts`). `/a-domicilio`, municipio, colonia, giro, negocio con su información, hoja de producto por peso, por dinero o por pieza, «¿Falta tu negocio?», Mi lista en `/mandado` y `/cerca`. Tiendas `/sitio` con canónica y en el sitemap |
+| 5 a 8 | Pendiente |
 
 - Reparten el dueño, su esposa y sus papás, en auto. Por eso el vehículo puede ser a pie, bici, moto o auto.
 - En producción va **primero el código y después** `20261204000001`: el código anterior leía los carritos con la llave pública.
 - El negocio nace **en custodia**: la cuenta es de quien hace la visita (miembro activo, sin invitación) hasta «Entregar cuenta». No aparece ante nadie hasta firmar el permiso; la firma queda en `delivery-private` y cuenta como aceptación del catálogo (`approve_initial_catalog`, origen `call`). Los productos no llevan inventario: se compra lo que hay en el mostrador.
 - `20261206000001` corrige `provision_assisted_tenant`: su `tenant_id` era ambiguo y toda alta asistida fallaba, también la de Prospección. Reversa en `supabase/snippets/fix_provision_assisted_tenant_rollback.sql`.
 - La lona usa sólo fotos que subió el negocio; las del catálogo son genéricas y no se imprimen. El QR abre `/a-domicilio/negocio/{site_slug}`, que se construye en el paso 4.
-- `repriceCart` lee las líneas con `select("*")`, así funciona antes y después de `20261205000001`. En el paso 4, `cartLineService` debe tratar como líneas distintas el mismo producto con otros gramos u otras opciones.
+- `repriceCart` lee las líneas con `select("*")`, así funciona antes y después de `20261205000001`.
+- «$20 de tortilla» se guarda en `money`: la línea cuesta exactamente eso y los gramos son aproximados. `20261205000001` también amplía la llave única del carrito con gramos, dinero, opciones y nota, para que «½ kg entera» y «¾ kg aplanada» sean dos líneas; las líneas de `/sitio` siguen siendo una por producto.
+- La lista del vecino usa sus propios carritos (`mandado:{dispositivo}`), aparte del carrito de `/sitio` del mismo teléfono.
+- `/a-domicilio/negocio/{site_slug}` declara como canónica la tienda `/sitio/{site_slug}/inicio`, que lleva los datos `LocalBusiness`. Colonia con 5 negocios y giro con 3 entran al sitemap; antes llevan `noindex`.
+- Pendiente para el paso 5: el botón «Pedir» en `/mandado`, direcciones guardadas, «Mis negocios» y «Lo de siempre». Para el paso 8: límite de envíos a «¿Falta tu negocio?» por teléfono o IP.
 
 ## 11. Verificación
 

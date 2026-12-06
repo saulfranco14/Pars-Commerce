@@ -203,8 +203,17 @@ $$;
 DROP FUNCTION public.delivery_vehicle_allowed(jsonb, text, timestamptz);
 DROP TABLE public.delivery_product_details;
 DROP TABLE public.delivery_courier_hours;
-ALTER TABLE public.delivery_stop_items DROP COLUMN grams, DROP COLUMN specs, DROP COLUMN note;
-ALTER TABLE public.public_cart_items DROP COLUMN grams, DROP COLUMN specs, DROP COLUMN note;
+ALTER TABLE public.delivery_stop_items DROP COLUMN grams, DROP COLUMN money, DROP COLUMN specs, DROP COLUMN note;
+-- Lines of one product that only differed by weight or choices collapse into the oldest one.
+DELETE FROM public.public_cart_items newer USING public.public_cart_items older
+WHERE newer.cart_id = older.cart_id AND newer.product_id = older.product_id
+  AND newer.product_variant_id IS NOT DISTINCT FROM older.product_variant_id AND newer.group_id IS NOT DISTINCT FROM older.group_id
+  AND (newer.added_at, newer.id) > (older.added_at, older.id);
+ALTER TABLE public.public_cart_items DROP CONSTRAINT public_cart_items_cart_product_variant_key;
+ALTER TABLE public.public_cart_items DROP COLUMN grams, DROP COLUMN money, DROP COLUMN specs, DROP COLUMN note;
+ALTER TABLE public.public_cart_items
+  ADD CONSTRAINT public_cart_items_cart_product_variant_key
+  UNIQUE NULLS NOT DISTINCT (cart_id, product_id, product_variant_id, group_id);
 -- Requests that already have more than three stops keep them.
 ALTER TABLE public.delivery_stops DROP CONSTRAINT delivery_stops_position_check;
 ALTER TABLE public.delivery_stops ADD CONSTRAINT delivery_stops_position_check CHECK (position BETWEEN 1 AND 3) NOT VALID;
