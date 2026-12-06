@@ -4,6 +4,7 @@ import type { ServiceError, ServiceResult } from "@/features/qr/services/tablePa
 export type DeliveryDb = {
   from: (table: string) => any;
   rpc: (fn: string, args?: Record<string, unknown>) => any;
+  storage: { from: (bucket: string) => any };
 };
 
 export function deliveryDb(admin: unknown): DeliveryDb {

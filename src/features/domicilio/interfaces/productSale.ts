@@ -12,6 +12,21 @@ export interface ChosenSpec {
   choice: string;
 }
 
+export interface SalePreset {
+  gramOptions?: number[];
+  byMoney?: boolean;
+  weightG?: number;
+  specs?: SpecGroup[];
+}
+
+export interface DeliveryGiro {
+  key: string;
+  label: string;
+  businessType: string;
+  catalogKey: string | null;
+  servedHot: boolean;
+}
+
 /** Row of delivery_product_details. */
 export interface ProductSale {
   product_id: string;
