@@ -8,7 +8,7 @@ import type { TransactionSql } from "postgres";
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 // Newest first: the prospect-ads tables point at growth_leads and must go before it.
-const ROLLBACK = [read("../../../../supabase/snippets/growth_pages_visits_search_rollback.sql"), read("../../../../supabase/snippets/growth_prospect_ads_rollback.sql"), read("../../../../supabase/snippets/growth_rollback.sql")].join("\n").replace(/^\s*(BEGIN|COMMIT);\s*$/gim, "");
+const ROLLBACK = [read("../../../../supabase/snippets/delivery_hours_loads_rollback.sql"), read("../../../../supabase/snippets/delivery_functions_rollback.sql"), read("../../../../supabase/snippets/delivery_core_rollback.sql"), read("../../../../supabase/snippets/growth_pages_visits_search_rollback.sql"), read("../../../../supabase/snippets/growth_prospect_ads_rollback.sql"), read("../../../../supabase/snippets/growth_rollback.sql")].join("\n").replace(/^\s*(BEGIN|COMMIT);\s*$/gim, "");
 
 class RolledBack extends Error {}
 

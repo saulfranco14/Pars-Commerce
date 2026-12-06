@@ -59,6 +59,18 @@ describe("repriceCart", () => {
     expect(db.writes).toHaveLength(0);
   });
 
+  it("a line by weight costs the grams asked, not the whole kilo", async () => {
+    const db = createFakeSupabase({
+      products,
+      promotions: [],
+      public_cart_items: [line({ id: "l1", product_id: "beer", quantity: 1, grams: 750, price_snapshot: 30 }), line({ id: "l2", product_id: "chips", quantity: 1, grams: 500, price_snapshot: 30 })],
+    });
+    const result = await repriceCart(asClient(db), { tenantId: TENANT, cartId: CART });
+    expect(result).toEqual({ ok: true, data: { changed: true } });
+    expect(db.rowsOf("public_cart_items").find((row) => row.id === "l2")).toMatchObject({ price_snapshot: 15, list_unit_price: 15 });
+    expect(db.rowsOf("public_cart_items").find((row) => row.id === "l1")).toMatchObject({ price_snapshot: 30 });
+  });
+
   it("charges the list price again when the promotion expired", async () => {
     const db = createFakeSupabase({
       products,

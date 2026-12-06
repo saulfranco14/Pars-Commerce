@@ -9,6 +9,8 @@ export interface CartLineRecord {
   promotion_id: string | null;
   group_id: string | null;
   group_unit_quantity: number | null;
+  /** Only for products sold by the kilo (Tlaco a domicilio); absent in older rows. */
+  grams?: number | null;
 }
 
 export interface CartPromotionRecord {
