@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- product_variants is not in the generated Supabase types yet. */
 import { NextResponse } from "next/server";
 
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { storeAdCovers } from "@/features/sitio/services/storeAdCovers";
 
@@ -34,8 +33,9 @@ function getFingerprint(request: Request): string | null {
   return request.headers.get(FINGERPRINT_HEADER)?.trim() || null;
 }
 
+/** Carts are closed to the anon key, so this check is the only door to one. */
 async function findOwnedCart(cartId: string, fingerprint: string): Promise<boolean> {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data } = await supabase
     .from("public_carts")
     .select("id")
@@ -46,7 +46,7 @@ async function findOwnedCart(cartId: string, fingerprint: string): Promise<boole
 }
 
 export async function GET(request: Request) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { searchParams } = new URL(request.url);
   const tenantId = searchParams.get("tenant_id");
   const fingerprint = getFingerprint(request);
@@ -99,7 +99,7 @@ export async function GET(request: Request) {
   const variantIds = rawItems.flatMap((item) => item.product_variant_id ? [item.product_variant_id] : []);
   const variantById = new Map<string, { id: string; selection_key: string; image_url: string | null }>();
   if (variantIds.length > 0) {
-    const commerce = createAdminClient() as unknown as CommerceAdmin;
+    const commerce = supabase as unknown as CommerceAdmin;
     const { data: variants } = await commerce.from("product_variants").select("id, selection_key, image_url").in("id", variantIds);
     for (const variant of variants ?? []) variantById.set(variant.id, variant);
   }
@@ -118,7 +118,7 @@ export async function GET(request: Request) {
     (sum, i) => sum + Number(i.price_snapshot) * i.quantity,
     0
   );
-  const plans = await listCartPlans(createAdminClient(), cart.id);
+  const plans = await listCartPlans(supabase, cart.id);
   const plansTotal = plans.reduce((sum, plan) => sum + plan.price_snapshot, 0);
   const itemsCount = hydratedItems.reduce((sum, i) => sum + i.quantity, 0) + plans.length;
 
@@ -133,7 +133,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const fingerprint = getFingerprint(request);
 
   if (!fingerprint) {
@@ -207,13 +207,12 @@ export async function POST(request: Request) {
     cartId = newCart!.id;
   }
 
-  const admin = createAdminClient();
   const result = plan_id
-    ? await addPlanToCart(admin, { cartId, tenantId: tenant_id, planId: plan_id })
+    ? await addPlanToCart(supabase, { cartId, tenantId: tenant_id, planId: plan_id })
     : promotion_id
-    ? await addPromotionGroup(admin, { cartId, tenantId: tenant_id, promotionId: promotion_id, productId: product_id ?? null })
+    ? await addPromotionGroup(supabase, { cartId, tenantId: tenant_id, promotionId: promotion_id, productId: product_id ?? null })
     : product_id
-      ? await addProductLine(admin, {
+      ? await addProductLine(supabase, {
           cartId,
           tenantId: tenant_id,
           productId: product_id,

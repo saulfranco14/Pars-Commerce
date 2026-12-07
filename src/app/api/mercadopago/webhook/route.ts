@@ -20,6 +20,10 @@ import {
   isQrTableReference,
 } from "@/features/qr/services/tableMpWebhookService";
 import {
+  DELIVERY_CARD_PREFIX,
+  recordCardPayment,
+} from "@/features/domicilio/services/cardPaymentService";
+import {
   handleBillingAuthorizedPayment,
   handleBillingPreapprovalStatus,
 } from "@/features/billing/billingService";
@@ -190,6 +194,13 @@ export async function POST(request: Request) {
           feeAmount: mpFeeAmount,
         });
       }
+      return NextResponse.json({ received: true });
+    }
+
+    if (externalRef.startsWith(DELIVERY_CARD_PREFIX)) {
+      const recorded = await recordCardPayment(supabase, String(paymentId));
+      if (!recorded.ok && recorded.error.code === "internal")
+        throw new Error(recorded.error.message);
       return NextResponse.json({ received: true });
     }
 

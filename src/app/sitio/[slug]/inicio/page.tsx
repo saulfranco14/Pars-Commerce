@@ -14,6 +14,7 @@ import { ProductGrid } from "@/features/sitio/components/catalog/ProductGrid";
 import { PromotionCard } from "@/features/sitio/components/promotions/PromotionCard";
 import { PlanCard } from "@/features/sitio/components/plans/PlanCard";
 import { StoreSectionHeader } from "@/features/sitio/components/StoreSectionHeader";
+import { StoreLocalBusinessJsonLd } from "@/features/domicilio/components/vecino/StoreLocalBusinessJsonLd";
 
 import {
   HOME_PRODUCTS_LIMIT,
@@ -29,7 +30,7 @@ import {
   pickShowcase,
   resolveHeroCopy,
 } from "@/features/sitio/helpers/storeHome";
-import { catalogHref, whatsappHref } from "@/features/sitio/helpers/storeLinks";
+import { catalogHref, storeCanonical, whatsappHref } from "@/features/sitio/helpers/storeLinks";
 import {
   getActivePlans,
   getActivePromotions,
@@ -40,8 +41,14 @@ import {
   listCatalogItems,
 } from "@/features/sitio/services/storefrontService";
 
+import type { Metadata } from "next";
+
 interface PageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  return { alternates: { canonical: storeCanonical((await params).slug) } };
 }
 
 export default async function InicioPage({ params }: PageProps) {
@@ -93,6 +100,7 @@ export default async function InicioPage({ params }: PageProps) {
 
   return (
     <div className="space-y-14 sm:space-y-20">
+      <StoreLocalBusinessJsonLd slug={slug} />
       <div className="space-y-4 sm:space-y-5">
         <StoreHero
           tenantName={tenant.name}

@@ -11,7 +11,6 @@ import { bestUnitPromotion, roundMoney } from "@/lib/offers/pricing";
 import { planPromotionGroup } from "@/lib/offers/groupPricing";
 
 import {
-  CART_LINE_COLUMNS,
   CART_PROMOTION_COLUMNS,
   loadLivePromotions,
 } from "@/features/checkout/services/cartLineService";
@@ -34,6 +33,11 @@ interface LineUpdate {
   values: Record<string, unknown>;
 }
 
+/** A line by weight costs the grams asked; the product price is per kilo. */
+function byWeight(line: CartLineRecord): number {
+  return line.grams ? line.grams / 1000 : 1;
+}
+
 function samePrice(left: number | string | null, right: number): boolean {
   return left !== null && Math.abs(Number(left) - right) < PRICE_TOLERANCE;
 }
@@ -43,9 +47,10 @@ export async function repriceCart(
   input: { tenantId: string; cartId: string },
 ): Promise<ServiceResult<RepriceResult>> {
   const db = admin as unknown as Loose;
+  // "*" so lines by weight are read once their column exists, and nothing breaks before.
   const { data: lineRows, error } = await db
     .from("public_cart_items")
-    .select(CART_LINE_COLUMNS)
+    .select("*")
     .eq("cart_id", input.cartId);
   if (error) return { ok: false, error: { code: "internal", message: error.message } };
   const lines = (lineRows ?? []) as CartLineRecord[];
@@ -68,7 +73,9 @@ export async function repriceCart(
   const cartListSubtotal = roundMoney(lines.reduce((sum, line) => {
     const product = products.get(line.product_id);
     const variant = line.product_variant_id ? variants.get(line.product_variant_id) : null;
-    return sum + Number(variant?.price ?? product?.price ?? line.list_unit_price ?? line.price_snapshot) * line.quantity;
+    const base = variant?.price ?? product?.price;
+    if (line.money) return sum + Number(line.money) * line.quantity;
+    return sum + (base === undefined ? Number(line.list_unit_price ?? line.price_snapshot) : Number(base) * byWeight(line)) * line.quantity;
   }, 0));
 
   const removals: string[] = [];
@@ -77,12 +84,13 @@ export async function repriceCart(
   const listPriceOf = (line: CartLineRecord): number | null => {
     const product = products.get(line.product_id);
     if (!product || product.is_public !== true || product.deleted_at) return null;
+    if (line.money) return Number(line.money);
     if (line.product_variant_id) {
       const variant = variants.get(line.product_variant_id);
       if (!variant || !variant.is_active || variant.archived_at) return null;
-      return Number(variant.price);
+      return Number(variant.price) * byWeight(line);
     }
-    return Number(product.price);
+    return Number(product.price) * byWeight(line);
   };
 
   const priceStandalone = (line: CartLineRecord, extra: Record<string, unknown> = {}) => {
@@ -92,7 +100,8 @@ export async function repriceCart(
       return;
     }
     const product = products.get(line.product_id);
-    const best = bestUnitPromotion(
+    // «$20 de tortilla» costs $20: no promotion turns it into something else.
+    const best = line.money ? null : bestUnitPromotion(
       promotions,
       { id: line.product_id, price: listPrice, subcatalog_id: product?.subcatalog_id ?? null },
       new Date(),

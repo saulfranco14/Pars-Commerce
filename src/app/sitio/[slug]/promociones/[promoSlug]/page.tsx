@@ -8,7 +8,7 @@ import { ArrowLeft, MessageCircle, Package, FolderOpen } from "lucide-react";
 import PromotionDetailActions from "./PromotionDetailActions";
 import { DEFAULT_TENANT_ACCENT } from "@/features/sitio-web/constants/templateStyles";
 import { formatOfferLabel } from "@/lib/offers/formatOfferLabel";
-import { whatsappHref } from "@/features/sitio/helpers/storeLinks";
+import { storeCanonical, whatsappHref } from "@/features/sitio/helpers/storeLinks";
 import { isAddablePromotionType } from "@/features/sitio/helpers/promotions";
 import { PromotionCollage } from "@/features/promociones/components/PromotionCollage";
 import {
@@ -16,8 +16,15 @@ import {
   promotionCollageLabel,
 } from "@/features/promociones/helpers/promotionVisual";
 
+import type { Metadata } from "next";
+
 interface PageProps {
   params: Promise<{ slug: string; promoSlug: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug, promoSlug } = await params;
+  return { alternates: { canonical: storeCanonical(slug, `promociones/${promoSlug}`) } };
 }
 
 function buildWhatsAppUrl(

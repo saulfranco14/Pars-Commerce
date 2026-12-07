@@ -8,13 +8,17 @@ import { StorePageHeader } from "@/features/sitio/components/StorePageHeader";
 import { catalogHref } from "@/features/sitio/helpers/storeLinks";
 import { getStorePageContent, getStoreTenant } from "@/features/sitio/services/storefrontService";
 
+import { storeCanonical } from "@/features/sitio/helpers/storeLinks";
+
 import type { Metadata } from "next";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const metadata: Metadata = { title: "Nosotros" };
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  return { title: "Nosotros", alternates: { canonical: storeCanonical((await params).slug, "nosotros") } };
+}
 
 export default async function NosotrosPage({ params }: PageProps) {
   const { slug } = await params;
