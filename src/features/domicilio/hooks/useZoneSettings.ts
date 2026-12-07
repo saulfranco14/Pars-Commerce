@@ -24,6 +24,7 @@ function inputOf(zone: ZoneSettings): ZoneSettingsInput {
     card: zone.card,
     credit: zone.credit,
     seals: zone.seals,
+    minBusinesses: zone.minBusinesses,
     clabe: zone.clabe,
     holder: zone.holder,
     bank: zone.bank,
@@ -45,6 +46,7 @@ export function useZoneSettings() {
     zones: data ?? null,
     isLoading,
     error: error instanceof Error ? error.message : null,
+    refresh: mutate,
     ...action,
     draft,
     open: (zone: ZoneSettings) => {

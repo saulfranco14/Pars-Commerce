@@ -9,9 +9,16 @@ import { actionPair, adminActionButtonPrimary, adminActionButtonSecondary } from
 import { neighborLabel } from "@/features/domicilio/constants/neighborClasses";
 
 import type { ZoneSettingsProps } from "@/features/domicilio/interfaces/operationComponents";
+import type { ZoneSettings, ZoneSettingsInput } from "@/features/domicilio/interfaces/payments";
 import type { PriceByStops } from "@/features/domicilio/interfaces/zone";
 
 const money = (text: string) => Number(text.replace(/[^\d.]/g, "")) || 0;
+
+function openHint(zone: ZoneSettings, values: ZoneSettingsInput): string {
+  if (values.open) return "Apagado, la zona queda en pausa.";
+  if (values.minBusinesses !== zone.minBusinesses) return "Contamos los negocios al guardar.";
+  return zone.missing > 0 ? `Faltan ${zone.missing} negocios para abrir.` : "Lista para abrir.";
+}
 
 /** T09: one zone's switches and numbers; transfer needs the account it pays into. */
 export function ZoneSettingsSheet({ admin }: ZoneSettingsProps) {
@@ -38,8 +45,21 @@ export function ZoneSettingsSheet({ admin }: ZoneSettingsProps) {
       }
     >
       <div className="grid gap-5">
+        <FormInput
+          label="Negocios para abrir"
+          optional
+          inputMode="numeric"
+          maxLength={3}
+          placeholder="25"
+          hint="Vacío pide la mezcla completa de 25 por giro."
+          value={values.minBusinesses === null ? "" : String(values.minBusinesses)}
+          onChange={(event) => {
+            const digits = event.target.value.replace(/\D/g, "");
+            admin.edit({ minBusinesses: digits ? Number(digits) : null });
+          }}
+        />
         <section className="grid gap-1 divide-y divide-border-soft">
-          <ToggleRow title="Recibir pedidos" description={zone.missing > 0 && !values.open ? `Faltan ${zone.missing} negocios para abrir.` : "Apagado, la zona queda en pausa."} checked={values.open} onChange={(open) => admin.edit({ open })} />
+          <ToggleRow title="Recibir pedidos" description={openHint(zone, values)} checked={values.open} onChange={(open) => admin.edit({ open })} />
           <ToggleRow title="Efectivo" checked={values.cash} onChange={(cash) => admin.edit({ cash })} />
           <ToggleRow title="Transferencia" description="Espera al contador." checked={values.transfer} onChange={(transfer) => admin.edit({ transfer })} />
           <ToggleRow title="Tarjeta" description="¿Quién paga la comisión? Hoy la pone Tlaco." checked={values.card} onChange={(card) => admin.edit({ card })} />

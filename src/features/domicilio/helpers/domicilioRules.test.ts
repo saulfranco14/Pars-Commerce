@@ -164,6 +164,11 @@ describe("zona lista", () => {
     expect(zoneReadiness(giros)).toMatchObject({ ready: false, missing: 1 });
   });
 
+  it("con su propio mínimo cuenta negocios de cualquier giro", () => {
+    expect(zoneReadiness(["tienda", "tienda", "polleria"], 5)).toMatchObject({ ready: false, missing: 2 });
+    expect(zoneReadiness(["tienda", "tienda", "polleria", "comida", "comida"], 5)).toMatchObject({ ready: true, missing: 0 });
+  });
+
   it("no manda a Google páginas casi vacías", () => {
     expect([isZoneIndexable(4), isZoneIndexable(5), isGiroIndexable(2), isGiroIndexable(3)]).toEqual([false, true, false, true]);
   });

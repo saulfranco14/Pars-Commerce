@@ -102,8 +102,10 @@ export interface ZoneSettings {
   name: string;
   municipio: string;
   status: ZoneStatus;
-  /** Businesses still missing from the required mix; a zone opens only at zero. */
+  /** Businesses still missing before the zone can open; it opens only at zero. */
   missing: number;
+  /** Null asks for the full mix of 25. */
+  minBusinesses: number | null;
   open: boolean;
   externalCouriers: boolean;
   cash: boolean;

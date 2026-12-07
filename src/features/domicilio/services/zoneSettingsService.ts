@@ -17,6 +17,7 @@ function toSettings(zone: DeliveryZone, missing: number): ZoneSettings {
     municipio: zone.municipio,
     status: zone.status,
     missing,
+    minBusinesses: zone.min_businesses,
     open: zone.status === "abierta",
     externalCouriers: zone.external_couriers_enabled,
     cash: zone.cash_enabled,
@@ -35,19 +36,21 @@ function toSettings(zone: DeliveryZone, missing: number): ZoneSettings {
   };
 }
 
-async function missingByZone(admin: SupabaseClient): Promise<Map<string, number>> {
+async function publishedGiros(admin: SupabaseClient): Promise<Map<string, string[]>> {
   const { data } = await deliveryDb(admin).from("delivery_businesses").select("zone_id, giro").eq("status", "publicado");
   const giros = new Map<string, string[]>();
   for (const row of (data ?? []) as Array<{ zone_id: string; giro: string }>) giros.set(row.zone_id, [...(giros.get(row.zone_id) ?? []), row.giro]);
-  return new Map([...giros].map(([zoneId, list]) => [zoneId, zoneReadiness(list).missing]));
+  return giros;
 }
 
 /** T09: the switches and numbers of every zone. */
 export async function listZoneSettings(admin: SupabaseClient): Promise<ServiceResult<ZoneSettings[]>> {
-  const [{ data, error }, missing] = await Promise.all([deliveryDb(admin).from("delivery_zones").select("*").order("name"), missingByZone(admin)]);
+  const [{ data, error }, giros] = await Promise.all([deliveryDb(admin).from("delivery_zones").select("*").order("name"), publishedGiros(admin)]);
   if (error) return deliveryError(error);
-  const empty = zoneReadiness([]).missing;
-  return { ok: true, data: ((data ?? []) as DeliveryZone[]).map((zone) => toSettings(zone, missing.get(zone.id) ?? empty)) };
+  return {
+    ok: true,
+    data: ((data ?? []) as DeliveryZone[]).map((zone) => toSettings(zone, zoneReadiness(giros.get(zone.id) ?? [], zone.min_businesses).missing)),
+  };
 }
 
 export async function saveZoneSettings(admin: SupabaseClient, zoneId: string, input: ZoneSettingsInput): Promise<ServiceResult<ZoneSettings>> {
@@ -58,7 +61,8 @@ export async function saveZoneSettings(admin: SupabaseClient, zoneId: string, in
   const { data: current } = await db.from("delivery_zones").select("status").eq("id", zoneId).maybeSingle();
   if (!current) return { ok: false, error: { code: "not_found", message: "No encontramos esta zona." } };
   const before = (current as { status: DeliveryZone["status"] }).status;
-  const missing = (await missingByZone(admin)).get(zoneId) ?? zoneReadiness([]).missing;
+  // The new minimum counts already, so lowering it and opening the zone is one save.
+  const missing = zoneReadiness((await publishedGiros(admin)).get(zoneId) ?? [], values.minBusinesses).missing;
   if (values.open && before !== "abierta" && missing > 0) return { ok: false, error: { code: "conflict", message: `Faltan ${missing} negocios para abrir esta zona.` } };
   const status = values.open ? "abierta" : before === "abierta" ? "pausada" : before;
   const { data, error } = await db
@@ -71,6 +75,7 @@ export async function saveZoneSettings(admin: SupabaseClient, zoneId: string, in
       card_enabled: values.card,
       credit_enabled: values.credit,
       seals_required: values.seals,
+      min_businesses: values.minBusinesses,
       transfer_clabe: values.clabe || null,
       transfer_holder: values.holder || null,
       transfer_bank: values.bank || null,
