@@ -58,7 +58,7 @@ fraude en su nombre. Requiere `/security-review` obligatorio.
 **Qué:** el negocio activa domicilio y define zonas; el cliente arma su
 pedido en el sitio público; la plataforma coordina la entrega por zonas
 (reparto local rápido, no por repartidores individuales que tardan).
-**Doc:** por diseñar (`DOMICILIO_DESIGN.md`).
+**Doc:** `DOMICILIO_DESIGN.md` (diseñado, por construir).
 **Esfuerzo:** alto y en un dominio NUEVO (logística): definición de
 zonas geográficas, cálculo de costo de envío por zona, estado del pedido
 en ruta, y — el punto duro — **quién reparte**. "Por zonas, no por

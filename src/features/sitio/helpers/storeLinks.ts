@@ -32,3 +32,8 @@ export function whatsappHref(phone: string, message?: string): string {
 export function productInquiryHref(phone: string, productName: string, productUrl: string): string {
   return whatsappHref(phone, `Hola, me interesa: ${productName}\n${productUrl}`);
 }
+
+/** The address search engines keep for a store page: no filters, no tracking. */
+export function storeCanonical(slug: string, path = "inicio"): string {
+  return `/sitio/${slug}/${path}`;
+}

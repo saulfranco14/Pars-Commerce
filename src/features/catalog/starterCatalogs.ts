@@ -336,6 +336,76 @@ const vetServices = itemsWithoutPhotos("service", [
   ["Revisión de seguimiento", 200, "Consultas", "Después de una consulta o cirugía."],
 ] as const);
 
+/** Sold by the kilo: the price is per kilo and the neighbor picks grams in Tlaco a domicilio. */
+function byKilo(seeds: readonly ItemSeed[]): CatalogItemDefinition[] {
+  return itemsWithoutPhotos("product", seeds).map((item) => ({ ...item, unit: "kg" }));
+}
+
+const polleriaProducts = [
+  ...byKilo([
+    ["Pechuga", 130, "Pollo", "Precio por kilo. Entera, aplanada, en fajitas, en cubos o molida."],
+    ["Pierna y muslo", 78, "Pollo", "Precio por kilo, con o sin piel."],
+    ["Alitas", 95, "Pollo", "Precio por kilo, enteras o partidas."],
+    ["Pollo entero", 68, "Pollo", "Precio por kilo, entero o en piezas."],
+    ["Milanesa de pollo", 150, "Preparado", "Precio por kilo, empanizada o natural."],
+    ["Molleja", 70, "Menudencias", "Precio por kilo."],
+    ["Hígado", 45, "Menudencias", "Precio por kilo."],
+    ["Huacal", 35, "Menudencias", "Precio por kilo, para caldo."],
+    ["Huevo blanco", 48, "Huevo", "Precio por kilo."],
+  ] as const),
+  ...itemsWithoutPhotos("product", [["Huevo blanco, 30 piezas", 95, "Huevo", "Cartón de 30 piezas."]] as const),
+];
+
+const tortilleriaProducts = [
+  ...byKilo([
+    ["Tortilla de maíz", 24, "Tortilla", "Precio por kilo, recién salida."],
+    ["Masa", 18, "Masa", "Precio por kilo, para tamales o sopes."],
+    ["Totopos", 40, "Botana", "Precio por kilo."],
+  ] as const),
+  ...itemsWithoutPhotos("product", [
+    ["Tostadas, paquete", 30, "Botana", "Paquete de 30 piezas."],
+    ["Tortilla de harina, paquete", 35, "Tortilla", "Paquete de 10 piezas."],
+    ["Salsa verde, 250 ml", 20, "Salsas", "Hecha en el día."],
+  ] as const),
+];
+
+const fruteriaProducts = [
+  ...byKilo([
+    ["Jitomate", 32, "Verdura", "Precio por kilo."],
+    ["Cebolla", 28, "Verdura", "Precio por kilo."],
+    ["Papa", 35, "Verdura", "Precio por kilo."],
+    ["Chile serrano", 50, "Verdura", "Precio por kilo."],
+    ["Zanahoria", 22, "Verdura", "Precio por kilo."],
+    ["Limón", 40, "Fruta", "Precio por kilo."],
+    ["Plátano", 25, "Fruta", "Precio por kilo."],
+    ["Manzana", 55, "Fruta", "Precio por kilo."],
+    ["Naranja", 20, "Fruta", "Precio por kilo, para jugo."],
+    ["Aguacate", 70, "Fruta", "Precio por kilo."],
+    ["Papaya", 30, "Fruta", "Precio por kilo."],
+  ] as const),
+  ...itemsWithoutPhotos("product", [["Cilantro, manojo", 10, "Verdura", "Un manojo."]] as const),
+];
+
+const carniceriaProducts = byKilo([
+  ["Bistec de res", 220, "Res", "Precio por kilo. Delgado o grueso."],
+  ["Carne molida de res", 180, "Res", "Precio por kilo."],
+  ["Costilla de res", 160, "Res", "Precio por kilo, para caldo o asar."],
+  ["Arrachera", 320, "Res", "Precio por kilo, marinada o natural."],
+  ["Cecina", 260, "Res", "Precio por kilo."],
+  ["Chuleta de cerdo", 140, "Cerdo", "Precio por kilo."],
+  ["Pierna de cerdo", 130, "Cerdo", "Precio por kilo, en trozo o en bistec."],
+  ["Chorizo", 120, "Embutidos", "Precio por kilo."],
+  ["Longaniza", 120, "Embutidos", "Precio por kilo."],
+  ["Retazo", 110, "Res", "Precio por kilo, para caldo."],
+] as const);
+
+const purificadoraProducts = itemsWithoutPhotos("product", [
+  ["Garrafón de 20 litros, relleno", 20, "Agua", "Trae tu garrafón o se cambia por uno lleno."],
+  ["Garrafón de 20 litros, nuevo", 120, "Agua", "Garrafón nuevo con agua."],
+  ["Agua de 1 litro", 8, "Agua", "Botella."],
+  ["Hielo, 5 kg", 35, "Hielo", "Bolsa de 5 kg."],
+] as const);
+
 export const PRIMARY_STARTER_CATALOGS: CatalogDefinition[] = [
   { key: "tienda", version: 4, businessType: "tienda", name: "Tienda de abarrotes", description: `${groceryProducts.length} productos de tienda real con precios de referencia y 4 servicios.`, products: groceryProducts, services: groceryServices },
   { key: "ropa", version: 3, businessType: "boutique", name: "Boutique y ecommerce", description: "18 prendas y accesorios con 5 servicios de atención.", products: boutiqueProducts, services: boutiqueServices },
@@ -347,5 +417,10 @@ export const PRIMARY_STARTER_CATALOGS: CatalogDefinition[] = [
   { key: "cafeteria", version: 2, businessType: "cafeteria", name: "Cafetería", description: "Bebidas, alimentos ligeros y eventos corporativos.", products: cafeProducts, services: cafeServices },
   { key: "tenis", version: 2, businessType: "tenis", name: "Tienda de tenis", description: "Calzado, cuidado y restauración de sneakers.", products: sneakersProducts, services: sneakersServices },
   { key: "mascotas", version: 2, businessType: "mascotas", name: "Tienda de mascotas", description: "Alimento, accesorios y conveniencia para mascotas.", products: petsProducts, services: petsServices },
+  { key: "polleria", version: 1, businessType: "polleria", name: "Pollería", description: "Pollo por kilo, menudencias y huevo.", products: polleriaProducts, services: [] },
+  { key: "tortilleria", version: 1, businessType: "tortilleria", name: "Tortillería", description: "Tortilla, masa, tostadas y totopos.", products: tortilleriaProducts, services: [] },
+  { key: "fruteria", version: 1, businessType: "fruteria", name: "Frutería", description: "Fruta y verdura por kilo.", products: fruteriaProducts, services: [] },
+  { key: "carniceria", version: 1, businessType: "carniceria", name: "Carnicería", description: "Res, cerdo y embutidos por kilo.", products: carniceriaProducts, services: [] },
+  { key: "purificadora", version: 1, businessType: "purificadora", name: "Purificadora", description: "Garrafones, agua y hielo.", products: purificadoraProducts, services: [] },
   { key: "veterinaria", version: 2, businessType: "veterinaria", name: "Veterinaria", description: "Salud, alimento y cuidado profesional de mascotas.", products: vetProducts, services: vetServices },
 ];

@@ -110,10 +110,11 @@ const GENERIC_STARTER_CATALOGS: CatalogDefinition[] = [
 // lista genérica fija el orden y cubre giros que aún no tengan uno.
 import { PRIMARY_STARTER_CATALOGS } from "@/features/catalog/starterCatalogs";
 
-export const STARTER_CATALOGS: CatalogDefinition[] = GENERIC_STARTER_CATALOGS.map(
-  (catalog) =>
-    PRIMARY_STARTER_CATALOGS.find((primary) => primary.key === catalog.key) ?? catalog,
-);
+export const STARTER_CATALOGS: CatalogDefinition[] = [
+  ...GENERIC_STARTER_CATALOGS.map((catalog) => PRIMARY_STARTER_CATALOGS.find((primary) => primary.key === catalog.key) ?? catalog),
+  // Giros that only have an editorial catalog (pollería, tortillería…).
+  ...PRIMARY_STARTER_CATALOGS.filter((primary) => !GENERIC_STARTER_CATALOGS.some((catalog) => catalog.key === primary.key)),
+];
 
 export function catalogImageUrl(): string {
   return imageUrl;

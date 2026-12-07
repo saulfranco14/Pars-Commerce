@@ -8,11 +8,15 @@ import { StorePageHeader } from "@/features/sitio/components/StorePageHeader";
 import { catalogHref } from "@/features/sitio/helpers/storeLinks";
 import { getActivePlans, getStoreTenant } from "@/features/sitio/services/storefrontService";
 
+import { storeCanonical } from "@/features/sitio/helpers/storeLinks";
+
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Suscripciones" };
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  return { title: "Suscripciones", alternates: { canonical: storeCanonical((await params).slug, "planes") } };
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;

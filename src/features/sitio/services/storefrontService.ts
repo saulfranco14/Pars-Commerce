@@ -47,6 +47,20 @@ function sanitizeSearch(raw: string): string {
     .slice(0, 80);
 }
 
+const SITEMAP_STORES_LIMIT = 5000;
+
+/** Every public store, for the sitemap. */
+export async function listPublicStoreSlugs(): Promise<string[]> {
+  const { data } = await db()
+    .from("tenants")
+    .select("site_slug")
+    .eq("public_store_enabled", true)
+    .not("site_slug", "is", null)
+    .order("created_at")
+    .limit(SITEMAP_STORES_LIMIT);
+  return ((data ?? []) as Array<{ site_slug: string }>).map((row) => row.site_slug);
+}
+
 export const getStoreTenant = cache(
   async (slug: string): Promise<StoreTenant | null> => {
     const { data } = await db()

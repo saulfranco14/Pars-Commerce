@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { preferenceClient } from "@/lib/mercadopago";
+import { extractMercadoPagoError } from "@/lib/mercadopagoError";
 import {
   NOT_READY_MESSAGE,
   requiresReadyBeforePayment,
@@ -259,20 +260,4 @@ export async function createTableMpPreference(
       },
     };
   }
-}
-
-function extractMercadoPagoError(err: unknown): string | null {
-  if (!err) return null;
-  if (typeof err === "string") return err;
-  if (err instanceof Error) {
-    const cause = (err as { cause?: unknown }).cause;
-    if (cause && typeof cause === "object") {
-      const message =
-        (cause as { message?: string }).message ??
-        (cause as { error?: string }).error;
-      if (message) return message;
-    }
-    return err.message;
-  }
-  return null;
 }

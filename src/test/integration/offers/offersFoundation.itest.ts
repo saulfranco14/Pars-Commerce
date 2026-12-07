@@ -102,13 +102,13 @@ describe("offers foundation migration", () => {
     expect(count).toBe(2);
   });
 
-  it("still lets PostgREST upsert a standalone line with the new four-column key", async () => {
+  it("still lets PostgREST upsert a standalone line with the cart line key", async () => {
     const client = createTestServiceClient();
     const row = { cart_id: data.cartId, product_id: data.beerId, product_variant_id: null, group_id: null, quantity: 1, price_snapshot: 40 };
-    await client.from("public_cart_items").upsert(row, { onConflict: "cart_id,product_id,product_variant_id,group_id" });
+    await client.from("public_cart_items").upsert(row, { onConflict: "cart_id,product_id,product_variant_id,group_id,grams,money,specs,note" });
     const { error } = await client
       .from("public_cart_items")
-      .upsert({ ...row, quantity: 3 }, { onConflict: "cart_id,product_id,product_variant_id,group_id" });
+      .upsert({ ...row, quantity: 3 }, { onConflict: "cart_id,product_id,product_variant_id,group_id,grams,money,specs,note" });
     expect(error).toBeNull();
     const lines = await sql`select quantity from public_cart_items where cart_id = ${data.cartId}`;
     expect(lines.map((line) => line.quantity)).toEqual([3]);

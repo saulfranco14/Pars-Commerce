@@ -45,6 +45,7 @@ import {
   Landmark,
   Send,
   Filter,
+  Store,
 } from "lucide-react";
 import { usePwaInstall } from "@/hooks/usePwaInstall";
 import { FormSheet } from "@/components/ui/FormSheet";
@@ -417,6 +418,14 @@ function SidebarContent(props: SidebarContentProps) {
               onNavigate={onNavigate}
             >
               Negocios
+            </NavLink>
+            <NavLink
+              href="/dashboard/plataforma/reparto/pedidos"
+              active={pathname.startsWith("/dashboard/plataforma/reparto")}
+              icon={Store}
+              onNavigate={onNavigate}
+            >
+              A domicilio
             </NavLink>
             <NavLink
               href="/dashboard/plataforma/studio/pruebas"

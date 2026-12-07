@@ -9,6 +9,12 @@ export function formatCurrency(value: number): string {
   })}`;
 }
 
+/** «$130», «$97.50»: cents only when there are any, as a price tag reads. */
+export function formatPesos(value: number): string {
+  const cents = Math.round(Number(value) * 100) / 100;
+  return `$${cents.toLocaleString("es-MX", Number.isInteger(cents) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 export function getInitials(name: string): string {
   return name
     .split(" ")
