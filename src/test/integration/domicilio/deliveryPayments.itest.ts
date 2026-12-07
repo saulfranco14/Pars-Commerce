@@ -8,6 +8,8 @@ import { actOnPayment, creditBalance, getPaymentsBoard, giveCredit, submitTransf
 import { placeRequest } from "@/features/domicilio/services/requestService";
 import { cancelByNeighbor, getTracking } from "@/features/domicilio/services/trackingService";
 import { saveZoneSettings } from "@/features/domicilio/services/zoneSettingsService";
+import { addZone } from "@/features/domicilio/services/zoneService";
+import { deliveryDb } from "@/features/domicilio/services/deliveryDb";
 import { ANA, anasRequest, CENTER, cashOf, cleanupDelivery, FINGERPRINT, LUNCH, requestRow, run, seedDelivery, stopsOf, type DeliverySeed } from "@/test/integration/domicilio/deliveryFixtures";
 
 import type { PlaceRequestInput } from "@/features/domicilio/interfaces/request";
@@ -218,6 +220,7 @@ describe("cortes y ajustes", () => {
       card: false,
       credit: false,
       seals: false,
+      minBusinesses: null,
       clabe: "",
       holder: "",
       bank: "",
@@ -234,5 +237,12 @@ describe("cortes y ajustes", () => {
     await sql`update delivery_zones set status = 'armando' where id = ${seed.zoneId}`;
     expect(await saveZoneSettings(admin(), seed.zoneId, { ...values, clabe: CLABE, holder: "Tlaco Pruebas" })).toMatchObject({ ok: false, error: { code: "conflict" } });
     expect(await saveZoneSettings(admin(), seed.zoneId, { ...values, open: false, transfer: false })).toMatchObject({ ok: true, data: { status: "armando", open: false } });
+    // Launch rule: lowering the minimum and opening is one save.
+    expect(await saveZoneSettings(admin(), seed.zoneId, { ...values, transfer: false, minBusinesses: 1 })).toMatchObject({ ok: true, data: { status: "abierta", minBusinesses: 1, missing: 0 } });
+  });
+
+  it("crear zona pide el centro y no pisa otra zona", async () => {
+    expect(await addZone(deliveryDb(admin()), { name: "ITest Sin Centro", municipio: "Chimalhuacán" })).toMatchObject({ ok: false, error: { code: "validation" } });
+    expect(await addZone(deliveryDb(admin()), { name: "ITest Encima", municipio: "Chimalhuacán", ...CENTER })).toMatchObject({ ok: false, error: { code: "conflict" } });
   });
 });

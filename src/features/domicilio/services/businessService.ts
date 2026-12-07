@@ -178,7 +178,7 @@ export async function setBusinessStatus(db: DeliveryDb, tenantId: string, status
 /** Every zone with its businesses and how far it is from the minimum mix. */
 export async function listBusinesses(db: DeliveryDb): Promise<ServiceResult<ZoneBusinesses[]>> {
   const [{ data: zones, error: zonesError }, { data: businesses, error }] = await Promise.all([
-    db.from("delivery_zones").select("id, name").order("name"),
+    db.from("delivery_zones").select("id, name, min_businesses").order("name"),
     db.from("delivery_businesses").select("tenant_id, zone_id, giro, level, status, tenant:tenants(name)").neq("status", "baja"),
   ]);
   if (zonesError || error) return deliveryError(zonesError ?? error);
@@ -192,12 +192,12 @@ export async function listBusinesses(db: DeliveryDb): Promise<ServiceResult<Zone
 
   return {
     ok: true,
-    data: ((zones ?? []) as Array<{ id: string; name: string }>).map((zone) => {
+    data: ((zones ?? []) as Array<{ id: string; name: string; min_businesses: number | null }>).map((zone) => {
       const inZone = rows.filter((row) => row.zone_id === zone.id);
       return {
         zoneId: zone.id,
         zoneName: zone.name,
-        readiness: zoneReadiness(inZone.filter((row) => row.status === "publicado").map((row) => row.giro)),
+        readiness: zoneReadiness(inZone.filter((row) => row.status === "publicado").map((row) => row.giro), zone.min_businesses),
         businesses: inZone
           .map((row) => ({ tenantId: row.tenant_id, name: row.tenant.name, giro: row.giro, level: row.level, status: row.status, zoneId: row.zone_id, productCount: counts.get(row.tenant_id) ?? 0 }))
           .sort((a, b) => a.name.localeCompare(b.name, "es")),

@@ -457,14 +457,16 @@ La línea del carrito y la del repartidor guardan `grams`, `specs` y `note`. Una
 | Paso | Estado |
 |---|---|
 | 1. Documento y diseño | Hecho |
-| 2. Base de datos, carritos cerrados y hexágonos | Hecho, con pruebas. Migraciones `20261204000001` a `20261204000003` sin aplicar en producción |
+| 2. Base de datos, carritos cerrados y hexágonos | Hecho, con pruebas. Migraciones `20261204000001` a `20261204000003` en producción desde el 2026-12-07 |
 | Diseño de mostrador, espera, blindaje y tienda completa en computadora | Hecho |
 | Horarios 5:00–23:00 por vehículo, viajes de hasta 15 negocios, gramos y especificaciones | Base de datos y reglas hechas, con pruebas (`20261205000001`, `deliveryLimits.itest.ts`). Las pantallas entran en los pasos 3 a 5 |
-| 3. Alta de negocios, giros, catálogos y lona | Hecho, con pruebas (`deliveryBusinessVisit.itest.ts`). Plataforma → A domicilio: lista con la mezcla de cada zona y la visita en 5 pasos. Giros nuevos: pollería, tortillería, frutería, carnicería y purificadora, con catálogo inicial. Lona 2 × 1 m en PDF. Migración `20261206000001` sin aplicar en producción |
+| 3. Alta de negocios, giros, catálogos y lona | Hecho, con pruebas (`deliveryBusinessVisit.itest.ts`). Plataforma → A domicilio: lista con la mezcla de cada zona y la visita en 5 pasos. Giros nuevos: pollería, tortillería, frutería, carnicería y purificadora, con catálogo inicial. Lona 2 × 1 m en PDF. Migración `20261206000001` en producción desde el 2026-12-07 |
 | 4. Páginas del vecino y SEO | Hecho, con pruebas (`neighborList.itest.ts`, `neighborPages.itest.ts`). `/a-domicilio`, municipio, colonia, giro, negocio con su información, hoja de producto por peso, por dinero o por pieza, «¿Falta tu negocio?», Mi lista en `/mandado` y `/cerca`. Tiendas `/sitio` con canónica y en el sitemap |
-| 5. Pedido, negocio y repartidor | Hecho, con pruebas (`deliveryCounter.itest.ts`). Vecino: pedir en 4 pasos (`/mandado/pedir`) con direcciones guardadas, seguimiento con código en `/mandado/{token}`, cambio de precio, cancelar, calificar, «Mis negocios» y «Lo de siempre». Negocio: liga `/surtir/{token}`. Repartidor: `/repartidores` para unirse y `/reparto` con turno, pedido nuevo, ruta, mostrador con sello y ticket, puerta con código, cobro y corte. Tú: Pedidos y Repartidores en Plataforma → A domicilio, con sellos. Migración `20261207000001` sin aplicar en producción |
-| 6. Pagos, saldo y cortes | Hecho, con pruebas (`deliveryPayments.itest.ts`). Vecino: transferencia con CLABE, concepto y comprobante, y tarjeta con Mercado Pago, los dos en `/mandado/{token}` después de «Pedir». Tú: Pagos (revisar y rechazar con opciones, por devolver, dar saldo), Cortes (turnos y sellos) y Ajustes por zona. Repartidor: cobra o devuelve la diferencia en la puerta y explica un corte que no cuadra. Migración `20261208000001` sin aplicar en producción |
-| 7 y 8 | Pendiente |
+| 5. Pedido, negocio y repartidor | Hecho, con pruebas (`deliveryCounter.itest.ts`). Vecino: pedir en 4 pasos (`/mandado/pedir`) con direcciones guardadas, seguimiento con código en `/mandado/{token}`, cambio de precio, cancelar, calificar, «Mis negocios» y «Lo de siempre». Negocio: liga `/surtir/{token}`. Repartidor: `/repartidores` para unirse y `/reparto` con turno, pedido nuevo, ruta, mostrador con sello y ticket, puerta con código, cobro y corte. Tú: Pedidos y Repartidores en Plataforma → A domicilio, con sellos. Migración `20261207000001` en producción desde el 2026-12-07 |
+| 6. Pagos, saldo y cortes | Hecho, con pruebas (`deliveryPayments.itest.ts`). Vecino: transferencia con CLABE, concepto y comprobante, y tarjeta con Mercado Pago, los dos en `/mandado/{token}` después de «Pedir». Tú: Pagos (revisar y rechazar con opciones, por devolver, dar saldo), Cortes (turnos y sellos) y Ajustes por zona. Repartidor: cobra o devuelve la diferencia en la puerta y explica un corte que no cuadra. Migración `20261208000001` en producción desde el 2026-12-07 |
+| Lanzamiento (2026-12-07) | Crear zona desde Ajustes (nombre, municipio y centro; 7 hexágonos), mínimo de negocios por zona (vacío = la mezcla de 25) y aviso por Telegram de cada pedido nuevo y cada comprobante. Revisión de seguridad de todas las rutas. Migración `20261209000001` |
+| 7. Tablero, avisos y lista programada | Pendiente después del lanzamiento: mapa de hexágonos, avisos al celular y por WhatsApp, lista programada |
+| 8. Pruebas y ensayo en la calle | Pruebas automáticas hechas; ensayo en la calle con la familia en los primeros pedidos |
 
 - Reparten el dueño, su esposa y sus papás, en auto. Por eso el vehículo puede ser a pie, bici, moto o auto.
 - En producción va **primero el código y después** `20261204000001`: el código anterior leía los carritos con la llave pública.
@@ -488,7 +490,7 @@ La línea del carrito y la del repartidor guardan `grams`, `specs` y `note`. Una
 
 **Orden para producción** (nada se aplica sin tu visto bueno):
 1. Sube el código con `DELIVERY_ENABLED` apagado. `/sitio` sigue vendiendo igual.
-2. En el SQL Editor, en orden: `20261204000001`, `20261204000002`, `20261204000003`, `20261205000001`, `20261206000001`, `20261207000001`, `20261208000001`.
+2. `npx supabase db push`: `20261204000001` a `20261208000001` (aplicadas el 2026-12-07) y `20261209000001`.
 3. Prueba una compra en `/sitio` y el alta asistida de Prospección.
 4. Enciende `DELIVERY_ENABLED` el día de abrir.
 

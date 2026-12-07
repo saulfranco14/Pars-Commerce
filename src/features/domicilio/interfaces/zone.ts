@@ -53,6 +53,14 @@ export interface DeliveryZone {
   external_couriers_enabled: boolean;
   credit_enabled: boolean;
   seals_required: boolean;
+  /** Null asks for the full mix. */
+  min_businesses: number | null;
+}
+
+/** The «Crear zona» form; the centre comes from the map. */
+export interface NewZoneValues {
+  name: string;
+  municipio: string;
 }
 
 export interface NewZoneInput {

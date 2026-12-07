@@ -167,5 +167,5 @@ export async function placeCheckout(admin: SupabaseClient, owner: string, input:
   if (!placed.ok) return placed;
   // Credit only lowers the fee; if it fails the request stands at its full price.
   if (zone.credit_enabled && input.mode === "domicilio" && !placed.data.repeated) await deliveryDb(admin).rpc("delivery_apply_credit", { p_request_id: placed.data.id });
-  return { ok: true, data: { token: placed.data.publicToken, number: placed.data.number } };
+  return { ok: true, data: { token: placed.data.publicToken, number: placed.data.number, repeated: placed.data.repeated } };
 }

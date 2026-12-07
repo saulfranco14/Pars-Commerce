@@ -3,6 +3,7 @@ import "server-only";
 import { deliveryError } from "@/features/domicilio/services/deliveryDb";
 import { cellOf, zoneCellsAround } from "@/lib/geo/hex";
 import { slugify } from "@/lib/slugify";
+import { newZonePointSchema } from "@/features/domicilio/validations/zoneSchemas";
 
 import type { DeliveryDb } from "@/features/domicilio/services/deliveryDb";
 import type { DeliveryZone, NewZoneInput } from "@/features/domicilio/interfaces/zone";
@@ -33,6 +34,13 @@ export async function createZone(db: DeliveryDb, input: NewZoneInput): Promise<S
     return cellsError.code === "23505" ? { ok: false, error: { code: "conflict", message: "Parte de ese lugar ya es de otra zona." } } : deliveryError(cellsError);
   }
   return { ok: true, data: zone as DeliveryZone };
+}
+
+/** «Crear zona» from Ajustes: a name, its municipio and a centre. */
+export async function addZone(db: DeliveryDb, input: unknown): Promise<ServiceResult<DeliveryZone>> {
+  const values = await newZonePointSchema.validate(input, { stripUnknown: true }).catch((err: Error) => err);
+  if (values instanceof Error) return { ok: false, error: { code: "validation", message: values.message } };
+  return createZone(db, values);
 }
 
 /** The zone that covers a point, or null when Tlaco does not reach it yet. */

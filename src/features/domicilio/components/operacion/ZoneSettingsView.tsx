@@ -1,9 +1,11 @@
 "use client";
 
-import { MapPinned, Settings2 } from "lucide-react";
+import { MapPinned, Plus, Settings2 } from "lucide-react";
 
+import { useNewZone } from "@/features/domicilio/hooks/useNewZone";
 import { useZoneSettings } from "@/features/domicilio/hooks/useZoneSettings";
 import { RepartoTabs } from "@/features/domicilio/components/RepartoTabs";
+import { NewZoneSheet } from "@/features/domicilio/components/operacion/NewZoneSheet";
 import { ZoneSettingsSheet } from "@/features/domicilio/components/operacion/ZoneSettingsSheet";
 import { AdminListCard } from "@/components/admin/AdminListCard";
 import { EmptyState } from "@/components/admin/EmptyState";
@@ -11,7 +13,7 @@ import { PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { Notification } from "@/components/ui/Notification";
-import { pageSecondaryAction } from "@/components/admin/actionButtonClasses";
+import { pageHeaderCta, pageSecondaryAction } from "@/components/admin/actionButtonClasses";
 
 import { formatPesos } from "@/features/qr/helpers/format";
 
@@ -31,14 +33,25 @@ function methods(zone: ZoneSettings): string {
 /** T09: each zone's switches, prices and limits. */
 export function ZoneSettingsView() {
   const admin = useZoneSettings();
+  const newZone = useNewZone(admin.refresh);
 
   return (
     <div className="grid gap-6">
       <RepartoTabs />
-      <PageHeader eyebrow="A domicilio" title="Ajustes" description="Qué acepta cada zona, cuánto cuesta el envío y sus límites. Lo que pide el contador o el abogado se queda apagado hasta su visto bueno." />
+      <PageHeader
+        eyebrow="A domicilio"
+        title="Ajustes"
+        description="Qué acepta cada zona, cuánto cuesta el envío y sus límites. Lo que pide el contador o el abogado se queda apagado hasta su visto bueno."
+        action={
+          <button type="button" onClick={newZone.open} className={pageHeaderCta}>
+            <Plus className="h-4 w-4" aria-hidden />
+            Crear
+          </button>
+        }
+      />
       {admin.error ? <Notification tone="error" message={admin.error} /> : null}
       {admin.isLoading ? <LoadingBlock variant="skeleton" /> : null}
-      {admin.zones && admin.zones.length === 0 ? <EmptyState icon={MapPinned} title="Todavía no hay zonas" description="Crea la primera zona al dar de alta un negocio." /> : null}
+      {admin.zones && admin.zones.length === 0 ? <EmptyState icon={MapPinned} title="Todavía no hay zonas" description="Crea la primera con su colonia y su centro; después registras sus negocios." /> : null}
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {admin.zones?.map((zone) => {
@@ -70,6 +83,7 @@ export function ZoneSettingsView() {
       </div>
 
       <ZoneSettingsSheet admin={admin} />
+      <NewZoneSheet zone={newZone} />
     </div>
   );
 }

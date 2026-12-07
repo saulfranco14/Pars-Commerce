@@ -6,7 +6,8 @@ export const BUSINESSES_API = `${API}/negocios`;
 export const businessApi = (tenantId: string) => `${BUSINESSES_API}/${tenantId}`;
 export const businessProductsApi = (tenantId: string) => `${businessApi(tenantId)}/productos`;
 export const bannerApi = (tenantId: string) => `${businessApi(tenantId)}/lona`;
-export const zoneAtApi = (point: { lat: number; lng: number }) => `${API}/zonas?lat=${point.lat}&lng=${point.lng}`;
+export const ZONES_API = `${API}/zonas`;
+export const zoneAtApi = (point: { lat: number; lng: number }) => `${ZONES_API}?lat=${point.lat}&lng=${point.lng}`;
 
 export const DOMICILIO_PATH = "/a-domicilio";
 export const municipioPath = (municipio: string) => `${DOMICILIO_PATH}/${municipio}`;
