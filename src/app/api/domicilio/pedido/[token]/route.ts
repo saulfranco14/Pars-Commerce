@@ -1,6 +1,9 @@
+import { after } from "next/server";
+
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { confirmCardReturn, startCardPayment } from "@/features/domicilio/services/cardPaymentService";
+import { alertTransferProof } from "@/features/domicilio/services/deliveryAlerts";
 import { badRequest, deliveryOff, formFile, readJson, reply } from "@/features/domicilio/services/deliveryRoutes";
 import { submitTransfer } from "@/features/domicilio/services/paymentService";
 import { answerPrice, cancelByNeighbor, getTracking, rateRequest } from "@/features/domicilio/services/trackingService";
@@ -32,7 +35,9 @@ export async function POST(request: Request, { params }: Params) {
   if (request.headers.get("content-type")?.startsWith("multipart/form-data")) {
     const form = await request.formData().catch(() => null);
     if (!form) return badRequest("Sube la foto de tu comprobante.");
-    return reply(await submitTransfer(admin, token, formFile(form, "comprobante")));
+    const sent = await submitTransfer(admin, token, formFile(form, "comprobante"));
+    if (sent.ok) after(() => alertTransferProof(admin, token));
+    return reply(sent);
   }
   const body = await readJson<Body>(request);
   if (body?.action === "tarjeta") return reply(await startCardPayment(admin, token, process.env.NEXT_PUBLIC_APP_URL ?? new URL(request.url).origin));

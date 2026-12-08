@@ -36,14 +36,14 @@ export function DeliveryBusinessesView() {
       />
       {error ? <Notification tone="error" message={error} /> : null}
       {isLoading ? <LoadingBlock variant="skeleton" /> : null}
-      {!isLoading && !error && zones.length === 0 ? <EmptyState icon={Hexagon} title="Todavía no hay zonas" description="Crea una zona para empezar a registrar negocios." /> : null}
+      {!isLoading && !error && zones.length === 0 ? <EmptyState icon={Hexagon} title="Todavía no hay zonas" description="Créala en Ajustes para empezar a registrar negocios." /> : null}
 
       {zones.map((zone) => (
         <section key={zone.zoneId} className="grid gap-3">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-lg font-bold text-foreground">{zone.zoneName}</h2>
             <span className="text-sm text-muted-foreground">
-              {zone.readiness.ready ? "Mezcla completa" : `Faltan ${zone.readiness.missing}`}
+              {zone.readiness.ready ? "Lista para abrir" : `Faltan ${zone.readiness.missing}`}
             </span>
           </div>
           <div className={`${visitCard} grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8`}>

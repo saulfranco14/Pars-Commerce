@@ -29,6 +29,14 @@ export const zoneSettingsSchema: yup.ObjectSchema<ZoneSettingsInput> = yup.objec
   card: yup.boolean().required(),
   credit: yup.boolean().required(),
   seals: yup.boolean().required(),
+  minBusinesses: yup
+    .number()
+    .transform((value, original) => (original === "" || original === null || Number.isNaN(value) ? null : value))
+    .nullable()
+    .integer("Escribe un número entero.")
+    .min(1, "Al menos 1 negocio.")
+    .max(100, "Máximo 100 negocios.")
+    .defined(),
   clabe: yup
     .string()
     .trim()

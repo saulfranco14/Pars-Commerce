@@ -11,6 +11,7 @@ describe("reversa de Tlaco a domicilio", () => {
   it("quita todo, deja los pedidos y se puede volver a aplicar", async () => {
     await sql.begin(async (tx) => {
       const [before] = await tx`select count(*)::int as count from orders`;
+      await tx.unsafe(body("supabase/snippets/delivery_zone_min_rollback.sql"));
       await tx.unsafe(body("supabase/snippets/delivery_payments_rollback.sql"));
       await tx.unsafe(body("supabase/snippets/delivery_counter_rollback.sql"));
       await tx.unsafe(body("supabase/snippets/delivery_hours_loads_rollback.sql"));
@@ -30,6 +31,7 @@ describe("reversa de Tlaco a domicilio", () => {
       await tx.unsafe(body("supabase/migrations/20261205000001_delivery_hours_loads.sql"));
       await tx.unsafe(body("supabase/migrations/20261207000001_delivery_counter.sql"));
       await tx.unsafe(body("supabase/migrations/20261208000001_delivery_payments.sql"));
+      await tx.unsafe(body("supabase/migrations/20261209000001_delivery_zone_min_businesses.sql"));
       // The test database keeps what it had.
       throw UNDO;
     }).catch((error: unknown) => {

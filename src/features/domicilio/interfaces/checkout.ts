@@ -125,4 +125,6 @@ export interface CheckoutInput {
 export interface PlacedCheckout {
   token: string;
   number: number;
+  /** A retry of the same tap found the request already placed. */
+  repeated: boolean;
 }
